@@ -10,15 +10,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="home.css?v=photo-first">
+  <link rel="stylesheet" href="home.css?v=moving-film">
   <script defer src="cloudinary-catalog.js"></script>
-  <script defer src="home.js?v=photo-first"></script>
+  <script defer src="home.js?v=moving-film"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
     <a class="wordmark" href="index.html" aria-label="The Random Clicks home">
-      <span class="brand-mark" aria-hidden="true"></span>The Random Clicks
+      <img class="site-logo" src="https://res.cloudinary.com/dfoirz0ps/image/upload/f_auto,q_auto,w_320/v1775965146/RC-Logo_cztwi6" alt="The Random Clicks">
     </a>
     <nav aria-label="Main navigation">
       <a href="#gallery">Gallery</a>
@@ -41,6 +41,11 @@
       </div>
       <a href="#gallery" class="hero-next" aria-label="Scroll to the gallery">↓</a>
     </section>
+
+    <div class="film-band film-band-first" id="firstFilmBand" hidden>
+      <div class="film-window" aria-hidden="true"><div class="film-track" id="firstFilmTrack"></div></div>
+      <button class="film-toggle" id="filmToggle" type="button" aria-pressed="false">Pause moving film</button>
+    </div>
 
     <section class="gallery section" id="gallery" aria-labelledby="gallery-title">
       <div class="section-header reveal">
@@ -75,6 +80,10 @@
       <div class="collection-grid" id="albumGrid"></div>
     </section>
 
+    <div class="film-band film-band-second" id="secondFilmBand" hidden aria-hidden="true">
+      <div class="film-window"><div class="film-track" id="secondFilmTrack"></div></div>
+    </div>
+
     <section class="walk-section section" id="archive" aria-labelledby="walk-title">
       <div class="walk-card reveal">
         <img src="https://res.cloudinary.com/dfoirz0ps/image/upload/f_auto,q_auto,w_1600/v1775959826/IMG_3782_mmbano.jpg" alt="" loading="lazy" decoding="async">
@@ -88,7 +97,7 @@
   </main>
 
   <footer class="site-footer">
-    <a class="wordmark" href="#home"><span class="brand-mark" aria-hidden="true"></span>The Random Clicks</a>
+    <a class="wordmark" href="#home"><img class="site-logo" src="https://res.cloudinary.com/dfoirz0ps/image/upload/f_auto,q_auto,w_320/v1775965146/RC-Logo_cztwi6" alt="The Random Clicks"></a>
     <a href="#home">Back to top ↑</a>
   </footer>
 
