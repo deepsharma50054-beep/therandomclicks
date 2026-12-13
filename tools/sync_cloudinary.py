@@ -1,11 +1,16 @@
 """Build the public album catalog from Cloudinary dynamic asset folders."""
 import base64
+import colorsys
+from concurrent.futures import ThreadPoolExecutor
+from io import BytesIO
 import json
 import os
 from pathlib import Path
 from urllib.parse import quote, urlencode, urlsplit
 from urllib.request import Request, urlopen
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
+
+from PIL import Image
 
 ROOT = "therandomclicks"
 
@@ -93,6 +98,65 @@ def combine_albums(albums):
     return sorted(combined, key=lambda album: album["id"].casefold())
 
 
+COLOR_NAMES = ("black", "white", "blue", "green", "gold", "orange", "red", "pink", "purple")
+
+
+def pixel_color(red, green, blue):
+    hue, light, saturation = colorsys.rgb_to_hls(red / 255, green / 255, blue / 255)
+    if light < .22:
+        return "black"
+    if light > .79 and (saturation < .36 or light > .90):
+        return "white"
+    if saturation < .19:
+        return None
+    degrees = hue * 360
+    if degrees < 14 or degrees >= 345:
+        return "pink" if light > .55 else "red"
+    if degrees < 41:
+        return "orange"
+    if degrees < 67:
+        return "gold"
+    if degrees < 164:
+        return "green"
+    if degrees < 254:
+        return "blue"
+    if degrees < 294:
+        return "purple"
+    return "pink"
+
+
+def measure_palette(url):
+    sample = url.replace("/image/upload/", "/image/upload/c_limit,w_48,h_48,f_png/", 1)
+    try:
+        with urlopen(sample, timeout=8) as response:
+            data = response.read(65536)
+        with Image.open(BytesIO(data)) as image:
+            pixels = list(image.convert("RGBA").getdata())
+    except (OSError, URLError, ValueError):
+        return {}
+    counts = dict.fromkeys(COLOR_NAMES, 0)
+    visible = 0
+    for red, green, blue, alpha in pixels:
+        if alpha < 128:
+            continue
+        visible += 1
+        color = pixel_color(red, green, blue)
+        if color:
+            counts[color] += 1
+    if not visible:
+        return {}
+    return {color: round(count / visible, 3) for color, count in counts.items() if count / visible >= .025}
+
+
+def add_palettes(albums):
+    photos = [photo for album in albums for photo in album["photos"]]
+    urls = dict.fromkeys(photo["url"] for photo in photos)
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        palettes = dict(zip(urls, pool.map(measure_palette, urls)))
+    for photo in photos:
+        photo["palette"] = palettes[photo["url"]]
+
+
 def main():
     cloud = os.environ.get("CLOUDINARY_CLOUD_NAME", "dfoirz0ps")
     key = os.environ.get("CLOUDINARY_API_KEY")
@@ -113,6 +177,7 @@ def main():
             raise SystemExit(f"Cloudinary request for {endpoint.split('/')[0]} failed (HTTP {error.code}).") from None
 
     albums = build_catalog(get, cloud)
+    add_palettes(albums)
     payload = json.dumps(albums, ensure_ascii=True, separators=(",", ":"))
     target = Path(__file__).resolve().parents[1] / "cloudinary-catalog.js"
     target.write_text(f"window.cloudinaryAlbums = {payload};\n", encoding="utf-8")

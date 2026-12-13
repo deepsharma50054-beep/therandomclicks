@@ -19,6 +19,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Install photo analysis dependency
+        run: python3 -m pip install Pillow
       - name: Sync Cloudinary catalog
         run: python3 tools/sync_cloudinary.py
         env:
