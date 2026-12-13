@@ -71,49 +71,48 @@
     if (!albums.length) locations.append(element("p", "", "No albums have been published yet."));
   }
 
+  const shuffle = (items) => {
+    for (let index = items.length - 1; index > 0; index -= 1) {
+      const swapIndex = Math.floor(Math.random() * (index + 1));
+      [items[index], items[swapIndex]] = [items[swapIndex], items[index]];
+    }
+    return items;
+  };
+
   const grid = document.getElementById("galleryGrid");
   if (grid) {
-    const preview = [];
-    const seen = new Set();
-    const queues = albums.filter((album) => album.photos.length).map((album) => ({
-      album,
-      photos: album.photos.values(),
-    }));
+    const covers = new Set(albums.map((album) => album.photos[0]?.id));
+    const candidates = [...new Map(photos.filter((photo) => !covers.has(photo.id))
+      .map((photo) => [photo.id, photo])).values()];
+    const shuffleButton = document.getElementById("shuffleGallery");
+    let previous = new Set();
 
-    // Take one photo from each collection before going back for another.
-    while (queues.length && preview.length < 12) {
-      const queue = queues.shift();
-      for (const photo of queue.photos) {
-        if (seen.has(photo.id)) continue;
-        seen.add(photo.id);
-        preview.push({ ...photo, album: queue.album });
-        queues.push(queue);
-        break;
-      }
-    }
+    const renderPreview = () => {
+      const pool = shuffle([...candidates]);
+      const fresh = pool.filter((photo) => !previous.has(photo.id));
+      const selection = [...fresh, ...pool.filter((photo) => previous.has(photo.id))].slice(0, 6);
+      previous = new Set(selection.map((photo) => photo.id));
+      grid.classList.toggle("is-full", selection.length === 6);
+      grid.replaceChildren(...selection.map((photo) => {
+        const card = element("a", "art-card");
+        card.href = albumUrl(photo.album);
+        const label = element("div", "art-meta");
+        label.append(element("p", "", photo.album.title));
+        card.append(photoImage(photo), label);
+        return card;
+      }));
+    };
 
-    grid.replaceChildren(...preview.map((photo) => {
-      const card = element("a", "art-card");
-      card.href = albumUrl(photo.album);
-      const label = element("div", "art-meta");
-      label.append(element("p", "", photo.album.title));
-      card.append(photoImage(photo), label);
-      return card;
-    }));
-    const empty = document.getElementById("galleryEmptyState");
-    if (empty && !photos.length) {
-      empty.textContent = "No photos have been published yet.";
-      empty.hidden = false;
+    renderPreview();
+    if (shuffleButton && candidates.length > 1) {
+      shuffleButton.hidden = false;
+      shuffleButton.addEventListener("click", renderPreview);
     }
   }
 
   const reel = document.getElementById("filmTrack");
   if (reel) {
-    const shuffledPhotos = [...new Map(photos.map((photo) => [photo.id, photo])).values()];
-    for (let index = shuffledPhotos.length - 1; index > 0; index -= 1) {
-      const swapIndex = Math.floor(Math.random() * (index + 1));
-      [shuffledPhotos[index], shuffledPhotos[swapIndex]] = [shuffledPhotos[swapIndex], shuffledPhotos[index]];
-    }
+    const shuffledPhotos = shuffle([...new Map(photos.map((photo) => [photo.id, photo])).values()]);
 
     reel.closest(".slider-section").hidden = shuffledPhotos.length === 0;
     const slides = document.createDocumentFragment();

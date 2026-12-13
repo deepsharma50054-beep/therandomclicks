@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=balanced-gallery" />
+  <link rel="stylesheet" href="style.css?v=photo-wall" />
 </head>
 <body>
   <div class="announcement-bar">
@@ -125,7 +125,7 @@
           </div>
         </div>
 
-        <div class="gallery-header reveal">
+        <div class="gallery-header photo-wall-header reveal">
           <div>
             <div class="eyebrow">Main Gallery</div>
             <h2 class="section-title">What the eye saw. What the heart kept.</h2>
@@ -144,7 +144,10 @@
           </div>
         </div>
 
-        <div class="masonry reveal" id="galleryGrid"></div>
+        <div class="photo-wall-actions">
+          <button type="button" class="slider-btn photo-wall-shuffle" id="shuffleGallery" aria-controls="galleryGrid" hidden>Shuffle photos <span aria-hidden="true">↻</span></button>
+        </div>
+        <div class="photo-wall reveal" id="galleryGrid" aria-label="Random photo selection" role="region"></div>
 
         <p class="gallery-empty-state" id="galleryEmptyState" hidden>No photos have been published yet.</p>
       </div>
@@ -227,7 +230,7 @@
   </footer>
 
   <script src="cloudinary-catalog.js"></script>
-  <script src="cloudinary-site.js?v=balanced-gallery"></script>
+  <script src="cloudinary-site.js?v=photo-wall"></script>
   <script src="script.js?v=continuous-film"></script>
 </body>
 </html>
