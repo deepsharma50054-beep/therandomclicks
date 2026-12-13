@@ -916,6 +916,9 @@ header {
 }
 
 .art-card {
+  display: inline-block;
+  vertical-align: top;
+  width: 100%;
   position: relative;
   break-inside: avoid;
   margin-bottom: 20px;
@@ -950,7 +953,8 @@ header {
   transition: all 0.25s ease;
 }
 
-.art-card:hover .art-meta {
+.art-card:hover .art-meta,
+.art-card:focus-visible .art-meta {
   opacity: 1;
   transform: translateY(0);
 }
