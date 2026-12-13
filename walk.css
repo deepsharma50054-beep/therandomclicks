@@ -11,7 +11,7 @@ button { color: inherit; font: inherit; cursor: pointer; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid #896849; outline-offset: 5px; }
 
-.walk { position: relative; min-height: 100svh; overflow: hidden; }
+.walk { position: relative; touch-action: none; overscroll-behavior: none; min-height: 100svh; overflow: hidden; }
 .walk-header, .controls { position: absolute; z-index: 2; display: flex; align-items: center; }
 .walk-header {
   inset: 0 0 auto;

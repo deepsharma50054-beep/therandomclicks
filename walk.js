@@ -10,6 +10,7 @@
   }
 
   const room = byId("room");
+  const walk = room.closest(".walk");
   const scene = byId("scene");
   const viewer = byId("viewer");
   const previous = byId("previous");
@@ -27,7 +28,11 @@
   let walking = false;
   let paused = motion.matches;
   let timer;
-  let touchStart;
+  let swipe;
+  let suppressClickUntil = 0;
+  let wheelDelta = 0;
+  let wheelTime = -Infinity;
+  let wheelConsumed = false;
   let pendingDirection = 0;
 
   const photoIndex = (at) => ((at % photos.length) + photos.length) % photos.length;
@@ -144,7 +149,7 @@
 
   function schedule() {
     window.clearTimeout(timer);
-    if (!paused && !walking && !viewer.open && !document.hidden && photos.length > 1) {
+    if (!paused && !walking && !swipe && !viewer.open && !document.hidden && photos.length > 1) {
       timer = window.setTimeout(() => step(1), 5000);
     }
   }
@@ -223,27 +228,56 @@
       step(event.key === "ArrowRight" || event.key === "ArrowUp" ? 1 : -1);
     }
   });
-  room.addEventListener("touchstart", (event) => {
-    touchStart = event.touches.length === 1 ? event.touches[0] : null;
-    if (touchStart) window.clearTimeout(timer);
-  }, { passive: true });
-  room.addEventListener("touchend", (event) => {
-    if (!touchStart) return;
-    const touch = event.changedTouches[0];
-    const dx = touch.clientX - touchStart.clientX;
-    const dy = touch.clientY - touchStart.clientY;
-    touchStart = null;
-    if (Math.abs(dy) > 45 && Math.abs(dy) > Math.abs(dx)) {
-      if (event.cancelable) event.preventDefault();
-      step(dy < 0 ? 1 : -1);
-    } else {
-      schedule();
-    }
+  walk.addEventListener("pointerdown", (event) => {
+    if (viewer.open || !event.isPrimary || event.pointerType === "mouse") return;
+    swipe = { id: event.pointerId, x: event.clientX, y: event.clientY, consumed: false };
+    window.clearTimeout(timer);
   });
-  room.addEventListener("touchcancel", () => {
-    touchStart = null;
+
+  function moveSwipe(event) {
+    if (!swipe || event.pointerId !== swipe.id || swipe.consumed) return;
+    const dx = event.clientX - swipe.x;
+    const dy = event.clientY - swipe.y;
+    if (Math.abs(dy) < 28 || Math.abs(dy) < Math.abs(dx) * 1.15) return;
+    swipe.consumed = true;
+    step(dy < 0 ? 1 : -1);
+  }
+
+  function finishSwipe(event) {
+    if (!swipe || swipe.id !== event.pointerId) return;
+    if (event.type === "pointerup") moveSwipe(event);
+    if (swipe.consumed) suppressClickUntil = performance.now() + 350;
+    swipe = null;
     schedule();
-  });
+  }
+
+  window.addEventListener("pointermove", moveSwipe, { passive: true });
+  window.addEventListener("pointerup", finishSwipe);
+  window.addEventListener("pointercancel", finishSwipe);
+  walk.addEventListener("click", (event) => {
+    if (event.detail && performance.now() < suppressClickUntil) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }, true);
+
+  walk.addEventListener("wheel", (event) => {
+    if (viewer.open || event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+    event.preventDefault();
+    // A trackpad sends a burst of wheel events, including momentum after release.
+    if (event.timeStamp - wheelTime > 180) {
+      wheelDelta = 0;
+      wheelConsumed = false;
+    }
+    wheelTime = event.timeStamp;
+    if (wheelConsumed) return;
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? room.clientHeight : 1;
+    wheelDelta += event.deltaY * unit;
+    if (Math.abs(wheelDelta) < 32) return;
+    wheelConsumed = true;
+    step(wheelDelta > 0 ? 1 : -1);
+  }, { passive: false });
+
   room.addEventListener("click", (event) => {
     if (walking || viewer.open || event.target.closest(".frame")) return;
     const bounds = activeFrame.getBoundingClientRect();
