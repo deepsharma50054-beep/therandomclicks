@@ -86,7 +86,7 @@ def combine_albums(albums):
                 photos.setdefault(photo["id"], photo)
         combined.append({
             **primary,
-            "title": "vertical" if name == "vertical" else primary["title"],
+            "title": "Random" if name == "vertical" else primary["title"],
             "aliases": [album["id"] for album in group[1:]],
             "photos": list(photos.values()),
         })
