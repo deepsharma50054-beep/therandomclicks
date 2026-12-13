@@ -4,8 +4,6 @@
     album.photos.map((photo) => [photo.id, photo])
   )).values()];
   const byId = (id) => document.getElementById(id);
-  const frame = byId("frame");
-  const controls = byId("controls");
   if (!photos.length) {
     byId("empty").hidden = false;
     return;
@@ -13,16 +11,23 @@
 
   const room = byId("room");
   const scene = byId("scene");
+  const frame = byId("frame");
+  const arrivingFrame = byId("arrivingFrame");
   const viewer = byId("viewer");
-  const fullPhoto = byId("fullPhoto");
   const previous = byId("previous");
   const next = byId("next");
+  const pause = byId("pause");
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const dwellTime = 5000;
+  const walkTime = 1700;
   let index = 0;
-  let animation;
+  let walking = false;
+  let paused = motion.matches;
+  let timer;
   let touchStart;
 
-  const photoAt = (offset) => photos[(index + offset + photos.length) % photos.length];
+  const wrap = (position) => (position + photos.length) % photos.length;
+  const photoAt = (offset) => photos[wrap(index + offset)];
 
   function render() {
     const photo = photoAt(0);
@@ -35,27 +40,88 @@
     frame.setAttribute("aria-label", `View photo ${index + 1} up close`);
   }
 
-  function step(direction) {
-    if (photos.length < 2 || viewer.open) return;
-    index = (index + direction + photos.length) % photos.length;
-    render();
-    animation?.cancel();
-    if (motion.matches) return;
-    animation = scene.animate([
-      { transform: `perspective(1000px) translateX(${direction * 9}%) rotateY(${direction * -8}deg) scale(1.1)`, opacity: .65 },
-      { transform: "perspective(1000px) translateX(0) rotateY(0) scale(1)", opacity: 1 },
-    ], { duration: 570, easing: "cubic-bezier(.17,.72,.25,1)" });
+  function schedule() {
+    window.clearTimeout(timer);
+    if (!paused && !walking && !viewer.open && !document.hidden && photos.length > 1) {
+      timer = window.setTimeout(() => step(1), dwellTime);
+    }
+  }
+
+  async function step(direction) {
+    if (photos.length < 2 || viewer.open || walking) return;
+    window.clearTimeout(timer);
+    if (motion.matches) {
+      index = wrap(index + direction);
+      render();
+      schedule();
+      return;
+    }
+
+    walking = true;
+    room.classList.add("is-walking");
+    byId("arrivingPhoto").src = photoAt(direction).thumbnail;
+    arrivingFrame.hidden = false;
+    const travel = { duration: walkTime, easing: "cubic-bezier(.4,0,.23,1)", fill: "both" };
+    const leaving = frame.animate([
+      { transform: "translateX(0) scale(1)", opacity: 1 },
+      { transform: `translate3d(${direction * -135}%, 9%, 0) scale(1.65)`, opacity: 0, offset: .8 },
+      { transform: `translate3d(${direction * -150}%, 10%, 0) scale(1.7)`, opacity: 0 },
+    ], travel);
+    const arriving = arrivingFrame.animate([
+      { transform: `translate3d(${direction * 110}%, -12%, 0) scale(.48)`, opacity: 0 },
+      { transform: `translate3d(${direction * 42}%, -5%, 0) scale(.75)`, opacity: .95, offset: .48 },
+      { transform: "translateX(0) scale(1)", opacity: 1 },
+    ], travel);
+    const camera = scene.animate([
+      { transform: "scale(1) translateY(0)" },
+      { transform: `scale(1.08) translate(${direction * -2}%, -.7%)`, offset: .27 },
+      { transform: `scale(1.12) translate(${direction * -3}%, .4%)`, offset: .52 },
+      { transform: `scale(1.06) translate(${direction * -1.5}%, -.35%)`, offset: .77 },
+      { transform: "scale(1) translateY(0)" },
+    ], travel);
+
+    try {
+      await arriving.finished;
+    } finally {
+      index = wrap(index + direction);
+      render();
+      arrivingFrame.hidden = true;
+      leaving.cancel();
+      arriving.cancel();
+      camera.cancel();
+      room.classList.remove("is-walking");
+      walking = false;
+      schedule();
+    }
+  }
+
+  function updatePauseButton() {
+    pause.textContent = paused ? "Play" : "Pause";
+    pause.setAttribute("aria-label", paused ? "Start automatic gallery walk" : "Pause automatic gallery walk");
   }
 
   previous.addEventListener("click", () => step(-1));
   next.addEventListener("click", () => step(1));
+  pause.addEventListener("click", () => {
+    paused = !paused;
+    updatePauseButton();
+    schedule();
+  });
+  motion.addEventListener("change", () => {
+    if (motion.matches) paused = true;
+    updatePauseButton();
+    schedule();
+  });
+
+  document.addEventListener("visibilitychange", schedule);
   document.addEventListener("keydown", (event) => {
     if (viewer.open || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+    if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) {
       event.preventDefault();
-      step(event.key === "ArrowLeft" ? -1 : 1);
+      step(event.key === "ArrowRight" || event.key === "ArrowUp" ? 1 : -1);
     }
   });
+
   room.addEventListener("touchstart", (event) => {
     touchStart = event.touches.length === 1 ? event.touches[0] : null;
   }, { passive: true });
@@ -65,21 +131,28 @@
     const dx = touch.clientX - touchStart.clientX;
     const dy = touch.clientY - touchStart.clientY;
     touchStart = null;
-    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+    if (Math.abs(dy) > 45 && Math.abs(dy) > Math.abs(dx)) {
       if (event.cancelable) event.preventDefault();
-      step(dx < 0 ? 1 : -1);
+      step(dy < 0 ? 1 : -1);
     }
   });
   room.addEventListener("touchcancel", () => { touchStart = null; });
+
   frame.addEventListener("click", () => {
-    fullPhoto.src = photoAt(0).url;
-    fullPhoto.alt = `Gallery photo ${index + 1}`;
+    if (walking) return;
+    byId("fullPhoto").src = photoAt(0).url;
+    byId("fullPhoto").alt = `Gallery photo ${index + 1}`;
     viewer.showModal();
+    schedule();
   });
+  viewer.addEventListener("close", schedule);
 
   frame.hidden = false;
-  controls.hidden = false;
+  byId("controls").hidden = false;
   previous.disabled = photos.length < 2;
   next.disabled = photos.length < 2;
+  pause.hidden = photos.length < 2;
+  updatePauseButton();
   render();
+  schedule();
 })();

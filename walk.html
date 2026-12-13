@@ -28,6 +28,9 @@
         <button class="frame" id="frame" type="button" aria-label="View photo up close" hidden>
           <img id="currentPhoto" alt="">
         </button>
+        <div class="frame arriving-frame" id="arrivingFrame" aria-hidden="true" hidden>
+          <img id="arrivingPhoto" alt="">
+        </div>
       </div>
       <p class="empty" id="empty" hidden>No photos are available for the gallery walk yet.</p>
     </section>
@@ -35,6 +38,7 @@
       <button id="previous" type="button" aria-label="Previous photo">←</button>
       <output id="position" aria-live="polite"></output>
       <button id="next" type="button" aria-label="Next photo">→</button>
+      <button id="pause" type="button" class="pause" hidden>Pause</button>
     </footer>
     <dialog id="viewer" aria-label="Photo close-up">
       <form method="dialog"><button type="submit" aria-label="Close photo">×</button></form>
