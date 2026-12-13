@@ -1564,3 +1564,100 @@ footer {
     100% { opacity: 0; transform: translateX(22%); }
   }
 }
+
+.pigment-blocks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pigment-blocks i {
+  --size: clamp(46px, 7.1vw, 122px);
+  position: absolute;
+  top: var(--top);
+  left: var(--left);
+  width: var(--size);
+  aspect-ratio: 1;
+  border-radius: 23%;
+  border: 1px solid #ffffff70;
+  background: linear-gradient(142deg, #ffffffab, transparent 35%),
+    linear-gradient(155deg, var(--face), var(--edge));
+  box-shadow: inset 0 2px 4px #fff9, inset -5px -8px 12px #23104d38, 0 16px 28px #161a3344;
+  transform: rotate(var(--angle));
+}
+.pigment-blocks i:nth-child(1) { --top: 14%; --left: 70%; --angle: -22deg; --face: #6cf0dc; --edge: #247eaa; --fall: 0vw; }
+.pigment-blocks i:nth-child(2) { --top: 27%; --left: 83%; --angle: 24deg; --face: #e8b6ff; --edge: #8251de; --fall: -9vw; }
+.pigment-blocks i:nth-child(3) { --top: 43%; --left: 76%; --angle: -12deg; --face: #ffb37f; --edge: #ec648d; --fall: -3vw; }
+.pigment-blocks i:nth-child(4) { --top: 48%; --left: 89%; --angle: 33deg; --face: #ffe8a3; --edge: #ed8d62; --fall: -13vw; --size: clamp(26px, 4.2vw, 64px); }
+.hero-card .hero-topbar { position: relative; z-index: 2; }
+
+.liquid-wall {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #e2e8fc, #fcf1f0 50%, #f8e9df);
+}
+.liquid-wall .photo-wall { position: relative; background: transparent; }
+.liquid-ribbon { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.liquid-wall:has(.photo-wall:empty) { display: none; }
+
+@media (max-width: 800px) {
+  .pigment-blocks { opacity: .5; }
+  .pigment-blocks i:nth-child(1) { --left: 78%; --top: 7%; }
+  .pigment-blocks i:nth-child(2) { --left: 87%; --top: 18%; }
+  .pigment-blocks i:nth-child(3) { --left: 76%; --top: 27%; }
+  .pigment-blocks i:nth-child(4) { display: none; }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    #home { view-timeline-name: --pigment-hero; }
+    .pigment-blocks i {
+      animation: pigment-fall linear both;
+      animation-timeline: --pigment-hero;
+      animation-range: exit 0% exit 100%;
+    }
+    .pigment-blocks i:nth-child(2) { animation-range: exit 7% exit 100%; }
+    .pigment-blocks i:nth-child(3) { animation-range: exit 14% exit 100%; }
+    @keyframes pigment-fall {
+      0% { transform: rotate(var(--angle)); }
+      42% { transform: translate(var(--fall), 26vh) rotate(calc(var(--angle) + 66deg)) scale(.83); }
+      100% { transform: translate(var(--fall), 85vh) rotate(calc(var(--angle) + 170deg)) scale(.23); opacity: 0; }
+    }
+    .liquid-ribbon {
+      animation: pigment-flow linear both;
+      animation-timeline: view(block);
+      animation-range: entry 0% cover 92%;
+    }
+    @keyframes pigment-flow {
+      from { clip-path: inset(0 0 100%); }
+      to { clip-path: inset(0); }
+    }
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .pigment-blocks::after {
+      content: "";
+      position: absolute;
+      top: 35%;
+      right: 9%;
+      width: clamp(50px, 9vw, 148px);
+      height: 74%;
+      border-radius: 42% 58% 62% 38% / 24% 31% 69% 76%;
+      transform: rotate(13deg);
+      background: linear-gradient(100deg, transparent 6%, #ffffff70 20%, transparent 39%),
+        linear-gradient(#7aebd9, #956eee 44%, #eb80b5 73%, #f9ad70);
+      opacity: .7;
+      animation: pigment-release linear both;
+      animation-timeline: --pigment-hero;
+      animation-range: exit 4% exit 73%;
+    }
+
+    @keyframes pigment-release {
+      0% { clip-path: inset(0 0 100%); opacity: 0; }
+      35% { opacity: .55; }
+      100% { clip-path: inset(0); opacity: .72; }
+    }
+  }
+}
