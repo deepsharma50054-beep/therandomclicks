@@ -30,7 +30,7 @@ button { color: inherit; font: inherit; cursor: pointer; }
   position: relative;
   overflow: hidden;
   touch-action: none;
-  perspective: clamp(280px, 58vw, 920px);
+  perspective: clamp(145px, min(42vw, 42svh), 520px);
   background: radial-gradient(ellipse at 54% 47%, #f5f2ea 0%, #d9d4c9 77%);
 }
 .scene { position: absolute; inset: 0; transform-style: preserve-3d; }

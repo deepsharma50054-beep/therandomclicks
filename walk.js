@@ -20,6 +20,7 @@
   const spacing = 520;
   const viewingOffset = 76;
   const turn = 90;
+  let focalLength = Number.parseFloat(getComputedStyle(room).perspective);
   const wallX = 360;
   const frames = new Map();
   const surfaces = new Map();
@@ -136,7 +137,7 @@
   }
 
   function camera(at, yaw, sway = 0, bob = 0) {
-    scene.style.transform = `rotateY(${yaw}deg) translate3d(${sway}px, ${bob}px, ${at * spacing}px)`;
+    scene.style.transform = `translateZ(${focalLength}px) rotateY(${yaw}deg) translate3d(${sway}px, ${bob}px, ${at * spacing}px)`;
   }
 
   function stop() {
@@ -264,6 +265,10 @@
     schedule();
   }
 
+  window.addEventListener("resize", () => {
+    focalLength = Number.parseFloat(getComputedStyle(room).perspective);
+    if (!walking) camera(station, wallSide(station) * turn, -wallSide(station) * viewingOffset);
+  });
   window.addEventListener("pointermove", moveSwipe, { passive: true });
   window.addEventListener("pointerup", finishSwipe);
   window.addEventListener("pointercancel", finishSwipe);
