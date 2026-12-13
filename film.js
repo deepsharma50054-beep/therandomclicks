@@ -249,9 +249,9 @@ window.mountFilmInstallation = function mountFilmInstallation(photos) {
     wheel(topReel, -.55, -1, false);
     wheel(bottomReel, .50, 1, false);
     const frames = [];
-    const first = Math.floor(position / pitch);
+    const first = Math.floor(-position / pitch);
     for (let index = first; ; index += 1) {
-      const origin = index * pitch - position;
+      const origin = index * pitch + position;
       if (origin >= length) break;
       const start = Math.max(0, origin);
       const end = Math.min(length, origin + pitch);
@@ -277,7 +277,7 @@ window.mountFilmInstallation = function mountFilmInstallation(photos) {
     if (!width || !height || !visible) return;
     if (running()) {
       if (lastTime !== undefined) {
-        position = wrap(position + Math.min(34, time - lastTime) * Math.min(.072, pitch / 1900), pitch * photos.length);
+        position += Math.min(34, time - lastTime) * Math.min(.072, pitch / 1900);
       }
       lastTime = time;
     } else {
