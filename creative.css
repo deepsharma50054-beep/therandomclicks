@@ -66,3 +66,52 @@ h1 { margin: 0; font-size: clamp(4.2rem, 13vw, 10rem); line-height: .9; letter-s
 @media (prefers-reduced-motion: reduce) {
   body, .print img { transition: none; }
 }
+
+:root { --glow: #8367c2; }
+body {
+  background-image:
+    radial-gradient(ellipse at 23% 8%, color-mix(in srgb, var(--glow) 36%, transparent), transparent 54%),
+    radial-gradient(ellipse at 89% 44%, color-mix(in srgb, var(--glow) 23%, transparent), transparent 58%);
+}
+.creative-header { border-bottom-color: color-mix(in srgb, var(--ink) 14%, transparent); }
+main { padding-top: clamp(34px, 5vw, 78px); }
+h1 { font-size: clamp(4rem, 10vw, 8.5rem); }
+.creative-intro p { margin-bottom: 24px; }
+.swatches {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 12px 16px;
+  border: 1px solid color-mix(in srgb, var(--ink) 21%, transparent);
+  border-radius: 36px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  box-shadow: 0 15px 40px #0002;
+}
+.swatch {
+  background: radial-gradient(circle at 30% 22%, #ffffff55, transparent 54%), var(--swatch);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.swatch:hover { transform: translateY(-3px); }
+.swatch[aria-pressed="true"] { box-shadow: 0 0 16px color-mix(in srgb, var(--glow) 85%, transparent); }
+.selection { justify-content: space-between; margin-top: clamp(24px, 4vw, 50px); }
+.selection h2 { font-size: clamp(1.45rem, 3vw, 2.35rem); letter-spacing: -.045em; }
+.collage {
+  gap: 3px;
+  padding: 6px;
+  border-radius: 20px;
+  border-color: color-mix(in srgb, var(--ink) 18%, transparent);
+  background: color-mix(in srgb, var(--paper) 78%, var(--glow));
+  box-shadow: 0 20px 60px #0003, 0 0 48px color-mix(in srgb, var(--glow) 20%, transparent);
+}
+.print { border-radius: 2px; }
+.print:focus-visible { outline-offset: -4px; z-index: 1; }
+.more-colors { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.more-colors:hover { background: color-mix(in srgb, var(--ink) 16%, transparent); }
+@media (max-width: 540px) {
+  .swatches { max-width: 315px; gap: 10px; }
+  .selection { align-items: baseline; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .swatch { transition: none; }
+  .swatch:hover { transform: none; }
+}

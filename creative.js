@@ -45,9 +45,10 @@ function showPhotos() {
 }
 
 function selectColor(key) {
-  const [name, , background, ink, muted] = colors[key];
+  const [name, swatch, background, ink, muted] = colors[key];
   const theme = document.documentElement.style;
   theme.setProperty("--paper", background);
+  theme.setProperty("--glow", key === "black" ? "#8367c2" : key === "white" ? "#e8b0a0" : swatch);
   theme.setProperty("--ink", ink);
   theme.setProperty("--muted", muted);
   heading.textContent = name;
@@ -72,7 +73,19 @@ for (const [key, [name, swatch]] of Object.entries(colors)) {
   button.style.setProperty("--swatch", swatch);
   button.setAttribute("aria-label", name);
   button.title = name;
-  button.addEventListener("click", () => selectColor(key));
+  button.addEventListener("click", () => {
+    if (button.getAttribute("aria-pressed") === "true") return;
+    selectColor(key);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for (const [index, print] of [...collage.children].entries()) {
+      print.animate([{ opacity: .2 }, { opacity: 1 }], {
+        delay: Math.min(index, 7) * 28,
+        duration: 360,
+        easing: "ease-out",
+        fill: "backwards",
+      });
+    }
+  });
   buttons.set(key, button);
   swatches.append(button);
 }
