@@ -58,14 +58,17 @@ window.mountFilmInstallation = function mountFilmInstallation(photos) {
     const walkTop = document.getElementById("archive").offsetTop;
     const galleryExit = mix(galleryTop, collectionsTop, .73);
     const collectionExit = mix(collectionsTop, walkTop, .77);
-    topReel = vector(width * .835, mobile ? 142 : 208, -z * .05);
+    topReel = vector(width * (mobile ? .73 : .81), mobile ? 142 : 208, -z * .05);
     bottomReel = vector(width * (mobile ? .30 : .24), pageHeight - radius * 1.10, -z * .41);
-    const start = vector(topReel.x + radius * .38, topReel.y + radius * .55, topReel.z + radius * .04);
+    const start = vector(topReel.x + radius * .49, topReel.y + radius * .31, topReel.z + radius * .04);
+    const curl = vector(topReel.x + radius * .31, topReel.y + radius * 1.64, topReel.z - radius * .32);
     const upper = vector(width * .13, galleryExit, z * .55);
     const lower = vector(width * .88, collectionExit, z * .25);
     const end = vector(bottomReel.x + radius * .29, bottomReel.y - radius * .53, bottomReel.z + radius * .04);
     const sections = [
-      [start, vector(start.x + radius * .20, start.y + Math.max(radius * 1.46, galleryTop * .44), -z * .15),
+      [start, vector(topReel.x + radius * .94, topReel.y + radius * .64, topReel.z - radius * .07),
+        vector(topReel.x + radius * .92, topReel.y + radius * 1.26, curl.z - radius * .13), curl],
+      [curl, vector(curl.x - radius * .95, curl.y + radius * .60, curl.z + radius * .13),
         vector(width * .14, mix(galleryTop, galleryExit, .12), z * .77), upper],
       [upper, vector(width * .11, mix(galleryExit, collectionExit, .28), z * .4),
         vector(width * .875, mix(galleryExit, collectionExit, .64), z * .82), lower],
@@ -96,7 +99,8 @@ window.mountFilmInstallation = function mountFilmInstallation(photos) {
     const b = points[hi];
     const t = (distance - a.distance) / (b.distance - a.distance);
     const span = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-    const twist = .39 * Math.sin(distance / length * tau * 1.5 + .25);
+    const peel = .51 * Math.exp(-distance / (radius * 1.75));
+    const twist = peel + .24 * Math.sin(distance / length * tau * 1.5 + .25);
     return {
       center: vector(mix(a.x, b.x, t), mix(a.y, b.y, t), mix(a.z, b.z, t)),
       across: vector((a.y - b.y) / span * Math.cos(twist),
@@ -198,7 +202,16 @@ window.mountFilmInstallation = function mountFilmInstallation(photos) {
     const d = vector(sourceX(start), imageTop + cropH);
     textureTriangle(image, [a, b, c], corners.slice(0, 3));
     textureTriangle(image, [a, c, d], [corners[0], corners[2], corners[3]]);
-    solid(corners, "#a1603426");
+    solid(corners, "#79523416");
+    const distance = (start + finish) / 2;
+    const gleam = Math.exp(-(((distance - radius * .94) / (radius * .47)) ** 2));
+    const light = context.createLinearGradient(corners[0].x, corners[0].y, corners[3].x, corners[3].y);
+    light.addColorStop(0, "#170f1480");
+    light.addColorStop(.29, "#fff6e324");
+    light.addColorStop(.65, `rgba(255, 218, 160, ${.05 + .43 * gleam})`);
+    light.addColorStop(.8, `rgba(255, 245, 219, ${.06 + .52 * gleam})`);
+    light.addColorStop(1, "#36211244");
+    solid(corners, light);
   }
 
   function wheel(center, mirror) {
