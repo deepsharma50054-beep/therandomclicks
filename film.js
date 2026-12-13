@@ -10,6 +10,9 @@ window.mountFilmInstallation = function mountFilmInstallation(photos) {
   const photoImages = new Map();
   let width = 0;
   let height = 0;
+  let pageHeight = 0;
+  let pageOffset = 0;
+  let scrollTop = 0;
   let radius = 0;
   let tapeWidth = 0;
   let pitch = 0;
@@ -32,7 +35,7 @@ window.mountFilmInstallation = function mountFilmInstallation(photos) {
   function project(point) {
     const scale = lens / (lens + point.z);
     return vector(width / 2 + (point.x - width / 2) * scale,
-      height / 2 + (point.y - height / 2) * scale, point.z);
+      height / 2 + (point.y - scrollTop - height / 2) * scale, point.z);
   }
 
   function curve(a, b, c, d, t) {
@@ -43,27 +46,36 @@ window.mountFilmInstallation = function mountFilmInstallation(photos) {
   }
 
   function buildTrack() {
-    radius = Math.min(width * .153, height * .15, 160);
-    tapeWidth = Math.min(width * .123, height * .125, 112);
-    pitch = tapeWidth * 1.46;
-    lens = Math.max(width, height) * 1.08;
-    const z = Math.min(width, height) * .22;
-    topReel = vector(width * .173, height * .188, -z * .15);
-    bottomReel = vector(width * .818, height * .807, -z * .51);
-    const start = vector(topReel.x + radius * .32, topReel.y - radius * .32, topReel.z);
-    const upper = vector(width * .812, height * .281, z * .81);
-    const lower = vector(width * .216, height * .719, -z * .66);
-    const end = vector(bottomReel.x - radius * .32, bottomReel.y + radius * .13, bottomReel.z);
+    const mobile = width < 650;
+    radius = Math.min(width * (mobile ? .24 : .123), 205);
+    tapeWidth = Math.min(width * (mobile ? .132 : .067), 110);
+    pitch = tapeWidth * 1.5;
+    lens = Math.max(width, height) * 1.9;
+    const z = Math.min(width, height) * .15;
+    const galleryTop = document.getElementById("gallery").offsetTop;
+    const collectionsTop = document.getElementById("locations").offsetTop;
+    const walkTop = document.getElementById("archive").offsetTop;
+    const galleryExit = mix(galleryTop, collectionsTop, .73);
+    const collectionExit = mix(collectionsTop, walkTop, .77);
+    topReel = vector(width * .835, mobile ? 142 : 208, -z * .05);
+    bottomReel = vector(width * (mobile ? .30 : .24), pageHeight - radius * 1.10, -z * .41);
+    const start = vector(topReel.x + radius * .15, topReel.y + radius * .54, topReel.z);
+    const upper = vector(width * .13, galleryExit, z * .55);
+    const lower = vector(width * .88, collectionExit, z * .25);
+    const end = vector(bottomReel.x + radius * .29, bottomReel.y - radius * .485, bottomReel.z);
     const sections = [
-      [start, vector(width * .43, height * .136, -z * .26), vector(width * .93, height * .135, z), upper],
-      [upper, vector(width * .68, height * .426, z * .60), vector(width * .10, height * .555, -z * .48), lower],
-      [lower, vector(width * .32, height * .884, -z * .76), vector(width * .60, height * .853, z * .10), end],
+      [start, vector(width * .96, galleryTop * .94, -z * .22),
+        vector(width * .14, mix(galleryTop, galleryExit, .12), z * .77), upper],
+      [upper, vector(width * .11, mix(galleryExit, collectionExit, .28), z * .4),
+        vector(width * .875, mix(galleryExit, collectionExit, .64), z * .82), lower],
+      [lower, vector(width * .88, mix(collectionExit, end.y, .46), z * .22),
+        vector(width * .31, end.y - radius * .58, -z * .31), end],
     ];
     points = [{ ...start, distance: 0 }];
     length = 0;
     for (const section of sections) {
-      for (let step = 1; step <= 45; step += 1) {
-        const next = curve(...section, step / 45);
+      for (let step = 1; step <= 80; step += 1) {
+        const next = curve(...section, step / 80);
         const last = points.at(-1);
         length += Math.hypot(next.x - last.x, next.y - last.y, next.z - last.z);
         points.push({ ...next, distance: length });
@@ -83,7 +95,7 @@ window.mountFilmInstallation = function mountFilmInstallation(photos) {
     const b = points[hi];
     const t = (distance - a.distance) / (b.distance - a.distance);
     const span = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-    const twist = .52 * Math.sin(distance / length * tau + .25);
+    const twist = .39 * Math.sin(distance / length * tau * 1.5 + .25);
     return {
       center: vector(mix(a.x, b.x, t), mix(a.y, b.y, t), mix(a.z, b.z, t)),
       across: vector((a.y - b.y) / span * Math.cos(twist),
@@ -149,16 +161,18 @@ window.mountFilmInstallation = function mountFilmInstallation(photos) {
 
   function filmFrame(frame, begin, end) {
     const ribbon = region(begin, end, -.5, .5);
-    solid(ribbon, "#4c321e");
-    solid(region(begin, end, -.44, -.38), "#ae8152");
-    solid(region(begin, end, .38, .44), "#ae8152");
+    solid(ribbon, "#35251b");
+    solid(region(begin, end, -.5, -.47), "#cca26d");
+    solid(region(begin, end, .47, .5), "#896243");
+    solid(region(begin, end, -.44, -.38), "#9b714d");
+    solid(region(begin, end, .38, .44), "#9b714d");
 
     for (let slot = 0; slot < 6; slot += 1) {
       const start = Math.max(begin, frame.origin + pitch * (.035 + slot * .16));
       const finish = Math.min(end, frame.origin + pitch * (.105 + slot * .16));
       if (finish <= start) continue;
-      solid(region(start, finish, -.48, -.365), "#14100d");
-      solid(region(start, finish, .365, .48), "#14100d");
+      solid(region(start, finish, -.48, -.365), "#171311");
+      solid(region(start, finish, .365, .48), "#171311");
     }
 
     const start = Math.max(begin, frame.origin + pitch * .045);
@@ -183,71 +197,26 @@ window.mountFilmInstallation = function mountFilmInstallation(photos) {
     const d = vector(sourceX(start), imageTop + cropH);
     textureTriangle(image, [a, b, c], corners.slice(0, 3));
     textureTriangle(image, [a, c, d], [corners[0], corners[2], corners[3]]);
-    solid(corners, "#9e632821");
+    solid(corners, "#a1603426");
   }
 
-  function disc(center, size, tilt, spin, back) {
-    const pivot = project(center);
-    const horizontal = project(vector(center.x + size * .84, center.y, center.z + size * tilt));
-    const vertical = project(vector(center.x, center.y + size, center.z + size * .16));
+  function wheel(center, mirror) {
+    if (!flange.naturalWidth || Math.abs(center.y - scrollTop - height / 2) > height / 2 + radius * 1.2) return;
+    const point = project(center);
+    const scale = lens / (lens + center.z);
+    const size = radius * scale;
     context.save();
-    context.transform(horizontal.x - pivot.x, horizontal.y - pivot.y,
-      vertical.x - pivot.x, vertical.y - pivot.y, pivot.x, pivot.y);
-    const gradient = context.createRadialGradient(-.22, -.25, .07, 0, 0, .97);
-    gradient.addColorStop(0, back ? "#4e311c" : "#b38e67");
-    gradient.addColorStop(.72, "#4e3426");
-    gradient.addColorStop(1, "#b78b58");
-    context.beginPath();
-    context.arc(0, 0, .93, 0, tau);
-    context.fillStyle = gradient;
-    context.fill();
-    context.lineWidth = .017;
-    context.strokeStyle = "#e7c48d";
-    context.stroke();
-
-    if (!back) {
-      for (let ring = .33; ring < .87; ring += .025) {
-        context.beginPath();
-        context.arc(0, 0, ring, 0, tau);
-        context.strokeStyle = ring % .05 < .025 ? "#23191285" : "#c7955d4d";
-        context.lineWidth = .009;
-        context.stroke();
-      }
-    }
-    context.rotate(spin);
-    if (flange.naturalWidth) {
-      context.globalAlpha = back ? .46 : 1;
-      context.drawImage(flange, -1, -1, 2, 2);
-    } else {
-      context.strokeStyle = "#b88e5f";
-      context.lineWidth = .075;
-      for (let spoke = 0; spoke < 6; spoke += 1) {
-        context.rotate(tau / 6);
-        context.beginPath();
-        context.moveTo(.12, 0);
-        context.lineTo(.87, 0);
-        context.stroke();
-      }
-    }
+    context.translate(point.x, point.y);
+    if (mirror) context.scale(-1, 1);
+    context.shadowColor = "#070604b0";
+    context.shadowBlur = size * .18;
+    context.shadowOffsetY = size * .085;
+    context.drawImage(flange, -size, -size, size * 2, size * 2);
     context.restore();
-  }
-
-  function wheel(center, tilt, direction, front) {
-    const spin = position / (radius * .73) * direction;
-    if (front) {
-      disc(center, radius, tilt, spin, false);
-      return;
-    }
-    for (let layer = 4; layer >= 1; layer -= 1) {
-      disc(vector(center.x - layer * radius * tilt * .085, center.y + layer * radius * .047,
-        center.z + layer * radius * .045), radius, tilt, spin, true);
-    }
   }
 
   function draw() {
     context.clearRect(0, 0, width, height);
-    wheel(topReel, -.55, -1, false);
-    wheel(bottomReel, .50, 1, false);
     const frames = [];
     const first = Math.floor(-position / pitch);
     for (let index = first; ; index += 1) {
@@ -255,7 +224,11 @@ window.mountFilmInstallation = function mountFilmInstallation(photos) {
       if (origin >= length) break;
       const start = Math.max(0, origin);
       const end = Math.min(length, origin + pitch);
-      if (end - start > .05) frames.push({ index, origin, start, end, depth: sample((start + end) / 2).center.z });
+      if (end - start <= .05) continue;
+      const center = sample((start + end) / 2).center;
+      if (center.y < scrollTop - tapeWidth * 2) continue;
+      if (center.y > scrollTop + height + tapeWidth * 2) break;
+      frames.push({ index, origin, start, end, depth: center.z });
     }
     frames.sort((a, b) => b.depth - a.depth);
     for (const frame of frames) {
@@ -264,8 +237,8 @@ window.mountFilmInstallation = function mountFilmInstallation(photos) {
         filmFrame(frame, mix(frame.start, frame.end, piece / pieces), mix(frame.start, frame.end, (piece + 1) / pieces));
       }
     }
-    wheel(topReel, -.55, -1, true);
-    wheel(bottomReel, .50, 1, true);
+    wheel(topReel, false);
+    wheel(bottomReel, true);
   }
 
   function running() {
@@ -283,6 +256,7 @@ window.mountFilmInstallation = function mountFilmInstallation(photos) {
     } else {
       lastTime = undefined;
     }
+    scrollTop = window.scrollY - pageOffset;
     draw();
     if (running()) requestPaint();
   }
@@ -293,8 +267,10 @@ window.mountFilmInstallation = function mountFilmInstallation(photos) {
 
   function resize() {
     width = stage.clientWidth;
-    height = stage.clientHeight;
-    if (!width || !height) return;
+    height = canvas.clientHeight;
+    pageHeight = stage.clientHeight;
+    pageOffset = stage.getBoundingClientRect().top + window.scrollY;
+    if (!width || !height || !pageHeight) return;
     const scale = Math.min(window.devicePixelRatio || 1, 1.65);
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
@@ -312,7 +288,10 @@ window.mountFilmInstallation = function mountFilmInstallation(photos) {
 
   stage.hidden = false;
   resize();
-  new ResizeObserver(resize).observe(stage);
+  const dimensions = new ResizeObserver(resize);
+  dimensions.observe(stage);
+  dimensions.observe(canvas);
+  window.addEventListener("scroll", requestPaint, { passive: true });
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (!visible) lastTime = undefined;
@@ -325,6 +304,6 @@ window.mountFilmInstallation = function mountFilmInstallation(photos) {
     requestPaint();
   });
   flange.addEventListener("load", requestPaint, { once: true });
-  flange.src = "reel-brass.png";
+  flange.src = "reel-studio.png";
   updatePause();
 };

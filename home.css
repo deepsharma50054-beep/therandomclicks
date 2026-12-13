@@ -36,20 +36,20 @@ button { cursor: pointer; }
 .nav-walk span { margin-inline-start: 4px; color: #b9cde9; }
 
 .hero {
-  isolation: isolate; position: relative; display: grid; align-items: end;
+  isolation: auto; position: relative; display: grid; align-items: end;
   min-height: min(780px, calc(100svh - var(--header))); overflow: hidden; padding: 90px var(--gutter) clamp(42px, 8vh, 98px);
   background: #202c37;
 }
 .hero-photo, .hero-shade { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hero-photo {
-  object-fit: cover; object-position: center 47%; z-index: -2;
+  object-fit: cover; object-position: center 47%; z-index: 0;
   transform: translateY(var(--photo-offset, 0px)) scale(1.07); will-change: transform;
 }
 .hero-shade {
-  z-index: -1;
+  z-index: 0;
   background: linear-gradient(90deg, #090d15ae, #090d1520 74%), linear-gradient(0deg, #0c1016dc, #11131a00 69%);
 }
-.hero-copy { max-width: 950px; animation: settle 900ms cubic-bezier(.2,.75,.2,1) both; }
+.hero-copy { position: relative; z-index: 2; max-width: 950px; animation: settle 900ms cubic-bezier(.2,.75,.2,1) both; }
 .hero h1 {
   margin: 0; font-size: clamp(4.15rem, 12vw, 11.25rem); line-height: .83; letter-spacing: -.085em; font-weight: 700;
 }
@@ -61,10 +61,10 @@ button { cursor: pointer; }
 .button-light:hover { background: #dbe8f7; }
 .button-glass { background: #10162262; border: 1px solid #ffffff51; backdrop-filter: blur(12px); }
 .button-glass:hover { background: #222b39; }
-.hero-next { position: absolute; right: var(--gutter); bottom: clamp(42px, 8vh, 98px); padding: 10px 15px; border-radius: 50%; border: 1px solid #fff5; }
+.hero-next { position: absolute; z-index: 2; right: var(--gutter); bottom: clamp(42px, 8vh, 98px); padding: 10px 15px; border-radius: 50%; border: 1px solid #fff5; }
 @keyframes settle { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
 
-.section { padding: clamp(62px, 10vw, 135px) var(--gutter); }
+.section { position: relative; z-index: 2; padding: clamp(62px, 10vw, 135px) var(--gutter); }
 .section-header { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 30px; }
 .section h2 { margin: 0; font-size: clamp(2.8rem, 7vw, 6.4rem); letter-spacing: -.077em; line-height: .95; font-weight: 700; }
 .section p { color: var(--muted); line-height: 1.5; margin: 15px 0 0; }
@@ -93,7 +93,7 @@ button { cursor: pointer; }
 .reel-card img, .album-card img, .walk-card img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 550ms cubic-bezier(.2,.7,.2,1); }
 .reel-card:hover img, .album-card:hover img { transform: scale(1.045); }
 
-.collections { background: #17191b; }
+.collections { background: #17191b58; }
 .collection-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 15px; }
 .album-card {
   grid-column: span 4; position: relative; isolation: isolate; display: grid; align-items: end;
@@ -154,22 +154,25 @@ button { cursor: pointer; }
 }
 
 
+
+#main { position: relative; isolation: isolate; }
+#main:has(.film-installation:not([hidden])) { padding-bottom: clamp(210px, 30vw, 380px); }
+.section-header h2, .section-header p { text-shadow: 0 2px 14px #0d0d10; }
 .film-installation {
-  height: clamp(570px, 67vw, 980px);
-  isolation: isolate;
-  position: relative;
-  overflow: hidden;
-  border-block: 1px solid #cab28a2b;
-  background:
-    radial-gradient(ellipse at 75% 78%, #5d3f2b55, transparent 45%),
-    radial-gradient(ellipse at 21% 19%, #6e523857, transparent 52%), #10100f;
+  position: absolute; inset: 0;
+  z-index: 1; pointer-events: none;
 }
-.film-installation canvas { display: block; width: 100%; height: 100%; }
-.film-interface { position: absolute; right: var(--gutter); bottom: 20px; }
-.film-interface button { border: 1px solid #e5caa47a; border-radius: 100px; padding: 10px 15px; color: #fff4e2; background: #201a17d9; }
+.film-installation canvas { position: fixed; inset: 0; display: block; width: 100%; height: 100%; }
+.film-interface {
+  position: absolute; inset: auto var(--gutter) 25px auto;
+  pointer-events: auto;
+}
+.film-interface button {
+  padding: 10px 15px; color: #fff4e2; font-size: .82rem; background: #201a17ed;
+  border: 1px solid #e5caa470; border-radius: 100px;
+}
 .film-interface button:hover { background: #46372b; }
 @media (max-width: 600px) {
-  .film-installation { height: clamp(515px, 139vw, 680px); }
-  .film-interface { bottom: 12px; }
-  .film-interface button { font-size: .78rem; padding: 8px 12px; }
+  .film-interface { bottom: 18px; }
+  .film-interface button { padding: 8px 12px; }
 }
