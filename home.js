@@ -73,7 +73,36 @@
 
   if (!photos.length) return;
 
-  window.mountFilmInstallation?.(photos);
+  const filmBands = [id("firstFilmBand"), id("secondFilmBand")];
+  const filmTracks = [id("firstFilmTrack"), id("secondFilmTrack")];
+  const filmToggle = id("filmToggle");
+  for (const [index, track] of filmTracks.entries()) {
+    const lane = photos.filter((_, position) => position % filmTracks.length === index);
+    if (!lane.length) continue;
+    const copy = element("div", "film-copy");
+    const repeats = Math.ceil(12 / lane.length);
+    for (let repeat = 0; repeat < repeats; repeat += 1) {
+      for (const photo of lane) copy.append(thumbnail(photo.thumbnail));
+    }
+    track.append(copy, copy.cloneNode(true));
+    track.style.setProperty("--film-duration", `${Math.max(36, lane.length * repeats * (index === 0 ? 4 : 3.4))}s`);
+    filmBands[index].hidden = false;
+  }
+  if ("IntersectionObserver" in window) {
+    const filmVisibility = new IntersectionObserver((entries) => {
+      for (const entry of entries) entry.target.classList.toggle("on-screen", entry.isIntersecting);
+    });
+    filmBands.forEach((band) => filmVisibility.observe(band));
+  } else {
+    filmBands.forEach((band) => band.classList.add("on-screen"));
+  }
+
+  filmToggle.addEventListener("click", () => {
+    const paused = filmToggle.getAttribute("aria-pressed") !== "true";
+    filmToggle.setAttribute("aria-pressed", String(paused));
+    filmToggle.textContent = paused ? "Resume moving film" : "Pause moving film";
+    filmBands.forEach((band) => band.classList.toggle("film-paused", paused));
+  });
 
   const reel = id("photoReel");
   const viewer = id("photoViewer");
