@@ -110,7 +110,7 @@ const filmTrack = document.getElementById("filmTrack");
 const sliderPrev = document.getElementById("sliderPrev");
 const sliderNext = document.getElementById("sliderNext");
 
-if (imageSlider && filmTrack && sliderPrev && sliderNext) {
+if (imageSlider && filmTrack && sliderPrev && sliderNext && filmTrack.children.length > 1) {
   let autoRotateTimer;
   let isAnimating = false;
 
@@ -122,6 +122,7 @@ if (imageSlider && filmTrack && sliderPrev && sliderNext) {
       originalSlides.forEach((slide) => {
         const clone = slide.cloneNode(true);
         clone.setAttribute("aria-hidden", "true");
+        if (clone.matches("a")) clone.tabIndex = -1;
         filmTrack.appendChild(clone);
       });
     }
