@@ -12,7 +12,7 @@
   const photoImage = (photo) => {
     const image = element("img");
     image.src = photo.thumbnail;
-    image.alt = photo.title;
+    image.alt = "";
     image.loading = "lazy";
     image.decoding = "async";
     return image;
@@ -24,6 +24,7 @@
 
   window.galleryItems = photos.map((photo) => ({
     title: photo.title,
+    hideTitle: true,
     meta: photo.album.title,
     keywords: photo.album.id,
     collection: filterValue(photo.album.id),
@@ -68,7 +69,7 @@
       const card = element("a", "art-card");
       card.href = albumUrl(photo.album);
       const label = element("div", "art-meta");
-      label.append(element("h4", "", photo.title), element("p", "", photo.album.title));
+      label.append(element("p", "", photo.album.title));
       card.append(photoImage(photo), label);
       return card;
     }));
@@ -87,7 +88,7 @@
       const card = element("a", "slide-card");
       card.href = albumUrl(album);
       const label = element("div", "slide-meta");
-      label.append(element("span", "slide-kicker", album.title), element("h3", "", photo.title));
+      label.append(element("h3", "", album.title));
       card.append(photoImage(photo), label);
       return card;
     }));

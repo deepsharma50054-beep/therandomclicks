@@ -78,15 +78,15 @@ const writeSearchParams = ({ query, category, collection }) => {
   window.history.replaceState({}, "", target);
 };
 
-const createGalleryCard = (item) => {
+const createGalleryCard = (item, index) => {
   const article = document.createElement("article");
   article.className = "art-card";
   article.tabIndex = 0;
   article.setAttribute("role", "button");
-  article.setAttribute("aria-label", `Open ${item.title} in fullscreen view`);
+  article.setAttribute("aria-label", item.hideTitle ? `Open photo ${index + 1} in ${item.meta}` : `Open ${item.title} in fullscreen view`);
   const image = document.createElement("img");
   image.src = item.image;
-  image.alt = item.title;
+  image.alt = item.hideTitle ? "" : item.title;
   image.loading = "lazy";
   image.decoding = "async";
   const meta = document.createElement("div");
@@ -95,7 +95,8 @@ const createGalleryCard = (item) => {
   title.textContent = item.title;
   const description = document.createElement("p");
   description.textContent = item.meta;
-  meta.append(title, description);
+  if (!item.hideTitle) meta.append(title);
+  meta.append(description);
   article.append(image, meta);
   return article;
 };
@@ -107,8 +108,9 @@ const showSearchLightboxImage = (index) => {
   const item = currentResults[currentResultIndex];
 
   searchLightboxImage.src = item.fullImage || item.image;
-  searchLightboxImage.alt = item.title;
-  searchLightboxTitle.textContent = item.title;
+  searchLightboxImage.alt = item.hideTitle ? `Photo ${currentResultIndex + 1} in ${item.meta}` : item.title;
+  searchLightboxTitle.textContent = item.hideTitle ? "" : item.title;
+  searchLightboxTitle.hidden = item.hideTitle === true;
   searchLightboxDescription.textContent = item.meta;
 };
 
@@ -214,7 +216,7 @@ const renderResults = () => {
   currentResults = matches;
   searchResultsGrid.innerHTML = "";
   matches.forEach((item, index) => {
-    const card = createGalleryCard(item);
+    const card = createGalleryCard(item, index);
     card.addEventListener("click", () => {
       openSearchLightbox(index, true);
     });
