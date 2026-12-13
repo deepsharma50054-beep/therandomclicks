@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=liquid-color" />
+  <link rel="stylesheet" href="style.css?v=liquid-drops" />
 </head>
 <body>
   <div class="announcement-bar">
@@ -47,9 +47,7 @@
     <section class="hero" id="home">
       <div class="container">
         <div class="hero-card reveal">
-          <div class="pigment-blocks" aria-hidden="true">
-            <i></i><i></i><i></i><i></i>
-          </div>
+          <canvas class="liquid-drops liquid-drops-hero" aria-hidden="true"></canvas>
           <div class="hero-content">
             <div class="eyebrow">Photography by therandomclicks</div>
             <h1 class="hero-title">
@@ -151,7 +149,7 @@
           <button type="button" class="slider-btn photo-wall-shuffle" id="shuffleGallery" aria-controls="galleryGrid" hidden>Shuffle photos <span aria-hidden="true">↻</span></button>
         </div>
         <div class="liquid-wall">
-          <canvas class="liquid-ribbon" aria-hidden="true"></canvas>
+          <canvas class="liquid-drops liquid-drops-wall" aria-hidden="true"></canvas>
           <div class="photo-wall reveal" id="galleryGrid" aria-label="Random photo selection" role="region"></div>
         </div>
 
@@ -238,6 +236,6 @@
   <script src="cloudinary-catalog.js"></script>
   <script src="cloudinary-site.js?v=print-color"></script>
   <script src="script.js?v=continuous-film"></script>
-  <script defer src="liquid-color.js"></script>
+  <script defer src="liquid-color.js?v=drops"></script>
 </body>
 </html>
