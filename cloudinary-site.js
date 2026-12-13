@@ -83,6 +83,7 @@
   const reel = document.getElementById("filmTrack");
   if (reel) {
     const featured = albums.filter((album) => album.photos.length).slice(0, 5);
+    reel.closest(".slider-section").hidden = featured.length === 0;
     reel.replaceChildren(...featured.map((album) => {
       const photo = album.photos[0];
       const card = element("a", "slide-card");

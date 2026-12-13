@@ -2,7 +2,7 @@
 
 This is the existing The Random Clicks site with a Cloudinary catalog build. Copy the files in this archive into the repository root, including the hidden `.github` directory.
 
-The sync lists Cloudinary's dynamic asset folders under `therandomclicks`. Each folder becomes an album, including empty folders. Nested folders are separate albums. The `logo` folder and its descendants are excluded. Photos stored directly in an album appear in that album. The homepage gallery, featured reel, and search use the same catalog. The committed placeholder catalog lets the existing gallery run locally before setup.
+The sync lists Cloudinary's dynamic asset folders under `therandomclicks`. Each folder becomes an album, including empty folders. Nested folders are separate albums. The `logo` folder and its descendants are excluded. Photos stored directly in an album appear in that album. The homepage gallery, featured reel, and search use the same catalog. Before a catalog is generated, local preview shows the existing Cloudinary collection photos. The featured reel and main gallery populate from the generated catalog.
 
 ## Activate GitHub Pages sync
 

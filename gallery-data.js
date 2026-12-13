@@ -8,73 +8,6 @@ const buildItems = (entries, category, collection, metaLabel, baseKeywords) =>
     image,
   }));
 
-const homepageItems = [
-  {
-    title: "Silent Valley",
-    meta: "Landscape • Main Gallery",
-    category: "landscape",
-    collection: "mountains",
-    keywords: "valley mountain alpine blue quiet stillness main gallery",
-    image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80",
-  },
-  {
-    title: "Blue Horizon",
-    meta: "Travel • Main Gallery",
-    category: "travel",
-    collection: "beaches",
-    keywords: "blue horizon coast sea water breeze travel main gallery",
-    image: "https://images.unsplash.com/photo-1493246507139-91e8fad9978e?auto=format&fit=crop&w=1200&q=80",
-  },
-  {
-    title: "Night City",
-    meta: "Night • Main Gallery",
-    category: "night",
-    collection: "city-life",
-    keywords: "city skyline urban lights evening street night main gallery",
-    image: "https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1200&q=80",
-  },
-  {
-    title: "Still Water",
-    meta: "Nature • Main Gallery",
-    category: "nature",
-    collection: "forest-trails",
-    keywords: "water reflection still lake calm nature minimal main gallery",
-    image: "https://images.unsplash.com/photo-1511884642898-4c92249e20b6?auto=format&fit=crop&w=1200&q=80",
-  },
-  {
-    title: "Road Story",
-    meta: "Travel • Main Gallery",
-    category: "travel",
-    collection: "mountains",
-    keywords: "road travel landscape journey mountains open road main gallery",
-    image: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80",
-  },
-  {
-    title: "Wild Bloom",
-    meta: "Nature • Main Gallery",
-    category: "nature",
-    collection: "forest-trails",
-    keywords: "flowers bloom wild detail spring field nature main gallery",
-    image: "https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07?auto=format&fit=crop&w=1200&q=80",
-  },
-  {
-    title: "Forest Breath",
-    meta: "Nature • Main Gallery",
-    category: "nature",
-    collection: "forest-trails",
-    keywords: "forest woods trail green breath woodland trees main gallery",
-    image: "https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=1200&q=80",
-  },
-  {
-    title: "Color Trail",
-    meta: "Landscape • Main Gallery",
-    category: "landscape",
-    collection: "skagit-valley",
-    keywords: "sky color trail sunset landscape minimal horizon main gallery",
-    image: "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1200&q=80",
-  },
-];
-
 const rainierItems = buildItems(
   [
     ["Main View", "https://res.cloudinary.com/dfoirz0ps/image/upload/v1775958391/DSC01066_xkaex2.jpg", "rainier mountain snow alpine opening frame"],
@@ -141,56 +74,7 @@ const skagitItems = buildItems(
   "skagit valley washington farmland river plains fields landscape pacific northwest calm quiet peaceful soft open airy rural road countryside sky field mood"
 );
 
-const cityLifeItems = buildItems(
-  [
-    ["Bridge Lines", "https://images.unsplash.com/photo-1505761671935-60b3a7427bad?auto=format&fit=crop&w=1200&q=80", "bridge geometry urban"],
-    ["Clock Tower", "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=1200&q=80", "clock tower architecture"],
-    ["Evening Grid", "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1200&q=80", "grid skyline evening"],
-    ["Glass Light", "https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=1200&q=80", "glass reflections steel"],
-    ["Street Pulse", "https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1200&q=80", "street signage movement"],
-    ["Urban Blue", "https://images.unsplash.com/photo-1493246507139-91e8fad9978e?auto=format&fit=crop&w=1200&q=80", "blue skyline city"],
-  ],
-  "street",
-  "city-life",
-  "Street • City Life Collection",
-  "city life architecture streets reflections skyline urban street night downtown cityscape motion lights modern buildings energy mood"
-);
-
-const beachItems = buildItems(
-  [
-    ["Sea Light", "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80", "sea light horizon"],
-    ["Morning Tide", "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1200&q=80", "morning tide surf"],
-    ["Blue Edge", "https://images.unsplash.com/photo-1493558103817-58b2924bce98?auto=format&fit=crop&w=1200&q=80", "blue edge sand"],
-    ["Open Coast", "https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=1200&q=80", "open coast clouds"],
-    ["Evening Shore", "https://images.unsplash.com/photo-1506953823976-52e1fdc0149a?auto=format&fit=crop&w=1200&q=80", "evening shore warm light"],
-    ["Quiet Break", "https://images.unsplash.com/photo-1501959915551-4e8b96f9f1c5?auto=format&fit=crop&w=1200&q=80", "quiet break waves pastel"],
-  ],
-  "travel",
-  "beaches",
-  "Travel • Beaches Collection",
-  "beaches coast shoreline sea water coastal travel horizon calm peaceful blue ocean sand waves sunset shore mood"
-);
-
-const forestItems = buildItems(
-  [
-    ["Forest Glow", "https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=1200&q=80", "forest glow sunlight woodland"],
-    ["Wild Path", "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=80", "wild path trail"],
-    ["Quiet Pines", "https://images.unsplash.com/photo-1425913397330-cf8af2ff40a1?auto=format&fit=crop&w=1200&q=80", "quiet pines still"],
-    ["Natural Layers", "https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=1200&q=80", "natural layers mist"],
-    ["Woodland Air", "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1200&q=80", "woodland air moody greens"],
-    ["Trail Light", "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1200&q=80", "trail light dense trees"],
-  ],
-  "nature",
-  "forest-trails",
-  "Nature • Forest Trails Collection",
-  "forest trails woodland green trees path nature filtered light calm quiet peaceful trail woods moss atmosphere mood"
-);
-
 window.galleryItems = [
-  ...homepageItems,
   ...rainierItems,
   ...skagitItems,
-  ...cityLifeItems,
-  ...beachItems,
-  ...forestItems,
 ];

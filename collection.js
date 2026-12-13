@@ -213,40 +213,19 @@ const collections = {
     eyebrow: "City Life Collection",
     title: "City Life",
     description: "Architecture, streets, reflections, and motion from urban moments and skyline details.",
-    images: [
-      ["Bridge Lines", "Urban scale and strong geometry.", "https://images.unsplash.com/photo-1505761671935-60b3a7427bad?auto=format&fit=crop&w=1200&q=80"],
-      ["Clock Tower", "Classic architecture and changing weather.", "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=1200&q=80"],
-      ["Evening Grid", "City rhythm at the edge of night.", "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1200&q=80"],
-      ["Glass Light", "Reflections across glass and steel.", "https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=1200&q=80"],
-      ["Street Pulse", "Movement, signage, and layered streets.", "https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1200&q=80"],
-      ["Urban Blue", "Cool tones and skyline depth.", "https://images.unsplash.com/photo-1493246507139-91e8fad9978e?auto=format&fit=crop&w=1200&q=80"],
-    ],
+    images: [],
   },
   beaches: {
     eyebrow: "Beaches Collection",
     title: "Beaches",
     description: "Open skies, sea light, shoreline textures, and calm horizons across coastal scenes.",
-    images: [
-      ["Sea Light", "Gentle color and a clean horizon.", "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80"],
-      ["Morning Tide", "Soft surf and pale coastal light.", "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1200&q=80"],
-      ["Blue Edge", "Water meeting sand in calm detail.", "https://images.unsplash.com/photo-1493558103817-58b2924bce98?auto=format&fit=crop&w=1200&q=80"],
-      ["Open Coast", "Wide shoreline and drifting clouds.", "https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=1200&q=80"],
-      ["Evening Shore", "Warm light fading into the sea.", "https://images.unsplash.com/photo-1506953823976-52e1fdc0149a?auto=format&fit=crop&w=1200&q=80"],
-      ["Quiet Break", "Repeating waves and pastel sky.", "https://images.unsplash.com/photo-1501959915551-4e8b96f9f1c5?auto=format&fit=crop&w=1200&q=80"],
-    ],
+    images: [],
   },
   "forest-trails": {
     eyebrow: "Forest Trails Collection",
     title: "Forest Trails",
     description: "Layered greens, woodland trails, filtered light, and immersive natural textures.",
-    images: [
-      ["Forest Glow", "Filtered sun through dense woodland.", "https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=1200&q=80"],
-      ["Wild Path", "A trail disappearing into green depth.", "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=80"],
-      ["Quiet Pines", "Still forest atmosphere and soft detail.", "https://images.unsplash.com/photo-1425913397330-cf8af2ff40a1?auto=format&fit=crop&w=1200&q=80"],
-      ["Natural Layers", "Organic texture, mist, and depth.", "https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=1200&q=80"],
-      ["Woodland Air", "Moody greens and soft highlights.", "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1200&q=80"],
-      ["Trail Light", "A calm opening through dense trees.", "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1200&q=80"],
-    ],
+    images: [],
   },
 };
 
