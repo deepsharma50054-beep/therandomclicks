@@ -65,7 +65,28 @@ def build_catalog(get, cloud):
                 "title": folder["name"],
                 "photos": photos,
             })
-    return sorted(albums, key=lambda album: album["id"].casefold())
+    return combine_albums(albums)
+
+
+def combine_albums(albums):
+    groups = {}
+    # Use the shortest existing path as the public album ID.
+    for album in sorted(albums, key=lambda a: (a["id"].count("/"), a["id"].casefold(), a["id"])):
+        groups.setdefault(album["title"].strip().casefold(), []).append(album)
+
+    combined = []
+    for group in groups.values():
+        primary = group[0]
+        photos = {}
+        for album in group:
+            for photo in album["photos"]:
+                photos.setdefault(photo["id"], photo)
+        combined.append({
+            **primary,
+            "aliases": [album["id"] for album in group[1:]],
+            "photos": list(photos.values()),
+        })
+    return sorted(combined, key=lambda album: album["id"].casefold())
 
 
 def main():

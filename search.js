@@ -256,7 +256,11 @@ const initializeSearchPage = () => {
   }
 
   if (searchPageCollection) {
-    searchPageCollection.value = initial.collection;
+    const previousId = initial.collection.startsWith("album:") ? initial.collection.slice(6) : null;
+    const mergedAlbum = Array.isArray(window.cloudinaryAlbums)
+      ? window.cloudinaryAlbums.find((album) => album.aliases?.includes(previousId))
+      : null;
+    searchPageCollection.value = mergedAlbum ? `album:${mergedAlbum.id}` : initial.collection;
     searchPageCollection.addEventListener("change", renderResults);
   }
 

@@ -233,8 +233,8 @@ const params = new URLSearchParams(window.location.search);
 const key = params.get("collection") || "mountains";
 const albums = window.cloudinaryAlbums;
 const album = Array.isArray(albums)
-  ? (albums.find((entry) => entry.id === key)
-    || (key === "mountains" ? albums.find((entry) => entry.id === "Mt. Rainier") : null))
+  ? (albums.find((entry) => entry.id === key || entry.aliases?.includes(key))
+    || (key === "mountains" ? albums.find((entry) => entry.id === "Mt. Rainier" || entry.aliases?.includes("Mt. Rainier")) : null))
   : null;
 const collection = Array.isArray(albums)
   ? {

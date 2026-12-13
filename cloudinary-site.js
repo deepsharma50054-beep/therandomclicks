@@ -26,7 +26,7 @@
     title: photo.title,
     hideTitle: true,
     meta: photo.album.title,
-    keywords: photo.album.id,
+    keywords: [photo.album.id, ...(photo.album.aliases || [])].join(" "),
     collection: filterValue(photo.album.id),
     category: "photo",
     image: photo.thumbnail,
@@ -37,7 +37,7 @@
     const select = document.getElementById(id);
     if (!select) continue;
     select.replaceChildren(new Option("All Collections", "all"));
-    for (const album of albums) select.add(new Option(album.id, filterValue(album.id)));
+    for (const album of albums) select.add(new Option(album.title, filterValue(album.id)));
   }
 
   for (const id of ["galleryCategorySelect", "searchPageCategory"]) {
