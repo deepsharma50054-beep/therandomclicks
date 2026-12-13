@@ -40,7 +40,17 @@
   const wallSide = (at) => at % 2 === 0 ? 1 : -1;
   const frameDepth = (at) => -at * spacing;
   const clamp01 = (value) => Math.min(1, Math.max(0, value));
-  const ease = (value) => value * value * (3 - 2 * value);
+  const ease = (value) => value ** 3 * (10 + value * (-15 + 6 * value));
+
+  function walkingDistance(progress) {
+    const ramp = .20;
+    const length = 1 - ramp;
+    if (progress < ramp) {
+      return (progress - ramp * Math.sin(Math.PI * progress / ramp) / Math.PI) / (2 * length);
+    }
+    if (progress > 1 - ramp) return 1 - walkingDistance(1 - progress);
+    return (progress - ramp / 2) / length;
+  }
 
   function positionPlane(element, x, y, z, rotation) {
     element.style.transform = `translate3d(${x}px, ${y}px, ${z}px) ${rotation} translate(-50%, -50%)`;
@@ -66,7 +76,7 @@
         panel.className = `plane ${name}`;
         if (name !== "wall") panel.setAttribute("aria-hidden", "true");
         positionPlane(panel, x, y, depth, rotation);
-        if (name === "floor") panel.style.backgroundPosition = `center, center ${place % 2 ? "bottom" : "top"}`;
+        if (name === "floor" && place % 2) panel.classList.add("is-reversed");
         scene.append(panel);
         return panel;
       });
@@ -113,8 +123,8 @@
     }
   }
 
-  function camera(at, yaw, sway = 0, bob = 0) {
-    scene.style.transform = `translateZ(${focalLength}px) rotateY(${yaw}deg) translate3d(${sway}px, ${bob}px, ${at * spacing}px)`;
+  function camera(at, yaw, sway = 0, bob = 0, roll = 0) {
+    scene.style.transform = `translateZ(${focalLength}px) rotateZ(${roll}deg) rotateY(${yaw}deg) translate3d(${sway}px, ${bob}px, ${at * spacing}px)`;
   }
 
   function stop() {
@@ -147,9 +157,9 @@
     }
     window.clearTimeout(timer);
     const target = station + direction;
-    prepareHall(direction < 0 ? target : station);
     if (motion.matches) {
       station = target;
+      prepareHall(station);
       stop();
       return;
     }
@@ -164,17 +174,19 @@
     let started;
     function animate(now) {
       started ??= now;
-      const progress = clamp01((now - started) / 2850);
-      const distance = ease(clamp01((progress - .14) / .72));
-      const departureTurn = ease(clamp01(progress / .31));
-      const arrivalTurn = ease(clamp01((progress - .66) / .34));
+      const progress = clamp01((now - started) / 3200);
+      const distance = walkingDistance(clamp01((progress - .12) / .78));
+      const departureTurn = ease(clamp01(progress / .37));
+      const arrivalTurn = ease(clamp01((progress - .61) / .39));
       const yaw = fromYaw * (1 - departureTurn) + toYaw * arrivalTurn;
       const drift = fromX * (1 - ease(clamp01(progress / .43)))
         + toX * ease(clamp01((progress - .64) / .36));
       const stride = Math.sin(distance * Math.PI);
+      const footfall = distance * 6 * Math.PI;
       camera(start + direction * distance, yaw,
-        drift + Math.sin(distance * 4 * Math.PI) * stride * 4,
-        Math.sin(distance * 8 * Math.PI) * stride * 2.6);
+        drift + Math.sin(footfall / 2) * stride * 3.6,
+        Math.sin(footfall) * stride * 2.1,
+        Math.sin(footfall / 2) * stride * .24);
       if (progress < 1) {
         window.requestAnimationFrame(animate);
       } else {
