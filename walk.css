@@ -42,7 +42,7 @@ button { color: inherit; font: inherit; cursor: pointer; }
   backface-visibility: hidden;
 }
 .plane { pointer-events: none; transform-origin: 0 0; }
-.wall, .partition {
+.wall {
   height: 470px;
   background:
     linear-gradient(to top, #c5bfb4 0 1px, #e4e0d8 2px 8px, transparent 9px),
@@ -50,19 +50,6 @@ button { color: inherit; font: inherit; cursor: pointer; }
     radial-gradient(ellipse at 50% 36%, #fffefa 0%, #f7f5ef 48%, #e7e4dc 100%);
 }
 .wall { width: 520px; }
-.partition { width: 205px; box-shadow: 0 0 1px #a39c8e; }
-.partition-return { width: 110px; background: linear-gradient(90deg, #d0cbc1, #efede5); }
-.partition-art {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 135px;
-  height: 174px;
-  transform: translate(-50%, -50%);
-  border: 5px solid #9f7856;
-  object-fit: cover;
-  box-shadow: 3px 6px 11px #3426193d;
-}
 .floor {
   width: 720px;
   height: 520px;

@@ -70,29 +70,6 @@
         scene.append(panel);
         return panel;
       });
-      if (place % 3 === 1 || place % 3 === -2) {
-        const side = Math.floor(place / 3) % 2 === 0 ? -1 : 1;
-        const partition = document.createElement("div");
-        partition.className = "plane partition";
-        partition.setAttribute("aria-hidden", "true");
-        positionPlane(partition, side * 257.5, -45, depth + 195, "rotateY(0deg)");
-        const artwork = document.createElement("img");
-        artwork.className = "partition-art";
-        artwork.alt = "";
-        artwork.decoding = "async";
-        artwork.src = photos[photoIndex(place + 3)].thumbnail;
-        partition.append(artwork);
-        const edge = document.createElement("div");
-        edge.className = "plane partition partition-return";
-        edge.setAttribute("aria-hidden", "true");
-        positionPlane(edge, side * 155, -45, depth + 140, `rotateY(${side * -90}deg)`);
-        const rear = document.createElement("div");
-        rear.className = "plane partition";
-        rear.setAttribute("aria-hidden", "true");
-        positionPlane(rear, side * 257.5, -45, depth + 85, "rotateY(180deg)");
-        scene.append(partition, edge, rear);
-        panels.push(partition, edge, rear);
-      }
       surfaces.set(place, panels);
     }
 
