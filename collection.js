@@ -264,7 +264,7 @@ const collection = Array.isArray(albums)
       description: album
         ? (album.photos.length ? "Explore this photo album." : "This album is empty. Check back for new photos.")
         : "Browse Collections to find an available album.",
-      images: album?.photos.map((photo) => [photo.title, "", photo.url, photo.thumbnail]) || [],
+      images: album?.photos.map((photo) => ["", "", photo.url, photo.thumbnail]) || [],
     }
   : (Object.hasOwn(collections, key) ? collections[key] : collections.mountains);
 
@@ -320,9 +320,10 @@ const showImage = (index) => {
 
   const [title, description, src] = collection.images[currentIndex];
   lightboxImage.src = src;
-  lightboxImage.alt = title;
+  lightboxImage.alt = title || `Photo ${currentIndex + 1} in ${collection.title}`;
   lightboxTitle.textContent = title;
   lightboxDescription.textContent = description;
+  lightboxTitle.parentElement.hidden = !title && !description;
 };
 
 const openLightbox = async (index, shouldEnterFullscreen = false) => {
@@ -410,7 +411,7 @@ collection.images.forEach(([title, description, src, thumbnail], index) => {
   figure.className = "collection-tile";
   figure.tabIndex = 0;
   figure.setAttribute("role", "button");
-  figure.setAttribute("aria-label", `Open ${title} in gallery view`);
+  figure.setAttribute("aria-label", title ? `Open ${title} in gallery view` : `Open photo ${index + 1} in ${collection.title}`);
   const image = document.createElement("img");
   image.src = thumbnail || src;
   image.alt = title;
@@ -419,14 +420,15 @@ collection.images.forEach(([title, description, src, thumbnail], index) => {
   const caption = document.createElement("figcaption");
   const heading = document.createElement("h3");
   heading.textContent = title;
-  caption.append(heading);
+  if (title) caption.append(heading);
   if (description) {
     const note = document.createElement("p");
     note.className = "frame-note";
     note.textContent = description;
     caption.append(note);
   }
-  figure.append(image, caption);
+  figure.append(image);
+  if (caption.childElementCount) figure.append(caption);
   figure.addEventListener("click", () => {
     openLightbox(index, true);
   });
