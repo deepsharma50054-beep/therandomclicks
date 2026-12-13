@@ -6,7 +6,8 @@ window.mountFilmInstallation = function mountFilmInstallation(photos) {
   if (!context || !photos.length) return;
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const flange = new Image();
+  const reelBody = new Image();
+  const rotor = new Image();
   const photoImages = new Map();
   let width = 0;
   let height = 0;
@@ -59,17 +60,17 @@ window.mountFilmInstallation = function mountFilmInstallation(photos) {
     const collectionExit = mix(collectionsTop, walkTop, .77);
     topReel = vector(width * .835, mobile ? 142 : 208, -z * .05);
     bottomReel = vector(width * (mobile ? .30 : .24), pageHeight - radius * 1.10, -z * .41);
-    const start = vector(topReel.x + radius * .15, topReel.y + radius * .54, topReel.z);
+    const start = vector(topReel.x + radius * .38, topReel.y + radius * .55, topReel.z + radius * .04);
     const upper = vector(width * .13, galleryExit, z * .55);
     const lower = vector(width * .88, collectionExit, z * .25);
-    const end = vector(bottomReel.x + radius * .29, bottomReel.y - radius * .485, bottomReel.z);
+    const end = vector(bottomReel.x + radius * .29, bottomReel.y - radius * .53, bottomReel.z + radius * .04);
     const sections = [
-      [start, vector(width * .96, galleryTop * .94, -z * .22),
+      [start, vector(start.x + radius * .20, start.y + Math.max(radius * 1.46, galleryTop * .44), -z * .15),
         vector(width * .14, mix(galleryTop, galleryExit, .12), z * .77), upper],
       [upper, vector(width * .11, mix(galleryExit, collectionExit, .28), z * .4),
         vector(width * .875, mix(galleryExit, collectionExit, .64), z * .82), lower],
       [lower, vector(width * .88, mix(collectionExit, end.y, .46), z * .22),
-        vector(width * .31, end.y - radius * .58, -z * .31), end],
+        vector(end.x + radius * .58, end.y - radius * .57, -z * .31), end],
     ];
     points = [{ ...start, distance: 0 }];
     length = 0;
@@ -161,18 +162,18 @@ window.mountFilmInstallation = function mountFilmInstallation(photos) {
 
   function filmFrame(frame, begin, end) {
     const ribbon = region(begin, end, -.5, .5);
-    solid(ribbon, "#35251b");
-    solid(region(begin, end, -.5, -.47), "#cca26d");
-    solid(region(begin, end, .47, .5), "#896243");
-    solid(region(begin, end, -.44, -.38), "#9b714d");
-    solid(region(begin, end, .38, .44), "#9b714d");
+    solid(ribbon, "#211712");
+    solid(region(begin, end, -.5, -.47), "#a18769");
+    solid(region(begin, end, .47, .5), "#7d6047");
+    solid(region(begin, end, -.44, -.38), "#765238");
+    solid(region(begin, end, .38, .44), "#765238");
 
-    for (let slot = 0; slot < 6; slot += 1) {
-      const start = Math.max(begin, frame.origin + pitch * (.035 + slot * .16));
-      const finish = Math.min(end, frame.origin + pitch * (.105 + slot * .16));
+    for (let slot = 0; slot < 8; slot += 1) {
+      const start = Math.max(begin, frame.origin + pitch * (.035 + slot * .12));
+      const finish = Math.min(end, frame.origin + pitch * (.088 + slot * .12));
       if (finish <= start) continue;
-      solid(region(start, finish, -.48, -.365), "#171311");
-      solid(region(start, finish, .365, .48), "#171311");
+      solid(region(start, finish, -.466, -.392), "#171311");
+      solid(region(start, finish, .392, .466), "#171311");
     }
 
     const start = Math.max(begin, frame.origin + pitch * .045);
@@ -201,17 +202,43 @@ window.mountFilmInstallation = function mountFilmInstallation(photos) {
   }
 
   function wheel(center, mirror) {
-    if (!flange.naturalWidth || Math.abs(center.y - scrollTop - height / 2) > height / 2 + radius * 1.2) return;
+    if (!reelBody.naturalWidth || Math.abs(center.y - scrollTop - height / 2) > height / 2 + radius * 1.2) return;
     const point = project(center);
-    const scale = lens / (lens + center.z);
-    const size = radius * scale;
+    const size = radius * lens / (lens + center.z);
     context.save();
     context.translate(point.x, point.y);
     if (mirror) context.scale(-1, 1);
+
+    // The photograph provides the rear flange and the thickness of the wound tape.
+    context.save();
     context.shadowColor = "#070604b0";
     context.shadowBlur = size * .18;
     context.shadowOffsetY = size * .085;
-    context.drawImage(flange, -size, -size, size * 2, size * 2);
+    context.drawImage(reelBody, -size, -size, size * 2, size * 2);
+    context.restore();
+
+    if (rotor.naturalWidth) {
+      // Rotate the circular face in its own plane before projecting it onto the oblique hub.
+      context.translate(-size * .137, size * .003);
+      context.transform(size * .612, 0, -size * .057, size * .975, 0, 0);
+      context.beginPath();
+      context.arc(0, 0, 1, 0, tau);
+      context.clip();
+
+      context.save();
+      const rotation = position / (radius * .72);
+      context.rotate(mirror ? rotation : -rotation);
+      context.drawImage(rotor, -1.065, -1.065, 2.13, 2.13);
+      context.restore();
+
+      // Keep the key light fixed as the brass moves through it.
+      const light = context.createLinearGradient(-.78, -.75, .84, .8);
+      light.addColorStop(0, "#ffe4aa20");
+      light.addColorStop(.45, "#ffffff00");
+      light.addColorStop(1, "#21100931");
+      context.fillStyle = light;
+      context.fillRect(-1, -1, 2, 2);
+    }
     context.restore();
   }
 
@@ -303,7 +330,9 @@ window.mountFilmInstallation = function mountFilmInstallation(photos) {
     lastTime = undefined;
     requestPaint();
   });
-  flange.addEventListener("load", requestPaint, { once: true });
-  flange.src = "reel-studio.png";
+  reelBody.addEventListener("load", requestPaint, { once: true });
+  rotor.addEventListener("load", requestPaint, { once: true });
+  reelBody.src = "reel-studio.png";
+  rotor.src = "reel-rotor.png";
   updatePause();
 };
