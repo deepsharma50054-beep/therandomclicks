@@ -27,7 +27,7 @@ jobs:
       - name: Assemble public site
         run: |
           mkdir _site
-          cp *.html *.css *.js gallery-landscape.jpg gallery-portrait.jpg gallery-passage.jpg CNAME _site/
+          cp *.html *.css *.js gallery-oak.jpg CNAME _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

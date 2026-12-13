@@ -11,64 +11,146 @@
 
   const room = byId("room");
   const walk = room.closest(".walk");
+  const scene = byId("scene");
   const viewer = byId("viewer");
-  const passage = byId("passage");
   const previous = byId("previous");
   const next = byId("next");
   const pause = byId("pause");
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const landscape = "gallery-landscape.jpg";
-  const portrait = "gallery-portrait.jpg";
-  const prepared = new Map();
-  let active = byId("exhibitA");
-  let incoming = byId("exhibitB");
-  let index = 0;
+  const spacing = 520;
+  const viewingOffset = 76;
+  const turn = 90;
+  const wallX = 360;
+  const frames = new Map();
+  const surfaces = new Map();
+  let station = 0;
+  let activeFrame;
   let walking = false;
   let paused = motion.matches;
-  let pendingDirection = 0;
   let timer;
   let swipe;
   let suppressClickUntil = 0;
   let wheelDelta = 0;
   let wheelTime = -Infinity;
   let wheelConsumed = false;
+  let pendingDirection = 0;
 
-  const wrap = (value) => (value + photos.length) % photos.length;
+  const photoIndex = (at) => ((at % photos.length) + photos.length) % photos.length;
+  const wallSide = (at) => at % 2 === 0 ? 1 : -1;
+  const frameDepth = (at) => -at * spacing;
+  const clamp01 = (value) => Math.min(1, Math.max(0, value));
+  const ease = (value) => value * value * (3 - 2 * value);
 
-  function preload(src) {
-    const image = new Image();
-    image.src = src;
-    return image;
+  function positionPlane(element, x, y, z, rotation) {
+    element.style.transform = `translate3d(${x}px, ${y}px, ${z}px) ${rotation} translate(-50%, -50%)`;
   }
 
-  preload(landscape);
-  preload(portrait);
+  function prepareHall(at) {
+    for (const [place, panels] of surfaces) {
+      if (place < at - 3 || place > at + 10) {
+        panels.forEach((panel) => panel.remove());
+        surfaces.delete(place);
+      }
+    }
+    for (let place = at - 3; place <= at + 10; place += 1) {
+      if (surfaces.has(place)) continue;
+      const depth = frameDepth(place);
+      const panels = [
+        ["wall", -wallX, -45, "rotateY(90deg)"],
+        ["wall", wallX, -45, "rotateY(-90deg)"],
+        ["floor", 0, 190, "rotateX(90deg)"],
+        ["ceiling", 0, -280, "rotateX(-90deg)"],
+      ].map(([name, x, y, rotation]) => {
+        const panel = document.createElement("div");
+        panel.className = `plane ${name}`;
+        if (name !== "wall") panel.setAttribute("aria-hidden", "true");
+        positionPlane(panel, x, y, depth, rotation);
+        if (name === "floor") panel.style.backgroundPosition = `center, center ${place % 2 ? "bottom" : "top"}`;
+        scene.append(panel);
+        return panel;
+      });
+      if (place % 3 === 1 || place % 3 === -2) {
+        const side = Math.floor(place / 3) % 2 === 0 ? -1 : 1;
+        const partition = document.createElement("div");
+        partition.className = "plane partition";
+        partition.setAttribute("aria-hidden", "true");
+        positionPlane(partition, side * 257.5, -45, depth + 195, "rotateY(0deg)");
+        const artwork = document.createElement("img");
+        artwork.className = "partition-art";
+        artwork.alt = "";
+        artwork.decoding = "async";
+        artwork.src = photos[photoIndex(place + 3)].thumbnail;
+        partition.append(artwork);
+        const edge = document.createElement("div");
+        edge.className = "plane partition partition-return";
+        edge.setAttribute("aria-hidden", "true");
+        positionPlane(edge, side * 155, -45, depth + 140, `rotateY(${side * -90}deg)`);
+        const rear = document.createElement("div");
+        rear.className = "plane partition";
+        rear.setAttribute("aria-hidden", "true");
+        positionPlane(rear, side * 257.5, -45, depth + 85, "rotateY(180deg)");
+        scene.append(partition, edge, rear);
+        panels.push(partition, edge, rear);
+      }
+      surfaces.set(place, panels);
+    }
 
-  function prepare(at) {
-    if (prepared.has(at)) return prepared.get(at);
-    const photo = photos[at];
-    const image = preload(photo.thumbnail);
-    const ready = image.decode().catch(() => {}).then(() => ({
-      src: image.naturalWidth ? photo.thumbnail : photo.url,
-      portrait: image.naturalHeight > image.naturalWidth,
-    }));
-    prepared.set(at, ready);
-    if (prepared.size > 5) prepared.delete(prepared.keys().next().value);
-    return ready;
+    for (const [place, frame] of frames) {
+      if (place < at - 2 || place > at + 7) {
+        frame.remove();
+        frames.delete(place);
+      }
+    }
+    for (let place = at - 2; place <= at + 7; place += 1) {
+      if (frames.has(place) || (photos.length === 1 && place !== 0)) continue;
+      const side = wallSide(place);
+      const photo = photos[photoIndex(place)];
+      const frame = document.createElement("button");
+      frame.type = "button";
+      frame.className = "frame";
+      frame.tabIndex = -1;
+      frame.setAttribute("aria-hidden", "true");
+      frame.setAttribute("aria-label", `View photo ${photoIndex(place) + 1} up close`);
+      const image = document.createElement("img");
+      image.alt = "";
+      image.decoding = "async";
+      image.addEventListener("load", () => {
+        const scale = Math.min(412 / image.naturalWidth, 305 / image.naturalHeight);
+        frame.style.width = `${image.naturalWidth * scale + 14}px`;
+        frame.style.height = `${image.naturalHeight * scale + 14}px`;
+        frame.classList.add("is-ready");
+      }, { once: true });
+      image.src = photo.thumbnail;
+      frame.append(image);
+      frame.addEventListener("click", () => {
+        if (walking || viewer.open || place !== station) return;
+        const fullPhoto = byId("fullPhoto");
+        fullPhoto.src = photo.url;
+        fullPhoto.alt = `Gallery photo ${photoIndex(place) + 1}`;
+        viewer.showModal();
+        schedule();
+      });
+      surfaces.get(place)[side < 0 ? 0 : 1].append(frame);
+      frames.set(place, frame);
+    }
   }
 
-  function display(exhibit, photo, at) {
-    exhibit.classList.toggle("is-portrait", photo.portrait);
-    exhibit.classList.toggle("is-mirrored", at % 2 === 1);
-    exhibit.querySelector(".gallery-backdrop").src = photo.portrait ? portrait : landscape;
-    exhibit.querySelector(".artwork img").src = photo.src;
-    exhibit.querySelector(".artwork").setAttribute("aria-label", `View photo ${at + 1} up close`);
+  function camera(at, yaw, sway = 0, bob = 0) {
+    scene.style.transform = `rotateY(${yaw}deg) translate3d(${sway}px, ${bob}px, ${at * spacing}px)`;
   }
 
   function stop() {
-    byId("position").textContent = `${index + 1} / ${photos.length}`;
-    prepare(wrap(index + 1));
-    prepare(wrap(index - 1));
+    const restoreFocus = document.activeElement === activeFrame && activeFrame;
+    if (activeFrame) {
+      activeFrame.tabIndex = -1;
+      activeFrame.setAttribute("aria-hidden", "true");
+    }
+    activeFrame = frames.get(station);
+    activeFrame.tabIndex = 0;
+    activeFrame.removeAttribute("aria-hidden");
+    if (restoreFocus) activeFrame.focus({ preventScroll: true });
+    byId("position").textContent = `${photoIndex(station) + 1} / ${photos.length}`;
+    camera(station, wallSide(station) * turn, -wallSide(station) * viewingOffset);
     schedule();
   }
 
@@ -79,64 +161,58 @@
     }
   }
 
-  async function step(direction) {
+  function step(direction) {
     if (photos.length < 2 || viewer.open) return;
     if (walking) {
       pendingDirection = direction;
       return;
     }
-    walking = true;
     window.clearTimeout(timer);
-    const target = wrap(index + direction);
-    const photo = await prepare(target);
-    display(incoming, photo, target);
-    incoming.hidden = false;
-    const restoreFocus = active.contains(document.activeElement);
+    const target = station + direction;
+    prepareHall(direction < 0 ? target : station);
+    if (motion.matches) {
+      station = target;
+      stop();
+      return;
+    }
+
+    walking = true;
     room.classList.add("is-walking");
-
-    if (!motion.matches) {
-      passage.hidden = false;
-      incoming.style.zIndex = 3;
-      const travel = {duration: 2250, fill: "both", easing: "cubic-bezier(.35,.05,.3,1)"};
-      const delta = direction > 0 ? 1 : -1;
-      const outgoing = active.animate([
-        {transform: "translate3d(0,0,0) scale(1)", opacity: 1},
-        {transform: `translate3d(${-delta * 12}%,1%,0) rotateY(${delta * 7}deg) scale(${1 + delta * .13})`, opacity: 0, offset: .52},
-        {opacity: 0},
-      ], travel);
-      const crossing = passage.animate([
-        {transform: `translate3d(${delta * 3}%,0,0) scale(${1.12 - delta * .10})`, opacity: 0},
-        {transform: "translate3d(0,-.4%,0) scale(1.12)", opacity: 1, offset: .38},
-        {transform: `translate3d(${-delta * 2}%,.25%,0) scale(1.20)`, opacity: 1, offset: .62},
-        {transform: `scale(${1.18 + delta * .13})`, opacity: 0},
-      ], travel);
-      const arrival = incoming.animate([
-        {transform: `translate3d(${delta * 11}%,-.5%,0) rotateY(${-delta * 6}deg) scale(1.09)`, opacity: 0},
-        {transform: `translate3d(${delta * 6}%,0,0) rotateY(${-delta * 3}deg) scale(1.06)`, opacity: 0, offset: .48},
-        {transform: "translate3d(0,0,0) scale(1)", opacity: 1},
-      ], travel);
-      await arrival.finished.catch(() => {});
-      passage.hidden = true;
-      active.hidden = true;
-      outgoing.cancel();
-      crossing.cancel();
-      arrival.cancel();
-      incoming.style.zIndex = "";
-    } else {
-      active.hidden = true;
+    const start = station;
+    const fromYaw = wallSide(start) * turn;
+    const toYaw = wallSide(target) * turn;
+    const fromX = -wallSide(start) * viewingOffset;
+    const toX = -wallSide(target) * viewingOffset;
+    let started;
+    function animate(now) {
+      started ??= now;
+      const progress = clamp01((now - started) / 2850);
+      const distance = ease(clamp01((progress - .14) / .72));
+      const departureTurn = ease(clamp01(progress / .31));
+      const arrivalTurn = ease(clamp01((progress - .66) / .34));
+      const yaw = fromYaw * (1 - departureTurn) + toYaw * arrivalTurn;
+      const drift = fromX * (1 - ease(clamp01(progress / .43)))
+        + toX * ease(clamp01((progress - .64) / .36));
+      const stride = Math.sin(distance * Math.PI);
+      camera(start + direction * distance, yaw,
+        drift + Math.sin(distance * 4 * Math.PI) * stride * 4,
+        Math.sin(distance * 8 * Math.PI) * stride * 2.6);
+      if (progress < 1) {
+        window.requestAnimationFrame(animate);
+      } else {
+        station = target;
+        walking = false;
+        room.classList.remove("is-walking");
+        prepareHall(station);
+        stop();
+        if (pendingDirection) {
+          const followingDirection = pendingDirection;
+          pendingDirection = 0;
+          step(followingDirection);
+        }
+      }
     }
-
-    [active, incoming] = [incoming, active];
-    index = target;
-    walking = false;
-    room.classList.remove("is-walking");
-    if (restoreFocus) active.querySelector(".artwork").focus({preventScroll: true});
-    stop();
-    if (pendingDirection) {
-      const direction = pendingDirection;
-      pendingDirection = 0;
-      step(direction);
-    }
+    window.requestAnimationFrame(animate);
   }
 
   function updatePause() {
@@ -215,24 +291,19 @@
     step(wheelDelta > 0 ? 1 : -1);
   }, { passive: false });
 
-  for (const exhibit of [active, incoming]) {
-    exhibit.querySelector(".artwork").addEventListener("click", () => {
-      if (walking) return;
-      const fullPhoto = byId("fullPhoto");
-      fullPhoto.src = photos[index].url;
-      fullPhoto.alt = `Gallery photo ${index + 1}`;
-      viewer.showModal();
-      schedule();
-    });
-  }
-
-  prepare(0).then((photo) => {
-    display(active, photo, 0);
-    active.hidden = false;
-    byId("controls").hidden = false;
-    previous.disabled = next.disabled = photos.length < 2;
-    pause.hidden = photos.length < 2;
-    updatePause();
-    stop();
+  room.addEventListener("click", (event) => {
+    if (walking || viewer.open || event.target.closest(".frame")) return;
+    const bounds = activeFrame.getBoundingClientRect();
+    if (event.clientX >= bounds.left && event.clientX <= bounds.right
+      && event.clientY >= bounds.top && event.clientY <= bounds.bottom) {
+      activeFrame.click();
+    }
   });
+
+  byId("controls").hidden = false;
+  previous.disabled = next.disabled = photos.length < 2;
+  pause.hidden = photos.length < 2;
+  updatePause();
+  prepareHall(station);
+  stop();
 })();

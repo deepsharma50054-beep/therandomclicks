@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ebe9e4">
   <title>Gallery Walk | The Random Clicks</title>
-  <link rel="stylesheet" href="walk.css?v=photographic-rooms">
+  <link rel="stylesheet" href="walk.css?v=continuous-walk">
   <script defer src="cloudinary-catalog.js"></script>
-  <script defer src="walk.js?v=photographic-rooms"></script>
+  <script defer src="walk.js?v=continuous-walk"></script>
 </head>
 <body>
   <main class="walk">
@@ -16,23 +16,13 @@
       <h1>Gallery Walk</h1>
     </header>
     <section class="room" id="room" aria-label="Immersive photo gallery">
-      <div class="camera-view" id="cameraView">
-        <div class="exhibit" id="exhibitA" hidden>
-          <img class="gallery-backdrop" alt="">
-          <button class="artwork" type="button"><img alt=""></button>
-        </div>
-        <img class="passage" id="passage" src="gallery-passage.jpg" alt="" hidden>
-        <div class="exhibit" id="exhibitB" hidden>
-          <img class="gallery-backdrop" alt="">
-          <button class="artwork" type="button"><img alt=""></button>
-        </div>
-      </div>
+      <div class="scene" id="scene"></div>
       <p class="empty" id="empty" hidden>No photos are available for the gallery walk yet.</p>
     </section>
     <footer class="controls" id="controls" hidden>
-      <button id="previous" type="button" aria-label="Previous photo">←</button>
+      <button id="previous" type="button" aria-label="Previous photo">↓</button>
       <output id="position" aria-live="polite"></output>
-      <button id="next" type="button" aria-label="Next photo">→</button>
+      <button id="next" type="button" aria-label="Next photo">↑</button>
       <button id="pause" type="button" class="pause" hidden>Pause</button>
     </footer>
     <dialog id="viewer" aria-label="Photo close-up">
