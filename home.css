@@ -234,6 +234,8 @@ button { cursor: pointer; }
 .hero h1 {
   font-size: clamp(4.35rem, 11.7vw, 12.6rem);
   line-height: .85;
+  padding-bottom: .16em;
+  margin-bottom: -.10em;
   letter-spacing: -.076em;
   background: linear-gradient(175deg, #fff 20%, #f1f8ff 56%, #bdd2e4 100%);
   background-clip: text;
