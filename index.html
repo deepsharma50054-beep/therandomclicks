@@ -1,157 +1,232 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Discover the photography of The Random Clicks, browse collections, or take an immersive gallery walk.">
-  <meta name="theme-color" content="#f7f8fa">
-  <title>The Random Clicks | Photography</title>
-  <link rel="preconnect" href="https://res.cloudinary.com">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>therandomclicks.com</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="home.css?v=light-gallery">
-  <script defer src="cloudinary-catalog.js"></script>
-  <script defer src="home.js?v=glass-film"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
-  <header class="site-header">
-    <a class="wordmark" href="index.html" aria-label="The Random Clicks home">
-      <img class="site-logo" src="https://res.cloudinary.com/dfoirz0ps/image/upload/f_auto,q_auto,w_320/v1775965146/RC-Logo_cztwi6" alt="The Random Clicks">
-    </a>
-    <nav class="glass-nav" aria-label="Main navigation">
-      <a href="#gallery">Gallery</a>
-      <a href="#locations">Collections</a>
-      <a class="nav-walk" href="walk.html">Gallery Walk <span aria-hidden="true">↗</span></a>
-    </nav>
+  <div class="announcement-bar">
+    <p>"Some places leave the map. Others stay in the heart."</p>
+  </div>
+
+      <header>
+    <div class="container navbar">
+      <a href="#home" class="brand">
+        <span class="brand-mark-wrap">
+          <img
+            class="brand-mark"
+            src="https://res.cloudinary.com/dfoirz0ps/image/upload/f_auto,q_auto/v1775965146/RC-Logo_cztwi6"
+            alt="therandomclicks logo"
+          >
+        </span>
+      </a>
+
+      <nav>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="#home" class="active">Home</a></li>
+          <li><a href="#locations">Collections</a></li>
+          <li><a href="#gallery">Gallery</a></li>
+          <li><a href="walk.html">Gallery Walk</a></li>
+          <li><a href="#archive">Archive</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="menu-toggle" id="menuToggle">☰</button>
+        <a href="#gallery" class="pill-btn primary">Explore</a>
+      </div>
+    </div>
   </header>
 
-  <main id="main">
-    <section class="hero" id="home" aria-labelledby="hero-title">
-      <img class="hero-photo" id="heroPhoto" src="https://res.cloudinary.com/dfoirz0ps/image/upload/f_auto,q_auto,w_1920/v1775958391/DSC01066_xkaex2.jpg" alt="" fetchpriority="high">
-      <div class="hero-shade"></div>
-      <div class="hero-copy">
-        <p class="hero-quote"><q>Some places leave the map. Others stay in the heart.</q></p>
-        <h1 id="hero-title">Some moments pass.<br>Some ask to be remembered.</h1>
-        <p class="hero-description">This gallery was made for the photographs that refused to feel ordinary. The kind of light, weather, distance, and stillness that turns a passing second into something you carry with you long after it is gone.</p>
-        <div class="hero-actions">
-          <a class="button button-light" href="#gallery">Explore photos <span aria-hidden="true">↓</span></a>
-          <a class="button button-glass" href="walk.html">Enter Gallery Walk <span aria-hidden="true">↗</span></a>
+  <main>
+    <section class="hero" id="home">
+      <div class="container">
+        <div class="hero-card reveal">
+          <div class="hero-topbar">
+            <div class="hero-stats" hidden>
+              <div class="stat">
+                <strong id="homePhotoCount"></strong>
+                <span>Small pieces of time rescued before they disappeared</span>
+              </div>
+              <div class="stat">
+                <strong id="homeAlbumCount"></strong>
+                <span>Stories gathered from roads, rain, silence, and distance</span>
+              </div>
+            </div>
+
+            <div class="hero-search">
+              <div class="search-row">
+                <input class="search-field" id="gallerySearchField" type="text" placeholder="Search the gallery by place or mood">
+                <select class="search-select" id="galleryCategorySelect">
+                  <option value="all">All Categories</option>
+                  <option value="landscape">Landscape</option>
+                  <option value="street">Street</option>
+                  <option value="nature">Nature</option>
+                  <option value="travel">Travel</option>
+                  <option value="night">Night</option>
+                </select>
+                <select class="search-select" id="galleryCollectionSelect">
+                  <option value="all">All Collections</option>
+                  <option value="skagit-valley">Skagit Valley</option>
+                  <option value="mountains">Mt. Rainier</option>
+                  <option value="city-life">City Life</option>
+                  <option value="beaches">Beaches</option>
+                  <option value="forest-trails">Forest Trails</option>
+                </select>
+                <button class="search-submit" id="gallerySearchButton" type="button">Browse</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-content">
+            <div class="eyebrow">Photography by therandomclicks</div>
+            <h2 class="hero-title">
+              Some moments pass.
+              <span class="muted-line">Some ask to be remembered.</span>
+            </h2>
+            <p class="hero-text">
+              This gallery was made for the photographs that refused to feel ordinary. The kind of light, weather, distance, and stillness that turns a passing second into something you carry with you long after it is gone.
+            </p>
+            <div class="hero-actions">
+              <a href="#gallery" class="pill-btn primary">View Gallery</a>
+              <a href="#locations" class="ghost-btn">Browse Collections</a>
+            </div>
+          </div>
         </div>
       </div>
-      <a href="#gallery" class="hero-next" aria-label="Scroll to the gallery">↓</a>
     </section>
 
-    <section class="section featured-copy" aria-labelledby="featured-title">
-      <div class="section-header">
-        <div>
-          <h2 id="featured-title">A few frames that never really left me.</h2>
-          <p>Not just photographs, but the after-feeling they leave behind: motion, quiet, distance, warmth, and wonder.</p>
+    <section class="section light-section" id="gallery">
+      <div class="container">
+        <div class="slider-section reveal" hidden>
+          <div class="gallery-header">
+            <div>
+              <div class="eyebrow">Featured Showcase</div>
+              <h2 class="section-title">A few frames that never really left me.</h2>
+              <p class="section-text">
+                Not just photographs, but the after-feeling they leave behind: motion, quiet, distance, warmth, and wonder.
+              </p>
+            </div>
+
+            <div class="slider-controls">
+              <button class="slider-btn" type="button" id="sliderPrev" aria-label="Previous slide">←</button>
+              <button class="slider-btn" type="button" id="sliderNext" aria-label="Next slide">→</button>
+            </div>
+          </div>
+
+          <div class="entertainment-slider" id="imageSlider" aria-label="Featured film reel gallery">
+            <div class="film-track" id="filmTrack"></div>
+          </div>
         </div>
-      </div>
-      <div class="quote-notes">
-        <div class="quote-note">
-          <p>Small pieces of time rescued before they disappeared</p>
+
+        <div class="gallery-header reveal">
+          <div>
+            <div class="eyebrow">Main Gallery</div>
+            <h2 class="section-title">What the eye saw. What the heart kept.</h2>
+            <p class="section-text">
+              Every frame here began as a passing moment. What remains is the mood it carried: the hush before rain, the last light on water, the weight of mountains, the noise inside a city, the calm beneath trees.
+            </p>
+            <div class="gallery-filters">
+              <button class="filter-chip active" type="button" data-filter="all">All</button>
+              <button class="filter-chip" type="button" data-filter="landscape">Landscape</button>
+              <button class="filter-chip" type="button" data-filter="nature">Nature</button>
+              <button class="filter-chip" type="button" data-filter="travel">Travel</button>
+              <button class="filter-chip" type="button" data-filter="street">Street</button>
+              <button class="filter-chip" type="button" data-filter="night">Night</button>
+              <button class="filter-chip" type="button" data-filter="minimal">Minimal</button>
+            </div>
+          </div>
         </div>
-        <div class="quote-note">
-          <p>Stories gathered from roads, rain, silence, and distance</p>
-        </div>
-        <div class="quote-note">
-          <p>Enough detail to hold what the moment really felt like</p>
-        </div>
+
+        <div class="masonry reveal" id="galleryGrid"></div>
+
+        <p class="gallery-empty-state" id="galleryEmptyState" hidden>No photos have been published yet.</p>
       </div>
     </section>
 
-    <div class="film-band film-band-first" id="firstFilmBand" hidden>
-      <div class="film-window" aria-hidden="true"><div class="film-track" id="firstFilmTrack"></div></div>
-      <button class="film-toggle" id="filmToggle" type="button" aria-pressed="false">Pause moving film</button>
-    </div>
-
-    <section class="gallery section" id="gallery" aria-labelledby="gallery-title">
-      <div class="section-header reveal">
-        <div>
-          <h2 id="gallery-title">What the eye saw. What the heart kept.</h2>
-          <p>Every frame here began as a passing moment. What remains is the mood it carried: the hush before rain, the last light on water, the weight of mountains, the noise inside a city, the calm beneath trees.</p>
+    <section class="section light-section" id="locations">
+      <div class="container">
+        <div class="split-intro reveal">
+          <div>
+            <div class="eyebrow">Gallery Collections</div>
+            <h2 class="section-title">Every place speaks in its own silence.</h2>
+          </div>
+          <div class="glass-card">
+            <p class="section-text">
+              Some places stay with us because of what we saw there. Others stay because of what we felt. These collections were made for both.
+            </p>
+          </div>
         </div>
-        <form id="photoSearch" class="search" action="search.html">
-          <label class="visually-hidden" for="photoQuery">Find a photo</label>
-          <input type="search" name="q" id="photoQuery" placeholder="Find a photo">
-          <label class="visually-hidden" for="albumFilter">Collection</label>
-          <select name="collection" id="albumFilter"><option value="">All collections</option></select>
-          <button type="submit" aria-label="Search photos">↗</button>
-        </form>
+
+        <div class="location-grid"></div>
       </div>
-      <div class="reel-controls" id="reelControls" hidden>
-        <button type="button" id="reelPrevious" aria-label="Previous photos">←</button>
-        <button type="button" id="reelNext" aria-label="Next photos">→</button>
-        <button type="button" id="reelPlay" aria-label="Play photo reel">Play</button>
-      </div>
-      <div class="reel" id="photoReel" role="region" aria-label="Shuffled photo reel" tabindex="0" hidden></div>
-      <p id="galleryEmpty">The photo archive is currently unavailable.</p>
     </section>
 
-    <section class="collections section" id="locations" aria-labelledby="collection-title">
-      <div class="section-header reveal">
-        <div>
-          <h2 id="collection-title">Every place speaks in its own silence.</h2>
-          <p>Some places stay with us because of what we saw there. Others stay because of what we felt. These collections were made for both.</p>
+    <section class="section dark-section" id="archive">
+      <div class="container">
+        <div class="reveal">
+          <div class="eyebrow">Gallery Archive</div>
+          <h2 class="section-title">For the photographs that kept asking to stay.</h2>
+          <p class="section-text">
+            Some images do not fade when the day ends. They return in memory, in feeling, in unfinished thought. This archive is where those photographs are allowed to remain.
+          </p>
         </div>
-      </div>
-      <div class="collection-grid" id="albumGrid"></div>
-    </section>
 
-    <div class="film-band film-band-second" id="secondFilmBand" hidden aria-hidden="true">
-      <div class="film-window"><div class="film-track" id="secondFilmTrack"></div></div>
-    </div>
+        <div class="system-grid">
+          <div class="system-card reveal">
+            <h3>Organized Collections</h3>
+            <p>
+              A single image can whisper. A collection can tell the whole ache, distance, or wonder behind it.
+            </p>
+          </div>
 
-    <section class="walk-section section" id="archive" aria-labelledby="archive-title">
-      <div class="section-header">
-        <div>
-          <h2 id="archive-title">For the photographs that kept asking to stay.</h2>
-          <p>Some images do not fade when the day ends. They return in memory, in feeling, in unfinished thought. This archive is where those photographs are allowed to remain.</p>
+          <div class="system-card reveal">
+            <h3>Scalable Archive</h3>
+            <p>
+              As the archive grows, the hope is simple: that every new frame still feels chosen, not crowded.
+            </p>
+          </div>
+
+          <div class="system-card reveal">
+            <h3>Refined Viewing</h3>
+            <p>
+              Because the best photographs do not need noise around them. They only need room to be felt.
+            </p>
+          </div>
         </div>
-      </div>
-      <div class="quote-notes">
-        <div class="quote-note">
-          <h3>Organized Collections</h3>
-          <p>A single image can whisper. A collection can tell the whole ache, distance, or wonder behind it.</p>
-        </div>
-        <div class="quote-note">
-          <h3>Scalable Archive</h3>
-          <p>As the archive grows, the hope is simple: that every new frame still feels chosen, not crowded.</p>
-        </div>
-        <div class="quote-note">
-          <h3>Refined Viewing</h3>
-          <p>Because the best photographs do not need noise around them. They only need room to be felt.</p>
-        </div>
-        <div class="quote-note">
-          <h3>therandomclicks.com</h3>
-          <p>Built for the kind of moments that slip by in real life, but stay luminous in memory.</p>
-        </div>
-      </div>
-      <div class="walk-card reveal">
-        <img src="https://res.cloudinary.com/dfoirz0ps/image/upload/f_auto,q_auto,w_1600/v1775959826/IMG_3782_mmbano.jpg" alt="" loading="lazy" decoding="async">
-        <div class="walk-copy">
-          <h3 id="walk-title">Gallery Walk.</h3>
-          <p>Step into the gallery and see the collection one frame at a time.</p>
-          <a class="button button-light" href="walk.html">Start walking <span aria-hidden="true">↗</span></a>
+
+        <div class="cta-banner reveal">
+          <div>
+            <h3>therandomclicks.com</h3>
+            <p>
+              Built for the kind of moments that slip by in real life, but stay luminous in memory.
+            </p>
+          </div>
+          <a href="#gallery" class="pill-btn primary">Enter Gallery</a>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <a class="wordmark" href="#home"><img class="site-logo" src="https://res.cloudinary.com/dfoirz0ps/image/upload/f_auto,q_auto,w_320/v1775965146/RC-Logo_cztwi6" alt="The Random Clicks"></a>
-    <p>© 2026 therandomclicks.com · <q>A memory of places, told in light.</q></p>
-    <a href="#home">Back to top ↑</a>
+  <footer>
+    <div class="container footer-wrap">
+      <p>© 2026 therandomclicks.com — "A memory of places, told in light."</p>
+      <div class="footer-links">
+        <a href="#home">Home</a>
+        <a href="#locations">Collections</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#archive">Archive</a>
+      </div>
+    </div>
   </footer>
 
-  <dialog id="photoViewer" class="viewer" aria-label="Photo viewer">
-    <form method="dialog"><button class="viewer-close" aria-label="Close photo">×</button></form>
-    <button type="button" id="viewerPrevious" class="viewer-previous" aria-label="Previous photo">←</button>
-    <img id="viewerImage" alt="">
-    <button type="button" id="viewerNext" class="viewer-next" aria-label="Next photo">→</button>
-  </dialog>
+  <script src="cloudinary-catalog.js"></script>
+  <script src="cloudinary-site.js?v=original-layout"></script>
+  <script src="script.js"></script>
 </body>
 </html>

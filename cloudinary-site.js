@@ -22,6 +22,14 @@
   const filterValue = (id) => "album:" + id;
   const photos = albums.flatMap((album) => album.photos.map((photo) => ({ ...photo, album })));
 
+  const photoCount = document.getElementById("homePhotoCount");
+  const albumCount = document.getElementById("homeAlbumCount");
+  if (photoCount && albumCount) {
+    photoCount.textContent = new Set(photos.map((photo) => photo.id)).size.toLocaleString();
+    albumCount.textContent = albums.length.toLocaleString();
+    photoCount.closest(".hero-stats").hidden = false;
+  }
+
   window.galleryItems = photos.map((photo) => ({
     title: photo.title,
     hideTitle: true,
