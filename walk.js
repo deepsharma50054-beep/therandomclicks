@@ -19,10 +19,9 @@
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const spacing = 520;
   const viewingOffset = 76;
-  const wallX = 360;
-  const lookAhead = 320;
-  const turn = Math.atan2(wallX - viewingOffset, lookAhead) * 180 / Math.PI;
+  const turn = 90;
   let focalLength = Number.parseFloat(getComputedStyle(room).perspective);
+  const wallX = 360;
   const frames = new Map();
   const surfaces = new Map();
   let station = 0;
@@ -39,7 +38,7 @@
 
   const photoIndex = (at) => ((at % photos.length) + photos.length) % photos.length;
   const wallSide = (at) => at % 2 === 0 ? 1 : -1;
-  const frameDepth = (at) => -at * spacing - lookAhead;
+  const frameDepth = (at) => -at * spacing;
   const clamp01 = (value) => Math.min(1, Math.max(0, value));
   const ease = (value) => value ** 3 * (10 + value * (-15 + 6 * value));
 
@@ -124,8 +123,8 @@
     }
   }
 
-  function camera(at, yaw, lateral) {
-    scene.style.transform = `translateZ(${focalLength}px) rotateY(${yaw}deg) translate3d(${lateral}px, 0, ${at * spacing}px)`;
+  function camera(at, yaw, sway = 0, bob = 0, roll = 0) {
+    scene.style.transform = `translateZ(${focalLength}px) rotateZ(${roll}deg) rotateY(${yaw}deg) translate3d(${sway}px, ${bob}px, ${at * spacing}px)`;
   }
 
   function stop() {
@@ -175,12 +174,19 @@
     let started;
     function animate(now) {
       started ??= now;
-      const progress = clamp01((now - started) / 1850);
-      const distance = walkingDistance(progress);
-      const turnProgress = ease(progress);
-      camera(start + direction * distance,
-        fromYaw + (toYaw - fromYaw) * turnProgress,
-        fromX + (toX - fromX) * turnProgress);
+      const progress = clamp01((now - started) / 3200);
+      const distance = walkingDistance(clamp01((progress - .12) / .78));
+      const departureTurn = ease(clamp01(progress / .37));
+      const arrivalTurn = ease(clamp01((progress - .61) / .39));
+      const yaw = fromYaw * (1 - departureTurn) + toYaw * arrivalTurn;
+      const drift = fromX * (1 - ease(clamp01(progress / .43)))
+        + toX * ease(clamp01((progress - .64) / .36));
+      const stride = Math.sin(distance * Math.PI);
+      const footfall = distance * 6 * Math.PI;
+      camera(start + direction * distance, yaw,
+        drift + Math.sin(footfall / 2) * stride * 3.6,
+        Math.sin(footfall) * stride * 2.1,
+        Math.sin(footfall / 2) * stride * .24);
       if (progress < 1) {
         window.requestAnimationFrame(animate);
       } else {
