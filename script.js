@@ -110,90 +110,130 @@ const filmTrack = document.getElementById("filmTrack");
 const sliderPrev = document.getElementById("sliderPrev");
 const sliderNext = document.getElementById("sliderNext");
 
-if (imageSlider && filmTrack && sliderPrev && sliderNext && filmTrack.children.length > 1) {
-  let autoRotateTimer;
-  let isAnimating = false;
+const sliderPause = document.getElementById("sliderPause");
 
-  const duplicateSlidesForLoop = () => {
-    const originalSlides = Array.from(filmTrack.querySelectorAll(".slide-card"));
-    if (originalSlides.length >= 6) return;
-
-    for (let i = 0; i < 2; i += 1) {
-      originalSlides.forEach((slide) => {
-        const clone = slide.cloneNode(true);
-        clone.setAttribute("aria-hidden", "true");
-        if (clone.matches("a")) clone.tabIndex = -1;
-        filmTrack.appendChild(clone);
-      });
+if (imageSlider && filmTrack && sliderPrev && sliderNext && sliderPause && filmTrack.children.length > 1) {
+  const originals = [...filmTrack.children];
+  const fillTrack = () => {
+    while (filmTrack.scrollWidth < imageSlider.clientWidth + frameWidth()) {
+      for (const slide of originals) {
+        const copy = slide.cloneNode(true);
+        copy.tabIndex = -1;
+        copy.setAttribute("aria-hidden", "true");
+        filmTrack.append(copy);
+      }
     }
   };
 
-  const getStepWidth = () => {
-    const firstSlide = filmTrack.querySelector(".slide-card");
-    if (!firstSlide) return 272;
-    const trackStyle = window.getComputedStyle(filmTrack);
-    const gap = parseFloat(trackStyle.columnGap || trackStyle.gap || "12");
-    return firstSlide.getBoundingClientRect().width + gap;
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  let paused = reducedMotion.matches;
+  let visible = false;
+  let hovered = false;
+  let offset = 0;
+  let previousTime = 0;
+  let frameRequest = 0;
+  let move = null;
+
+  const frameWidth = () => filmTrack.firstElementChild.offsetWidth;
+
+  // Recycle a frame only after it passes beyond the visible edge.
+  const render = () => {
+    const width = frameWidth();
+    if (!width) return;
+    while (offset >= width) {
+      filmTrack.append(filmTrack.firstElementChild);
+      offset -= width;
+    }
+    while (offset < 0) {
+      filmTrack.prepend(filmTrack.lastElementChild);
+      offset += width;
+    }
+    filmTrack.style.transform = `translate3d(${-offset}px, 0, 0)`;
   };
 
-  const moveForward = () => {
-    if (isAnimating) return;
-    isAnimating = true;
-    const step = getStepWidth();
-    filmTrack.style.transition = "transform 0.45s ease";
-    filmTrack.style.transform = `translateX(-${step}px)`;
+  const playing = () => visible && !paused && !hovered && !document.hidden &&
+    !imageSlider.contains(document.activeElement);
 
-    window.setTimeout(() => {
-      const firstSlide = filmTrack.firstElementChild;
-      if (firstSlide) {
-        filmTrack.appendChild(firstSlide);
-      }
-      filmTrack.style.transition = "none";
-      filmTrack.style.transform = "translateX(0)";
-      isAnimating = false;
-    }, 460);
+  const schedule = () => {
+    if (!frameRequest && (move || playing())) {
+      previousTime = 0;
+      frameRequest = requestAnimationFrame(tick);
+    }
   };
 
-  const moveBackward = () => {
-    if (isAnimating) return;
-    isAnimating = true;
-    const step = getStepWidth();
-    const lastSlide = filmTrack.lastElementChild;
-    if (!lastSlide) return;
+  function tick(time) {
+    frameRequest = 0;
+    const elapsed = previousTime ? Math.min(time - previousTime, 50) : 0;
+    previousTime = time;
+    if (move) {
+      move.elapsed = Math.min(move.elapsed + elapsed, 540);
+      const progress = 1 - (1 - move.elapsed / 540) ** 3;
+      offset += (progress - move.progress) * move.distance;
+      move.progress = progress;
+      if (move.elapsed === 540) move = null;
+    } else if (playing()) {
+      offset += elapsed * 0.042;
+    }
+    render();
+    if (move || playing()) frameRequest = requestAnimationFrame(tick);
+  }
 
-    filmTrack.style.transition = "none";
-    filmTrack.insertBefore(lastSlide, filmTrack.firstElementChild);
-    filmTrack.style.transform = `translateX(-${step}px)`;
-
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        filmTrack.style.transition = "transform 0.45s ease";
-        filmTrack.style.transform = "translateX(0)";
-      });
-    });
-    window.setTimeout(() => {
-      isAnimating = false;
-    }, 460);
+  const step = (direction) => {
+    const distance = frameWidth() * direction - offset;
+    if (reducedMotion.matches) {
+      offset += distance;
+      render();
+    } else {
+      move = { distance, elapsed: 0, progress: 0 };
+      schedule();
+    }
   };
 
-  const restartAutoRotate = () => {
-    window.clearInterval(autoRotateTimer);
-    autoRotateTimer = window.setInterval(moveForward, 1000);
+  const updatePauseButton = () => {
+    sliderPause.textContent = paused ? "Play" : "Pause";
   };
-
-  sliderPrev.addEventListener("click", () => {
-    moveBackward();
-    restartAutoRotate();
+  sliderPause.hidden = false;
+  updatePauseButton();
+  sliderPause.addEventListener("click", () => {
+    paused = !paused;
+    updatePauseButton();
+    schedule();
   });
-
-  sliderNext.addEventListener("click", () => {
-    moveForward();
-    restartAutoRotate();
+  reducedMotion.addEventListener("change", (event) => {
+    paused = event.matches;
+    updatePauseButton();
+    schedule();
   });
-
-  imageSlider.addEventListener("mouseenter", () => window.clearInterval(autoRotateTimer));
-  imageSlider.addEventListener("mouseleave", restartAutoRotate);
-
-  duplicateSlidesForLoop();
-  restartAutoRotate();
+  sliderPrev.addEventListener("click", () => step(-1));
+  sliderNext.addEventListener("click", () => step(1));
+  imageSlider.addEventListener("pointerenter", (event) => {
+    if (event.pointerType === "mouse") hovered = true;
+  });
+  imageSlider.addEventListener("pointerleave", () => {
+    hovered = false;
+    schedule();
+  });
+  imageSlider.addEventListener("focusin", (event) => {
+    const card = event.target.closest(".slide-card");
+    if (!card) return;
+    const viewport = imageSlider.getBoundingClientRect();
+    const bounds = card.getBoundingClientRect();
+    if (bounds.left < viewport.left || bounds.right > viewport.right) {
+      move = null;
+      offset = card.offsetLeft;
+      render();
+      imageSlider.scrollLeft = 0;
+    }
+  });
+  imageSlider.addEventListener("focusout", () => queueMicrotask(schedule));
+  document.addEventListener("visibilitychange", schedule);
+  new ResizeObserver(() => {
+    if (!frameWidth()) return;
+    fillTrack();
+    render();
+  }).observe(imageSlider);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    schedule();
+  }).observe(imageSlider);
 }
