@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=gallery-clean" />
+  <link rel="stylesheet" href="style.css?v=gallery-controls" />
 </head>
 <body>
   <div class="announcement-bar">
@@ -116,7 +116,7 @@
             <div class="slider-controls">
               <button class="slider-btn" type="button" id="sliderPrev" aria-label="Previous slide">←</button>
               <button class="slider-btn" type="button" id="sliderNext" aria-label="Next slide">→</button>
-              <button class="slider-btn" type="button" id="sliderPause" hidden>Pause</button>
+              <button class="gallery-control" type="button" id="sliderPause" hidden>Pause</button>
             </div>
           </div>
 
@@ -145,7 +145,7 @@
         </div>
 
         <div class="photo-wall-actions">
-          <button type="button" class="slider-btn photo-wall-shuffle" id="shuffleGallery" aria-controls="galleryGrid" hidden>Shuffle photos <span aria-hidden="true">↻</span></button>
+          <button type="button" class="gallery-control photo-wall-shuffle" id="shuffleGallery" aria-controls="galleryGrid" hidden>Shuffle photos <span aria-hidden="true">↻</span></button>
         </div>
         <div class="photo-wall reveal" id="galleryGrid" aria-label="Random photo selection" role="region"></div>
 
