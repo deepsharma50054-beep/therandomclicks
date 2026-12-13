@@ -1377,7 +1377,6 @@ footer {
   .hero-card .hero-search { border-radius: 24px; }
 }
 
-.photo-wall-header .section-title { font-family: Georgia, serif; font-weight: 400; letter-spacing: -.045em; }
 .photo-wall-actions { display: flex; justify-content: flex-end; margin-bottom: 14px; }
 .photo-wall-shuffle { width: auto; min-height: 44px; padding: 0 16px; font-size: .9rem; }
 .photo-wall-shuffle[hidden] { display: none; }
