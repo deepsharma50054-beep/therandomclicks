@@ -1515,3 +1515,52 @@ footer {
 @media (prefers-reduced-motion: reduce) {
   .hero-card.reveal { opacity: 1; transform: none; transition: none; }
 }
+
+/* Color lives around the prints and briefly travels across a newly shuffled set. */
+#gallery {
+  background:
+    radial-gradient(ellipse at 12% 24%, #e3ecff 0%, transparent 42%),
+    radial-gradient(ellipse at 91% 82%, #fce7f2 0%, transparent 46%),
+    #faf9f7;
+}
+
+.photo-wall {
+  background:
+    radial-gradient(ellipse at 0% 0%, #d8dfff, transparent 62%),
+    radial-gradient(ellipse at 100% 100%, #fbdcc9, transparent 67%),
+    #f0e8ee;
+}
+
+.photo-wall-shuffle {
+  border-color: #c9c6eb;
+  background: linear-gradient(120deg, #fff 15%, #eeeaff 55%, #fce7ef);
+  color: #342456;
+}
+
+.photo-wall .art-card { --print-light: #ff9e81; }
+.photo-wall .art-card:nth-child(3n+2) { --print-light: #8fa6ff; }
+.photo-wall .art-card:nth-child(3n) { --print-light: #e98cce; }
+
+.photo-wall .art-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 0% 0%, var(--print-light), transparent 64%);
+  opacity: 0;
+}
+.photo-wall .art-card:is(:hover, :focus-visible)::after { opacity: .25; }
+.photo-wall .art-meta { z-index: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .photo-wall .art-card::after { transition: opacity 420ms ease; }
+  .photo-wall .art-card.is-new-print::after {
+    animation: print-color-pass 700ms cubic-bezier(.22, .65, .3, 1) var(--print-delay, 0ms) both;
+  }
+
+  @keyframes print-color-pass {
+    0% { opacity: 0; transform: translateX(-22%); }
+    32% { opacity: .62; }
+    100% { opacity: 0; transform: translateX(22%); }
+  }
+}

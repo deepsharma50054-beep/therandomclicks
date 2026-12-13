@@ -111,6 +111,13 @@
         if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
         grid.querySelectorAll("img").forEach((image, index) => {
+          const card = image.parentElement;
+          card.style.setProperty("--print-delay", `${index * 55}ms`);
+          card.classList.add("is-new-print");
+          card.addEventListener("animationend", (event) => {
+            if (event.animationName === "print-color-pass") card.classList.remove("is-new-print");
+          });
+
           image.animate([{ opacity: 0 }, { opacity: 1 }], {
             duration: 460,
             delay: index * 55,
