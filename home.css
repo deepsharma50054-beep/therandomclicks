@@ -292,3 +292,36 @@ button { cursor: pointer; }
   .hero-copy { padding: 23px 18px; }
   .hero-actions .button { font-size: .78rem; gap: 7px; }
 }
+
+/* Original homepage copy in the current gallery layout. */
+.hero-copy { box-sizing: border-box; }
+.hero h1 {
+  font-size: clamp(2.35rem, 6.3vw, 7.5rem);
+  line-height: .98;
+  text-wrap: balance;
+}
+.hero p.hero-quote { margin-top: 0; font-size: clamp(.9rem, 1.5vw, 1.1rem); }
+.hero-description { max-width: 60ch; }
+.featured-copy { background: radial-gradient(ellipse at 20% 10%, #263445, #101318 70%); }
+.quote-notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+  gap: 12px;
+  margin-block: 30px;
+}
+.featured-copy .quote-notes { margin-bottom: 0; }
+.quote-note {
+  padding: 18px 20px;
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--glass-shine), #141d2733);
+}
+.quote-note h3 { margin: 0 0 6px; font-size: .98rem; }
+.quote-note p { margin: 0; color: #d4d9df; line-height: 1.55; }
+.walk-copy h3 { margin: 0; font-size: clamp(2rem, 5.5vw, 5rem); line-height: 1; letter-spacing: -.06em; }
+.site-footer { flex-wrap: wrap; }
+.site-footer p { margin: 0; }
+@media (max-width: 440px) {
+  .hero h1 { font-size: clamp(1.8rem, 9vw, 2.5rem); }
+  .hero p.hero-description { font-size: .94rem; margin-block: 16px; }
+}

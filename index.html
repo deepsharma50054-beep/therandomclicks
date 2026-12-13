@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="home.css?v=glass-hero">
+  <link rel="stylesheet" href="home.css?v=original-quotes">
   <script defer src="cloudinary-catalog.js"></script>
   <script defer src="home.js?v=glass-film"></script>
 </head>
@@ -32,14 +32,35 @@
       <img class="hero-photo" id="heroPhoto" src="https://res.cloudinary.com/dfoirz0ps/image/upload/f_auto,q_auto,w_1920/v1775958391/DSC01066_xkaex2.jpg" alt="" fetchpriority="high">
       <div class="hero-shade"></div>
       <div class="hero-copy">
-        <h1 id="hero-title">Look a little<br>longer.</h1>
-        <p>Photography by The Random Clicks.</p>
+        <p class="hero-quote"><q>Some places leave the map. Others stay in the heart.</q></p>
+        <h1 id="hero-title">Some moments pass.<br>Some ask to be remembered.</h1>
+        <p class="hero-description">This gallery was made for the photographs that refused to feel ordinary. The kind of light, weather, distance, and stillness that turns a passing second into something you carry with you long after it is gone.</p>
         <div class="hero-actions">
           <a class="button button-light" href="#gallery">Explore photos <span aria-hidden="true">↓</span></a>
           <a class="button button-glass" href="walk.html">Enter Gallery Walk <span aria-hidden="true">↗</span></a>
         </div>
       </div>
       <a href="#gallery" class="hero-next" aria-label="Scroll to the gallery">↓</a>
+    </section>
+
+    <section class="section featured-copy" aria-labelledby="featured-title">
+      <div class="section-header">
+        <div>
+          <h2 id="featured-title">A few frames that never really left me.</h2>
+          <p>Not just photographs, but the after-feeling they leave behind: motion, quiet, distance, warmth, and wonder.</p>
+        </div>
+      </div>
+      <div class="quote-notes">
+        <div class="quote-note">
+          <p>Small pieces of time rescued before they disappeared</p>
+        </div>
+        <div class="quote-note">
+          <p>Stories gathered from roads, rain, silence, and distance</p>
+        </div>
+        <div class="quote-note">
+          <p>Enough detail to hold what the moment really felt like</p>
+        </div>
+      </div>
     </section>
 
     <div class="film-band film-band-first" id="firstFilmBand" hidden>
@@ -50,8 +71,8 @@
     <section class="gallery section" id="gallery" aria-labelledby="gallery-title">
       <div class="section-header reveal">
         <div>
-          <h2 id="gallery-title">The gallery.</h2>
-          <p>Search the archive or see what comes into view.</p>
+          <h2 id="gallery-title">What the eye saw. What the heart kept.</h2>
+          <p>Every frame here began as a passing moment. What remains is the mood it carried: the hush before rain, the last light on water, the weight of mountains, the noise inside a city, the calm beneath trees.</p>
         </div>
         <form id="photoSearch" class="search" action="search.html">
           <label class="visually-hidden" for="photoQuery">Find a photo</label>
@@ -73,22 +94,68 @@
     <section class="collections section" id="locations" aria-labelledby="collection-title">
       <div class="section-header reveal">
         <div>
-          <h2 id="collection-title">Collections.</h2>
-          <p>Explore the archive by place and subject.</p>
+          <h2 id="collection-title">Every place speaks in its own silence.</h2>
+          <p>Some places stay with us because of what we saw there. Others stay because of what we felt. These collections were made for both.</p>
         </div>
       </div>
       <div class="collection-grid" id="albumGrid"></div>
+      <div class="quote-notes">
+        <div class="quote-note">
+          <h3>Skagit Valley</h3>
+          <p>Wide valley light, layered fields, and quiet roads carrying the softness of the Pacific Northwest.</p>
+        </div>
+        <div class="quote-note">
+          <h3>Mt. Rainier</h3>
+          <p>A mountain that does not simply appear, but arrives with weight, weather, and reverence.</p>
+        </div>
+        <div class="quote-note">
+          <h3>City Life</h3>
+          <p>Where restlessness becomes rhythm, and even the noise begins to glow.</p>
+        </div>
+        <div class="quote-note">
+          <h3>Beaches</h3>
+          <p>Where the horizon loosens the mind, and the tide teaches everything how to return.</p>
+        </div>
+        <div class="quote-note">
+          <h3>Forest Trails</h3>
+          <p>Where light walks softly, and silence feels deeper than sound.</p>
+        </div>
+      </div>
     </section>
 
     <div class="film-band film-band-second" id="secondFilmBand" hidden aria-hidden="true">
       <div class="film-window"><div class="film-track" id="secondFilmTrack"></div></div>
     </div>
 
-    <section class="walk-section section" id="archive" aria-labelledby="walk-title">
+    <section class="walk-section section" id="archive" aria-labelledby="archive-title">
+      <div class="section-header">
+        <div>
+          <h2 id="archive-title">For the photographs that kept asking to stay.</h2>
+          <p>Some images do not fade when the day ends. They return in memory, in feeling, in unfinished thought. This archive is where those photographs are allowed to remain.</p>
+        </div>
+      </div>
+      <div class="quote-notes">
+        <div class="quote-note">
+          <h3>Organized Collections</h3>
+          <p>A single image can whisper. A collection can tell the whole ache, distance, or wonder behind it.</p>
+        </div>
+        <div class="quote-note">
+          <h3>Scalable Archive</h3>
+          <p>As the archive grows, the hope is simple: that every new frame still feels chosen, not crowded.</p>
+        </div>
+        <div class="quote-note">
+          <h3>Refined Viewing</h3>
+          <p>Because the best photographs do not need noise around them. They only need room to be felt.</p>
+        </div>
+        <div class="quote-note">
+          <h3>therandomclicks.com</h3>
+          <p>Built for the kind of moments that slip by in real life, but stay luminous in memory.</p>
+        </div>
+      </div>
       <div class="walk-card reveal">
         <img src="https://res.cloudinary.com/dfoirz0ps/image/upload/f_auto,q_auto,w_1600/v1775959826/IMG_3782_mmbano.jpg" alt="" loading="lazy" decoding="async">
         <div class="walk-copy">
-          <h2 id="walk-title">Gallery Walk.</h2>
+          <h3 id="walk-title">Gallery Walk.</h3>
           <p>Step into the gallery and see the collection one frame at a time.</p>
           <a class="button button-light" href="walk.html">Start walking <span aria-hidden="true">↗</span></a>
         </div>
@@ -98,6 +165,7 @@
 
   <footer class="site-footer">
     <a class="wordmark" href="#home"><img class="site-logo" src="https://res.cloudinary.com/dfoirz0ps/image/upload/f_auto,q_auto,w_320/v1775965146/RC-Logo_cztwi6" alt="The Random Clicks"></a>
+    <p>© 2026 therandomclicks.com · <q>A memory of places, told in light.</q></p>
     <a href="#home">Back to top ↑</a>
   </footer>
 
