@@ -60,13 +60,13 @@ window.mountFilmInstallation = function mountFilmInstallation(photos) {
     const collectionExit = mix(collectionsTop, walkTop, .77);
     topReel = vector(width * (mobile ? .73 : .81), mobile ? 142 : 208, -z * .05);
     bottomReel = vector(width * (mobile ? .30 : .24), pageHeight - radius * 1.10, -z * .41);
-    const start = vector(topReel.x + radius * .49, topReel.y + radius * .31, topReel.z + radius * .04);
+    const start = vector(topReel.x + radius * .49, topReel.y + radius * .06, topReel.z + radius * .04);
     const curl = vector(topReel.x + radius * .31, topReel.y + radius * 1.64, topReel.z - radius * .32);
     const upper = vector(width * .13, galleryExit, z * .55);
     const lower = vector(width * .88, collectionExit, z * .25);
     const end = vector(bottomReel.x + radius * .29, bottomReel.y - radius * .53, bottomReel.z + radius * .04);
     const sections = [
-      [start, vector(topReel.x + radius * .94, topReel.y + radius * .64, topReel.z - radius * .07),
+      [start, vector(topReel.x + radius * .64, topReel.y + radius * .40, topReel.z - radius * .07),
         vector(topReel.x + radius * .92, topReel.y + radius * 1.26, curl.z - radius * .13), curl],
       [curl, vector(curl.x - radius * .95, curl.y + radius * .60, curl.z + radius * .13),
         vector(width * .14, mix(galleryTop, galleryExit, .12), z * .77), upper],
@@ -110,7 +110,8 @@ window.mountFilmInstallation = function mountFilmInstallation(photos) {
 
   function edge(distance, fraction) {
     const { center, across } = sample(distance);
-    const offset = fraction * tapeWidth;
+    const rollWidth = mix(.38, 1, Math.min(1, distance / (radius * 1.04)));
+    const offset = fraction * tapeWidth * rollWidth;
     return project(vector(center.x + across.x * offset,
       center.y + across.y * offset, center.z + across.z * offset));
   }
@@ -214,7 +215,7 @@ window.mountFilmInstallation = function mountFilmInstallation(photos) {
     solid(corners, light);
   }
 
-  function wheel(center, mirror) {
+  function wheel(center, mirror, front) {
     if (!reelBody.naturalWidth || Math.abs(center.y - scrollTop - height / 2) > height / 2 + radius * 1.2) return;
     const point = project(center);
     const size = radius * lens / (lens + center.z);
@@ -222,15 +223,13 @@ window.mountFilmInstallation = function mountFilmInstallation(photos) {
     context.translate(point.x, point.y);
     if (mirror) context.scale(-1, 1);
 
-    // The photograph provides the rear flange and the thickness of the wound tape.
-    context.save();
-    context.shadowColor = "#070604b0";
-    context.shadowBlur = size * .18;
-    context.shadowOffsetY = size * .085;
-    context.drawImage(reelBody, -size, -size, size * 2, size * 2);
-    context.restore();
-
-    if (rotor.naturalWidth) {
+    if (!front) {
+      // The coil sits behind the path. The rotating front flange is painted after it.
+      context.shadowColor = "#070604b0";
+      context.shadowBlur = size * .18;
+      context.shadowOffsetY = size * .085;
+      context.drawImage(reelBody, -size, -size, size * 2, size * 2);
+    } else if (rotor.naturalWidth) {
       // Rotate the circular face in its own plane before projecting it onto the oblique hub.
       context.translate(-size * .137, size * .003);
       context.transform(size * .612, 0, -size * .057, size * .975, 0, 0);
@@ -257,6 +256,8 @@ window.mountFilmInstallation = function mountFilmInstallation(photos) {
 
   function draw() {
     context.clearRect(0, 0, width, height);
+    wheel(topReel, false, false);
+    wheel(bottomReel, true, false);
     const frames = [];
     const first = Math.floor(-position / pitch);
     for (let index = first; ; index += 1) {
@@ -274,11 +275,17 @@ window.mountFilmInstallation = function mountFilmInstallation(photos) {
     for (const frame of frames) {
       const pieces = Math.ceil((frame.end - frame.start) / (pitch / 5));
       for (let piece = 0; piece < pieces; piece += 1) {
-        filmFrame(frame, mix(frame.start, frame.end, piece / pieces), mix(frame.start, frame.end, (piece + 1) / pieces));
+        const start = mix(frame.start, frame.end, piece / pieces);
+        const end = mix(frame.start, frame.end, (piece + 1) / pieces);
+        const blend = Math.min(1, (start + end) / (radius * .51));
+        context.save();
+        context.globalAlpha = blend;
+        filmFrame(frame, start, end);
+        context.restore();
       }
     }
-    wheel(topReel, false);
-    wheel(bottomReel, true);
+    wheel(topReel, false, true);
+    wheel(bottomReel, true, true);
   }
 
   function running() {
