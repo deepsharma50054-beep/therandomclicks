@@ -43,47 +43,37 @@ h1 { margin: 0; font-size: clamp(4.2rem, 13vw, 10rem); line-height: .9; letter-s
 .selection h2, .selection p { margin: 0; }
 .selection p { color: var(--muted); }
 .collage {
-  display: grid;
-  grid-template-columns: 1.18fr .82fr 1.18fr .82fr;
-  grid-auto-rows: clamp(130px, 15vw, 240px);
-  gap: clamp(14px, 2.1vw, 33px);
+  columns: 4;
+  column-gap: clamp(14px, 2.1vw, 33px);
+  --print-gap: clamp(14px, 2.1vw, 33px);
   padding: clamp(18px, 3vw, 46px) 4px 24px;
 }
 .collage:empty { display: none; }
 .print {
-  display: grid;
-  place-items: center;
-  min-width: 0;
-  min-height: 0;
-  padding: clamp(8px, 1.35vw, 22px);
+  display: inline-block;
+  width: 100%;
+  vertical-align: top;
+  break-inside: avoid;
+  margin-bottom: var(--print-gap);
   border: clamp(4px, .53vw, 9px) solid var(--frame, #fbfaf5);
   border-top-color: var(--frame-light, #fff);
   border-right-color: var(--frame-dark, #d7d3cb);
   border-bottom-color: var(--frame-dark, #d7d3cb);
   border-radius: 1px;
-  background: linear-gradient(145deg, #faf9f5, #eeeae3);
-  box-shadow: 2px 5px 8px #0004, 9px 17px 25px #0003, inset 0 2px 4px #0002;
+  box-shadow: 2px 5px 8px #0004, 9px 17px 25px #0003;
   transition: transform .3s ease, box-shadow .3s ease;
 }
 .print img {
   display: block;
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
+  width: 100%;
   height: auto;
-  object-fit: contain;
-  box-shadow: 0 0 0 1px #0002;
 }
 .print:hover { transform: translateY(-3px); box-shadow: 3px 7px 12px #0004, 10px 20px 30px #0003; }
 .print:focus-visible { z-index: 1; }
-@media (min-width: 701px) {
-  .print:nth-child(6n + 1):nth-last-child(n + 6),
-  .print:nth-child(6n + 3):nth-last-child(n + 4) { grid-row: span 2; }
-}
 .more-colors { display: block; margin: 24px auto 0; border: 1px solid currentColor; background: transparent; border-radius: 100px; padding: 10px 16px; }
 .more-colors[hidden] { display: none; }
 @media (max-width: 700px) {
-  .collage { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: clamp(100px, 30vw, 210px); }
+  .collage { columns: 2; }
 }
 @media (prefers-reduced-motion: reduce) {
   body, .print { transition: none; }
