@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101015">
+  <title>Gallery Walk | The Random Clicks</title>
+  <link rel="stylesheet" href="walk.css">
+  <script defer src="cloudinary-catalog.js"></script>
+  <script defer src="walk.js"></script>
+</head>
+<body>
+  <main class="walk">
+    <header class="walk-header">
+      <a class="home" href="index.html">← Back to the site</a>
+      <h1>Gallery Walk</h1>
+    </header>
+    <section class="room" id="room" aria-label="Immersive photo gallery">
+      <div class="scene" id="scene">
+        <div class="ceiling" aria-hidden="true"></div>
+        <div class="wall wall-left" aria-hidden="true"><img id="leftPhoto" alt=""></div>
+        <div class="wall wall-center" aria-hidden="true">
+          <img id="wallProjection" alt="">
+          <div class="wall-glow"></div>
+        </div>
+        <div class="wall wall-right" aria-hidden="true"><img id="rightPhoto" alt=""></div>
+        <div class="floor" aria-hidden="true"><img id="floorReflection" alt=""></div>
+        <button class="frame" id="frame" type="button" aria-label="View photo up close" hidden>
+          <img id="currentPhoto" alt="">
+        </button>
+      </div>
+      <p class="empty" id="empty" hidden>No photos are available for the gallery walk yet.</p>
+    </section>
+    <footer class="controls" id="controls" hidden>
+      <button id="previous" type="button" aria-label="Previous photo">←</button>
+      <output id="position" aria-live="polite"></output>
+      <button id="next" type="button" aria-label="Next photo">→</button>
+    </footer>
+    <dialog id="viewer" aria-label="Photo close-up">
+      <form method="dialog"><button type="submit" aria-label="Close photo">×</button></form>
+      <img id="fullPhoto" alt="">
+    </dialog>
+  </main>
+</body>
+</html>

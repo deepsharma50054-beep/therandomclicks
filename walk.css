@@ -1,0 +1,103 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  color: #f8f1e3;
+  background: #101015;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { color: inherit; font: inherit; cursor: pointer; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid #f6d995; outline-offset: 5px; }
+
+.walk { position: relative; min-height: 100svh; overflow: hidden; }
+.walk-header, .controls { position: absolute; z-index: 2; display: flex; align-items: center; }
+.walk-header { inset: 0 0 auto; justify-content: space-between; gap: 16px; padding: clamp(18px, 4vw, 48px); }
+.walk-header h1 { margin: 0; font: 400 clamp(1.4rem, 3vw, 2.65rem) Georgia, serif; }
+.home { color: inherit; text-decoration: none; font-size: .9rem; }
+.home:hover { text-decoration: underline; }
+
+.room { height: 100svh; min-height: 380px; position: relative; overflow: hidden; touch-action: pan-y; }
+.scene { position: absolute; inset: 0; isolation: isolate; }
+.ceiling, .wall, .floor { position: absolute; inset: 0; overflow: hidden; }
+.ceiling {
+  background: radial-gradient(ellipse at 48% 100%, #41404a, transparent 58%), repeating-linear-gradient(105deg, #111116 0 12%, #08090d 12.3% 13%);
+  clip-path: polygon(0 0,100% 0,100% 10%,76% 21%,24% 21%,0 10%);
+}
+.wall-left {
+  background: radial-gradient(ellipse at 30% 37%, #6a513a, #252126 55%, #12131b);
+  clip-path: polygon(0 10%,24% 21%,24% 72%,0 88%);
+}
+.wall-right {
+  background: radial-gradient(ellipse at 76% 38%, #65513b, #242530 58%, #13141c);
+  clip-path: polygon(76% 21%,100% 10%,100% 88%,76% 72%);
+}
+.wall-center {
+  inset: 21% 24% 28%;
+  background: radial-gradient(ellipse at 50% 28%, #746a6a, #353647 66%, #252630);
+}
+.wall-center > img, .floor > img {
+  position: absolute; width: 100%; height: 100%; object-fit: cover;
+  opacity: .35; filter: blur(20px) saturate(.8); transform: scale(1.18);
+}
+.wall-glow {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 10%, #f9d9a56e, transparent 55%),
+    linear-gradient(152deg, transparent 61%, #efbd6355 62%, transparent 63%, #efbd633b 64%, transparent 66%);
+}
+.wall-left > img, .wall-right > img {
+  position: absolute; top: 36%; width: 16%; height: 24%; object-fit: cover;
+  border: clamp(3px, .5vw, 9px) solid #252121;
+  box-shadow: 0 10px 22px #050507bf, 0 -14px 35px #f7c77a40;
+  filter: brightness(.72) saturate(.85);
+}
+.wall-left > img { left: 4%; transform: skewY(12deg); }
+.wall-right > img { right: 4%; transform: skewY(-12deg); }
+.floor {
+  clip-path: polygon(24% 72%,76% 72%,100% 88%,100% 100%,0 100%,0 88%);
+  background: radial-gradient(ellipse at 50% 74%, #57515c 0%, #2a2932 36%, #15141c 71%);
+}
+.floor > img {
+  top: 68%; left: 22%; width: 56%; height: 35%;
+  transform: scaleY(-.8) rotate(-9deg) skewX(-28deg);
+  opacity: .25; filter: blur(16px) saturate(.8);
+}
+.floor::after {
+  content: ""; position: absolute; inset: 70% 0 0;
+  background: radial-gradient(ellipse at 53% 0, #ffc06544, transparent 43%),
+    repeating-linear-gradient(165deg, transparent 0 12%, #f6bb6e18 12.4%, transparent 13%);
+}
+.frame {
+  position: absolute; top: 29%; left: 27%; width: 46%; height: 38%;
+  padding: clamp(4px, .7vw, 11px); border: 1px solid #9b805a;
+  background: #17161c;
+  box-shadow: 0 15px 38px #070608a8, 0 -10px 50px #f5bd7640;
+}
+.frame img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.frame:hover { border-color: #f6d995; }
+.empty { position: absolute; inset: 45% 20% auto; text-align: center; }
+
+.controls {
+  bottom: max(20px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+  gap: 14px; padding: 7px; border: 1px solid #fff2;
+  border-radius: 100px; background: #15141be8; white-space: nowrap;
+}
+.controls button, dialog button {
+  width: 44px; height: 44px; border: 1px solid #fff3; border-radius: 50%; background: #ffffff12;
+}
+.controls button:hover, dialog button:hover { background: #ffffff26; }
+.controls output { min-width: 5.5rem; text-align: center; font-size: .85rem; font-variant-numeric: tabular-nums; }
+dialog { border: 1px solid #fff3; padding: 0; max-width: 95vw; max-height: 94dvh; background: #101015; }
+dialog::backdrop { background: #08080bee; }
+dialog form { position: absolute; top: 9px; right: 9px; margin: 0; }
+dialog button { background: #15141bea; }
+dialog img { display: block; max-width: 92vw; max-height: 91dvh; object-fit: contain; }
+
+@media (max-width: 600px) {
+  .frame { left: 19%; width: 62%; }
+  .wall-left > img, .wall-right > img { opacity: .65; }
+  .wall-left > img { left: 0; }
+  .wall-right > img { right: 0; }
+}
