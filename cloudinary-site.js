@@ -73,7 +73,26 @@
 
   const grid = document.getElementById("galleryGrid");
   if (grid) {
-    grid.replaceChildren(...photos.slice(0, 8).map((photo) => {
+    const preview = [];
+    const seen = new Set();
+    const queues = albums.filter((album) => album.photos.length).map((album) => ({
+      album,
+      photos: album.photos.values(),
+    }));
+
+    // Take one photo from each collection before going back for another.
+    while (queues.length && preview.length < 12) {
+      const queue = queues.shift();
+      for (const photo of queue.photos) {
+        if (seen.has(photo.id)) continue;
+        seen.add(photo.id);
+        preview.push({ ...photo, album: queue.album });
+        queues.push(queue);
+        break;
+      }
+    }
+
+    grid.replaceChildren(...preview.map((photo) => {
       const card = element("a", "art-card");
       card.href = albumUrl(photo.album);
       const label = element("div", "art-meta");

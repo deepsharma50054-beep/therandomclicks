@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=continuous-film" />
+  <link rel="stylesheet" href="style.css?v=balanced-gallery" />
 </head>
 <body>
   <div class="announcement-bar">
@@ -47,6 +47,21 @@
     <section class="hero" id="home">
       <div class="container">
         <div class="hero-card reveal">
+          <div class="hero-content">
+            <div class="eyebrow">Photography by therandomclicks</div>
+            <h1 class="hero-title">
+              Some moments pass.
+              <span class="muted-line">Some ask to be remembered.</span>
+            </h1>
+            <p class="hero-text">
+              This gallery was made for the photographs that refused to feel ordinary. The kind of light, weather, distance, and stillness that turns a passing second into something you carry with you long after it is gone.
+            </p>
+            <div class="hero-actions">
+              <a href="#gallery" class="pill-btn primary">View Gallery</a>
+              <a href="#locations" class="ghost-btn">Browse Collections</a>
+            </div>
+          </div>
+
           <div class="hero-topbar">
             <div class="hero-stats" hidden>
               <div class="stat">
@@ -61,7 +76,7 @@
 
             <div class="hero-search">
               <div class="search-row">
-                <input class="search-field" id="gallerySearchField" type="text" placeholder="Search the gallery by place or mood">
+                <input class="search-field" id="gallerySearchField" aria-label="Search photos" type="text" placeholder="Search the gallery by place or mood">
                 <select class="search-select" id="galleryCategorySelect">
                   <option value="all">All Categories</option>
                   <option value="landscape">Landscape</option>
@@ -70,7 +85,7 @@
                   <option value="travel">Travel</option>
                   <option value="night">Night</option>
                 </select>
-                <select class="search-select" id="galleryCollectionSelect">
+                <select class="search-select" id="galleryCollectionSelect" aria-label="Collection">
                   <option value="all">All Collections</option>
                   <option value="skagit-valley">Skagit Valley</option>
                   <option value="mountains">Mt. Rainier</option>
@@ -80,21 +95,6 @@
                 </select>
                 <button class="search-submit" id="gallerySearchButton" type="button">Browse</button>
               </div>
-            </div>
-          </div>
-
-          <div class="hero-content">
-            <div class="eyebrow">Photography by therandomclicks</div>
-            <h2 class="hero-title">
-              Some moments pass.
-              <span class="muted-line">Some ask to be remembered.</span>
-            </h2>
-            <p class="hero-text">
-              This gallery was made for the photographs that refused to feel ordinary. The kind of light, weather, distance, and stillness that turns a passing second into something you carry with you long after it is gone.
-            </p>
-            <div class="hero-actions">
-              <a href="#gallery" class="pill-btn primary">View Gallery</a>
-              <a href="#locations" class="ghost-btn">Browse Collections</a>
             </div>
           </div>
         </div>
@@ -227,7 +227,7 @@
   </footer>
 
   <script src="cloudinary-catalog.js"></script>
-  <script src="cloudinary-site.js?v=original-layout"></script>
+  <script src="cloudinary-site.js?v=balanced-gallery"></script>
   <script src="script.js?v=continuous-film"></script>
 </body>
 </html>
