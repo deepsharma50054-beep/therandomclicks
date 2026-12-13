@@ -1565,17 +1565,3 @@ footer {
   }
 }
 
-.liquid-drops { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.hero-card .hero-topbar { position: relative; z-index: 2; }
-.liquid-wall {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border-radius: 20px;
-  background: linear-gradient(135deg, #e2e8fc, #fcf1f0 50%, #f8e9df);
-}
-.liquid-wall .photo-wall { position: relative; background: transparent; }
-.liquid-wall:has(.photo-wall:empty) { display: none; }
-@media (max-width: 800px) {
-  .liquid-drops-hero { opacity: .54; }
-}
