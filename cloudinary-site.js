@@ -82,18 +82,23 @@
 
   const reel = document.getElementById("filmTrack");
   if (reel) {
-    const featured = albums.filter((album) => album.photos.length).slice(0, 5);
-    reel.closest(".slider-section").hidden = featured.length === 0;
-    reel.replaceChildren(...featured.map((album) => {
-      const photo = album.photos[0];
+    const shuffledPhotos = [...new Map(photos.map((photo) => [photo.id, photo])).values()];
+    for (let index = shuffledPhotos.length - 1; index > 0; index -= 1) {
+      const swapIndex = Math.floor(Math.random() * (index + 1));
+      [shuffledPhotos[index], shuffledPhotos[swapIndex]] = [shuffledPhotos[swapIndex], shuffledPhotos[index]];
+    }
+
+    reel.closest(".slider-section").hidden = shuffledPhotos.length === 0;
+    const slides = document.createDocumentFragment();
+    for (const photo of shuffledPhotos) {
       const card = element("a", "slide-card");
-      card.href = albumUrl(album);
-      const label = element("div", "slide-meta");
-      label.append(element("h3", "", album.title));
-      card.append(photoImage(photo), label);
-      return card;
-    }));
-    if (featured.length < 2) {
+      card.href = albumUrl(photo.album);
+      card.setAttribute("aria-label", `Open ${photo.album.title} album`);
+      card.append(photoImage(photo));
+      slides.append(card);
+    }
+    reel.replaceChildren(slides);
+    if (shuffledPhotos.length < 2) {
       document.getElementById("sliderPrev").hidden = true;
       document.getElementById("sliderNext").hidden = true;
     }

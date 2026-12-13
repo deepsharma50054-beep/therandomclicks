@@ -116,7 +116,7 @@ if (imageSlider && filmTrack && sliderPrev && sliderNext && filmTrack.children.l
 
   const duplicateSlidesForLoop = () => {
     const originalSlides = Array.from(filmTrack.querySelectorAll(".slide-card"));
-    if (originalSlides.length === 0) return;
+    if (originalSlides.length >= 6) return;
 
     for (let i = 0; i < 2; i += 1) {
       originalSlides.forEach((slide) => {
