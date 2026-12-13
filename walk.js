@@ -57,7 +57,7 @@
       ].map(([name, x, y, rotation]) => {
         const panel = document.createElement("div");
         panel.className = `plane ${name}`;
-        panel.setAttribute("aria-hidden", "true");
+        if (name !== "wall") panel.setAttribute("aria-hidden", "true");
         positionPlane(panel, x, y, depth, rotation);
         scene.append(panel);
         return panel;
@@ -98,8 +98,7 @@
         viewer.showModal();
         schedule();
       });
-      positionPlane(frame, side * (wallX - 2), -35, frameDepth(place), `rotateY(${side * -90}deg)`);
-      scene.append(frame);
+      surfaces.get(place)[side < 0 ? 0 : 1].append(frame);
       frames.set(place, frame);
     }
   }
