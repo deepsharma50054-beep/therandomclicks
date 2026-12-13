@@ -41,7 +41,7 @@ button { color: inherit; font: inherit; cursor: pointer; }
   margin: 0;
   backface-visibility: hidden;
 }
-.plane { pointer-events: none; }
+.plane { pointer-events: none; transform-origin: 0 0; }
 .wall {
   width: 520px;
   height: 470px;
