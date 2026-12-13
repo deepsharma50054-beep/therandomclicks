@@ -11,91 +11,152 @@
 
   const room = byId("room");
   const scene = byId("scene");
-  const frame = byId("frame");
-  const arrivingFrame = byId("arrivingFrame");
   const viewer = byId("viewer");
   const previous = byId("previous");
   const next = byId("next");
   const pause = byId("pause");
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const dwellTime = 5000;
-  const walkTime = 1700;
-  let index = 0;
+  const spacing = 520;
+  const lookAhead = 385;
+  const wallX = 360;
+  const hallLength = 14 * spacing;
+  const turn = Math.atan2(wallX, lookAhead) * 180 / Math.PI;
+  const frames = new Map();
+  let station = 0;
+  let activeFrame;
   let walking = false;
   let paused = motion.matches;
   let timer;
   let touchStart;
 
-  const wrap = (position) => (position + photos.length) % photos.length;
-  const photoAt = (offset) => photos[wrap(index + offset)];
+  const photoIndex = (at) => ((at % photos.length) + photos.length) % photos.length;
+  const wallSide = (at) => at % 2 === 0 ? 1 : -1;
+  const frameDepth = (at) => -at * spacing - lookAhead;
+  const clamp01 = (value) => Math.min(1, Math.max(0, value));
+  const ease = (value) => value * value * (3 - 2 * value);
 
-  function render() {
-    const photo = photoAt(0);
-    byId("currentPhoto").src = photo.thumbnail;
-    byId("wallProjection").src = photo.thumbnail;
-    byId("floorReflection").src = photo.thumbnail;
-    byId("leftPhoto").src = photoAt(-1).thumbnail;
-    byId("rightPhoto").src = photoAt(1).thumbnail;
-    byId("position").textContent = `${index + 1} / ${photos.length}`;
-    frame.setAttribute("aria-label", `View photo ${index + 1} up close`);
+  function positionPlane(element, x, y, z, rotation) {
+    element.style.transform = `translate3d(${x}px, ${y}px, ${z}px) ${rotation} translate(-50%, -50%)`;
+  }
+
+  function prepareHall(at) {
+    const depth = frameDepth(at + 3);
+    const leftWall = byId("leftWall");
+    const rightWall = byId("rightWall");
+    const floor = byId("floor");
+    const ceiling = byId("ceiling");
+    leftWall.style.width = rightWall.style.width = `${hallLength}px`;
+    floor.style.height = ceiling.style.height = `${hallLength}px`;
+    positionPlane(leftWall, -wallX, -45, depth, "rotateY(90deg)");
+    positionPlane(rightWall, wallX, -45, depth, "rotateY(-90deg)");
+    positionPlane(floor, 0, 190, depth, "rotateX(90deg)");
+    positionPlane(ceiling, 0, -280, depth, "rotateX(-90deg)");
+
+    for (const [place, frame] of frames) {
+      if (place < at - 2 || place > at + 7) {
+        frame.remove();
+        frames.delete(place);
+      }
+    }
+    for (let place = at - 2; place <= at + 7; place += 1) {
+      if (frames.has(place) || (photos.length === 1 && place !== 0)) continue;
+      const side = wallSide(place);
+      const photo = photos[photoIndex(place)];
+      const frame = document.createElement("button");
+      frame.type = "button";
+      frame.className = "frame";
+      frame.tabIndex = -1;
+      frame.setAttribute("aria-hidden", "true");
+      frame.setAttribute("aria-label", `View photo ${photoIndex(place) + 1} up close`);
+      const image = document.createElement("img");
+      image.alt = "";
+      image.decoding = "async";
+      image.addEventListener("load", () => {
+        const width = 235 * image.naturalWidth / image.naturalHeight + 20;
+        frame.style.width = `${Math.min(440, Math.max(140, width))}px`;
+      }, { once: true });
+      image.src = photo.thumbnail;
+      frame.append(image);
+      frame.addEventListener("click", () => {
+        if (walking || place !== station) return;
+        const fullPhoto = byId("fullPhoto");
+        fullPhoto.src = photo.url;
+        fullPhoto.alt = `Gallery photo ${photoIndex(place) + 1}`;
+        viewer.showModal();
+        schedule();
+      });
+      positionPlane(frame, side * (wallX - 2), -35, frameDepth(place), `rotateY(${side * -90}deg)`);
+      scene.append(frame);
+      frames.set(place, frame);
+    }
+  }
+
+  function camera(at, yaw, sway = 0, bob = 0) {
+    scene.style.transform = `rotateY(${yaw}deg) translate3d(${sway}px, ${bob}px, ${at * spacing}px)`;
+  }
+
+  function stop() {
+    const restoreFocus = document.activeElement === activeFrame && activeFrame;
+    if (activeFrame) {
+      activeFrame.tabIndex = -1;
+      activeFrame.setAttribute("aria-hidden", "true");
+    }
+    activeFrame = frames.get(station);
+    activeFrame.tabIndex = 0;
+    activeFrame.removeAttribute("aria-hidden");
+    if (restoreFocus) activeFrame.focus({ preventScroll: true });
+    byId("position").textContent = `${photoIndex(station) + 1} / ${photos.length}`;
+    camera(station, wallSide(station) * turn);
+    schedule();
   }
 
   function schedule() {
     window.clearTimeout(timer);
     if (!paused && !walking && !viewer.open && !document.hidden && photos.length > 1) {
-      timer = window.setTimeout(() => step(1), dwellTime);
+      timer = window.setTimeout(() => step(1), 5000);
     }
   }
 
-  async function step(direction) {
+  function step(direction) {
     if (photos.length < 2 || viewer.open || walking) return;
     window.clearTimeout(timer);
+    const target = station + direction;
+    prepareHall(direction < 0 ? target : station);
     if (motion.matches) {
-      index = wrap(index + direction);
-      render();
-      schedule();
+      station = target;
+      stop();
       return;
     }
 
     walking = true;
     room.classList.add("is-walking");
-    byId("arrivingPhoto").src = photoAt(direction).thumbnail;
-    arrivingFrame.hidden = false;
-    const travel = { duration: walkTime, easing: "cubic-bezier(.4,0,.23,1)", fill: "both" };
-    const leaving = frame.animate([
-      { transform: "translateX(0) scale(1)", opacity: 1 },
-      { transform: `translate3d(${direction * -135}%, 9%, 0) scale(1.65)`, opacity: 0, offset: .8 },
-      { transform: `translate3d(${direction * -150}%, 10%, 0) scale(1.7)`, opacity: 0 },
-    ], travel);
-    const arriving = arrivingFrame.animate([
-      { transform: `translate3d(${direction * 110}%, -12%, 0) scale(.48)`, opacity: 0 },
-      { transform: `translate3d(${direction * 42}%, -5%, 0) scale(.75)`, opacity: .95, offset: .48 },
-      { transform: "translateX(0) scale(1)", opacity: 1 },
-    ], travel);
-    const camera = scene.animate([
-      { transform: "scale(1) translateY(0)" },
-      { transform: `scale(1.08) translate(${direction * -2}%, -.7%)`, offset: .27 },
-      { transform: `scale(1.12) translate(${direction * -3}%, .4%)`, offset: .52 },
-      { transform: `scale(1.06) translate(${direction * -1.5}%, -.35%)`, offset: .77 },
-      { transform: "scale(1) translateY(0)" },
-    ], travel);
-
-    try {
-      await arriving.finished;
-    } finally {
-      index = wrap(index + direction);
-      render();
-      arrivingFrame.hidden = true;
-      leaving.cancel();
-      arriving.cancel();
-      camera.cancel();
-      room.classList.remove("is-walking");
-      walking = false;
-      schedule();
+    const fromYaw = wallSide(station) * turn;
+    const toYaw = wallSide(target) * turn;
+    let started;
+    function animate(now) {
+      started ??= now;
+      const progress = clamp01((now - started) / 2600);
+      const forward = ease(clamp01((progress - .1) / .76));
+      const yaw = fromYaw * (1 - ease(clamp01(progress / .30)))
+        + toYaw * ease(clamp01((progress - .58) / .42));
+      const stride = Math.sin(forward * Math.PI);
+      camera(station + direction * forward, yaw,
+        Math.sin(forward * 4 * Math.PI) * stride * 7,
+        Math.sin(forward * 8 * Math.PI) * stride * 4);
+      if (progress < 1) {
+        window.requestAnimationFrame(animate);
+      } else {
+        station = target;
+        walking = false;
+        room.classList.remove("is-walking");
+        prepareHall(station);
+        stop();
+      }
     }
+    window.requestAnimationFrame(animate);
   }
 
-  function updatePauseButton() {
+  function updatePause() {
     pause.textContent = paused ? "Play" : "Pause";
     pause.setAttribute("aria-label", paused ? "Start automatic gallery walk" : "Pause automatic gallery walk");
   }
@@ -104,15 +165,15 @@
   next.addEventListener("click", () => step(1));
   pause.addEventListener("click", () => {
     paused = !paused;
-    updatePauseButton();
+    updatePause();
     schedule();
   });
   motion.addEventListener("change", () => {
     if (motion.matches) paused = true;
-    updatePauseButton();
+    updatePause();
     schedule();
   });
-
+  viewer.addEventListener("close", schedule);
   document.addEventListener("visibilitychange", schedule);
   document.addEventListener("keydown", (event) => {
     if (viewer.open || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -121,7 +182,6 @@
       step(event.key === "ArrowRight" || event.key === "ArrowUp" ? 1 : -1);
     }
   });
-
   room.addEventListener("touchstart", (event) => {
     touchStart = event.touches.length === 1 ? event.touches[0] : null;
   }, { passive: true });
@@ -138,21 +198,10 @@
   });
   room.addEventListener("touchcancel", () => { touchStart = null; });
 
-  frame.addEventListener("click", () => {
-    if (walking) return;
-    byId("fullPhoto").src = photoAt(0).url;
-    byId("fullPhoto").alt = `Gallery photo ${index + 1}`;
-    viewer.showModal();
-    schedule();
-  });
-  viewer.addEventListener("close", schedule);
-
-  frame.hidden = false;
   byId("controls").hidden = false;
-  previous.disabled = photos.length < 2;
-  next.disabled = photos.length < 2;
+  previous.disabled = next.disabled = photos.length < 2;
   pause.hidden = photos.length < 2;
-  updatePauseButton();
-  render();
-  schedule();
+  updatePause();
+  prepareHall(station);
+  stop();
 })();

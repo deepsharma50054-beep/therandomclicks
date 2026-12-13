@@ -17,20 +17,10 @@
     </header>
     <section class="room" id="room" aria-label="Immersive photo gallery">
       <div class="scene" id="scene">
-        <div class="ceiling" aria-hidden="true"></div>
-        <div class="wall wall-left" aria-hidden="true"><img id="leftPhoto" alt=""></div>
-        <div class="wall wall-center" aria-hidden="true">
-          <img id="wallProjection" alt="">
-          <div class="wall-glow"></div>
-        </div>
-        <div class="wall wall-right" aria-hidden="true"><img id="rightPhoto" alt=""></div>
-        <div class="floor" aria-hidden="true"><img id="floorReflection" alt=""></div>
-        <button class="frame" id="frame" type="button" aria-label="View photo up close" hidden>
-          <img id="currentPhoto" alt="">
-        </button>
-        <div class="frame arriving-frame" id="arrivingFrame" aria-hidden="true" hidden>
-          <img id="arrivingPhoto" alt="">
-        </div>
+        <div class="plane ceiling" id="ceiling" aria-hidden="true"></div>
+        <div class="plane wall" id="leftWall" aria-hidden="true"></div>
+        <div class="plane wall" id="rightWall" aria-hidden="true"></div>
+        <div class="plane floor" id="floor" aria-hidden="true"></div>
       </div>
       <p class="empty" id="empty" hidden>No photos are available for the gallery walk yet.</p>
     </section>
