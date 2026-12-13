@@ -17,7 +17,7 @@
   const pause = byId("pause");
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const spacing = 520;
-  const lookAhead = 385;
+  const lookAhead = 575;
   const wallX = 360;
   const turn = Math.atan2(wallX, lookAhead) * 180 / Math.PI;
   const frames = new Map();
@@ -28,6 +28,7 @@
   let paused = motion.matches;
   let timer;
   let touchStart;
+  let pendingDirection = 0;
 
   const photoIndex = (at) => ((at % photos.length) + photos.length) % photos.length;
   const wallSide = (at) => at % 2 === 0 ? 1 : -1;
@@ -62,6 +63,25 @@
         scene.append(panel);
         return panel;
       });
+      if (place % 3 === 1 || place % 3 === -2) {
+        const side = Math.floor(place / 3) % 2 === 0 ? -1 : 1;
+        const partition = document.createElement("div");
+        partition.className = "plane partition";
+        partition.setAttribute("aria-hidden", "true");
+        positionPlane(partition, side * 230, -45, depth + 195, "rotateY(0deg)");
+        const artwork = document.createElement("img");
+        artwork.className = "partition-art";
+        artwork.alt = "";
+        artwork.decoding = "async";
+        artwork.src = photos[photoIndex(place + 3)].thumbnail;
+        partition.append(artwork);
+        const edge = document.createElement("div");
+        edge.className = "plane partition partition-return";
+        edge.setAttribute("aria-hidden", "true");
+        positionPlane(edge, side * 100, -45, depth + 140, `rotateY(${side * -90}deg)`);
+        scene.append(partition, edge);
+        panels.push(partition, edge);
+      }
       surfaces.set(place, panels);
     }
 
@@ -85,7 +105,7 @@
       image.alt = "";
       image.decoding = "async";
       image.addEventListener("load", () => {
-        const width = 235 * image.naturalWidth / image.naturalHeight + 20;
+        const width = 271 * image.naturalWidth / image.naturalHeight + 14;
         frame.style.width = `${Math.min(440, Math.max(140, width))}px`;
       }, { once: true });
       image.src = photo.thumbnail;
@@ -130,7 +150,11 @@
   }
 
   function step(direction) {
-    if (photos.length < 2 || viewer.open || walking) return;
+    if (photos.length < 2 || viewer.open) return;
+    if (walking) {
+      pendingDirection = direction;
+      return;
+    }
     window.clearTimeout(timer);
     const target = station + direction;
     prepareHall(direction < 0 ? target : station);
@@ -147,7 +171,7 @@
     let started;
     function animate(now) {
       started ??= now;
-      const progress = clamp01((now - started) / 2600);
+      const progress = clamp01((now - started) / 2150);
       const forward = ease(clamp01((progress - .1) / .76));
       const yaw = fromYaw * (1 - ease(clamp01(progress / .30)))
         + toYaw * ease(clamp01((progress - .58) / .42));
@@ -163,6 +187,11 @@
         room.classList.remove("is-walking");
         prepareHall(station);
         stop();
+        if (pendingDirection) {
+          const followingDirection = pendingDirection;
+          pendingDirection = 0;
+          step(followingDirection);
+        }
       }
     }
     window.requestAnimationFrame(animate);
@@ -196,6 +225,7 @@
   });
   room.addEventListener("touchstart", (event) => {
     touchStart = event.touches.length === 1 ? event.touches[0] : null;
+    if (touchStart) window.clearTimeout(timer);
   }, { passive: true });
   room.addEventListener("touchend", (event) => {
     if (!touchStart) return;
@@ -206,9 +236,14 @@
     if (Math.abs(dy) > 45 && Math.abs(dy) > Math.abs(dx)) {
       if (event.cancelable) event.preventDefault();
       step(dy < 0 ? 1 : -1);
+    } else {
+      schedule();
     }
   });
-  room.addEventListener("touchcancel", () => { touchStart = null; });
+  room.addEventListener("touchcancel", () => {
+    touchStart = null;
+    schedule();
+  });
   room.addEventListener("click", (event) => {
     if (walking || viewer.open || event.target.closest(".frame")) return;
     const bounds = activeFrame.getBoundingClientRect();
