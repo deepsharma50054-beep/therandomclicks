@@ -106,7 +106,19 @@
     renderPreview();
     if (shuffleButton && candidates.length > 1) {
       shuffleButton.hidden = false;
-      shuffleButton.addEventListener("click", renderPreview);
+      shuffleButton.addEventListener("click", () => {
+        renderPreview();
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        grid.querySelectorAll("img").forEach((image, index) => {
+          image.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: 460,
+            delay: index * 55,
+            easing: "cubic-bezier(.22, .65, .3, 1)",
+            fill: "backwards",
+          });
+        });
+      });
     }
   }
 
