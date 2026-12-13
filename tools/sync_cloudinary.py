@@ -72,10 +72,13 @@ def combine_albums(albums):
     groups = {}
     # Use the shortest existing path as the public album ID.
     for album in sorted(albums, key=lambda a: (a["id"].count("/"), a["id"].casefold(), a["id"])):
-        groups.setdefault(album["title"].strip().casefold(), []).append(album)
+        name = album["title"].strip().casefold()
+        if name == "verticle":
+            name = "vertical"
+        groups.setdefault(name, []).append(album)
 
     combined = []
-    for group in groups.values():
+    for name, group in groups.items():
         primary = group[0]
         photos = {}
         for album in group:
@@ -83,6 +86,7 @@ def combine_albums(albums):
                 photos.setdefault(photo["id"], photo)
         combined.append({
             **primary,
+            "title": "vertical" if name == "vertical" else primary["title"],
             "aliases": [album["id"] for album in group[1:]],
             "photos": list(photos.values()),
         })
