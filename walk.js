@@ -18,9 +18,10 @@
   const pause = byId("pause");
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const spacing = 520;
-  const lookAhead = 575;
+  const lookAhead = 415;
+  const viewingOffset = 100;
   const wallX = 360;
-  const turn = Math.atan2(wallX, lookAhead) * 180 / Math.PI;
+  const turn = Math.atan2(wallX - viewingOffset, lookAhead) * 180 / Math.PI;
   const frames = new Map();
   const surfaces = new Map();
   let station = 0;
@@ -65,6 +66,7 @@
         panel.className = `plane ${name}`;
         if (name !== "wall") panel.setAttribute("aria-hidden", "true");
         positionPlane(panel, x, y, depth, rotation);
+        if (name === "floor") panel.style.backgroundPosition = `center, center ${place % 2 ? "bottom" : "top"}`;
         scene.append(panel);
         return panel;
       });
@@ -73,7 +75,7 @@
         const partition = document.createElement("div");
         partition.className = "plane partition";
         partition.setAttribute("aria-hidden", "true");
-        positionPlane(partition, side * 230, -45, depth + 195, "rotateY(0deg)");
+        positionPlane(partition, side * 257.5, -45, depth + 195, "rotateY(0deg)");
         const artwork = document.createElement("img");
         artwork.className = "partition-art";
         artwork.alt = "";
@@ -83,9 +85,13 @@
         const edge = document.createElement("div");
         edge.className = "plane partition partition-return";
         edge.setAttribute("aria-hidden", "true");
-        positionPlane(edge, side * 100, -45, depth + 140, `rotateY(${side * -90}deg)`);
-        scene.append(partition, edge);
-        panels.push(partition, edge);
+        positionPlane(edge, side * 155, -45, depth + 140, `rotateY(${side * -90}deg)`);
+        const rear = document.createElement("div");
+        rear.className = "plane partition";
+        rear.setAttribute("aria-hidden", "true");
+        positionPlane(rear, side * 257.5, -45, depth + 85, "rotateY(180deg)");
+        scene.append(partition, edge, rear);
+        panels.push(partition, edge, rear);
       }
       surfaces.set(place, panels);
     }
@@ -110,8 +116,10 @@
       image.alt = "";
       image.decoding = "async";
       image.addEventListener("load", () => {
-        const width = 271 * image.naturalWidth / image.naturalHeight + 14;
-        frame.style.width = `${Math.min(440, Math.max(140, width))}px`;
+        const scale = Math.min(412 / image.naturalWidth, 305 / image.naturalHeight);
+        frame.style.width = `${image.naturalWidth * scale + 14}px`;
+        frame.style.height = `${image.naturalHeight * scale + 14}px`;
+        frame.classList.add("is-ready");
       }, { once: true });
       image.src = photo.thumbnail;
       frame.append(image);
@@ -143,7 +151,7 @@
     activeFrame.removeAttribute("aria-hidden");
     if (restoreFocus) activeFrame.focus({ preventScroll: true });
     byId("position").textContent = `${photoIndex(station) + 1} / ${photos.length}`;
-    camera(station, wallSide(station) * turn);
+    camera(station, wallSide(station) * turn, -wallSide(station) * viewingOffset);
     schedule();
   }
 
@@ -173,17 +181,21 @@
     room.classList.add("is-walking");
     const fromYaw = wallSide(station) * turn;
     const toYaw = wallSide(target) * turn;
+    const fromX = -wallSide(station) * viewingOffset;
+    const toX = -wallSide(target) * viewingOffset;
     let started;
     function animate(now) {
       started ??= now;
-      const progress = clamp01((now - started) / 2150);
+      const progress = clamp01((now - started) / 2450);
       const forward = ease(clamp01((progress - .1) / .76));
       const yaw = fromYaw * (1 - ease(clamp01(progress / .30)))
         + toYaw * ease(clamp01((progress - .58) / .42));
+      const drift = fromX * (1 - ease(clamp01(progress / .47)))
+        + toX * ease(clamp01((progress - .48) / .52));
       const stride = Math.sin(forward * Math.PI);
       camera(station + direction * forward, yaw,
-        Math.sin(forward * 4 * Math.PI) * stride * 7,
-        Math.sin(forward * 8 * Math.PI) * stride * 4);
+        drift + Math.sin(forward * 3 * Math.PI) * stride * 3,
+        Math.sin(forward * 6 * Math.PI) * stride * 2.3);
       if (progress < 1) {
         window.requestAnimationFrame(animate);
       } else {

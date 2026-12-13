@@ -18,7 +18,7 @@ button { color: inherit; font: inherit; cursor: pointer; }
   justify-content: space-between;
   gap: 16px;
   padding: clamp(18px, 4vw, 44px);
-  background: linear-gradient(#fffc, #fffe 10%, transparent);
+  background: linear-gradient(#ffffffb8, #ffffff00);
 }
 .walk-header h1 { margin: 0; font: 400 clamp(1.35rem, 3vw, 2.25rem) Georgia, serif; }
 .home { color: inherit; text-decoration: none; font-size: .9rem; }
@@ -31,7 +31,7 @@ button { color: inherit; font: inherit; cursor: pointer; }
   overflow: hidden;
   touch-action: none;
   perspective: clamp(265px, 53vw, 880px);
-  background: radial-gradient(ellipse at 54% 47%, #fcfbf8 0%, #e5e1d9 77%);
+  background: radial-gradient(ellipse at 54% 47%, #f5f2ea 0%, #d9d4c9 77%);
 }
 .scene { position: absolute; inset: 0; transform-style: preserve-3d; }
 .plane, .frame {
@@ -45,39 +45,39 @@ button { color: inherit; font: inherit; cursor: pointer; }
 .wall, .partition {
   height: 470px;
   background:
-    linear-gradient(to top, #d8d4ca 0 5px, transparent 6px),
-    radial-gradient(ellipse at 50% 16%, #fff 0%, #f8f7f4 46%, #e1dfd9 100%);
+    linear-gradient(to top, #c5bfb4 0 1px, #e4e0d8 2px 8px, transparent 9px),
+    linear-gradient(to bottom, #8d837024, transparent 11%, transparent 80%, #a4988021),
+    radial-gradient(ellipse at 50% 36%, #fffefa 0%, #f7f5ef 48%, #e7e4dc 100%);
 }
 .wall { width: 520px; }
-.partition { width: 260px; box-shadow: 0 0 1px #b5b0a5; }
-.partition-return { width: 110px; background: linear-gradient(90deg, #d9d6ce, #f4f2ee); }
+.partition { width: 205px; box-shadow: 0 0 1px #a39c8e; }
+.partition-return { width: 110px; background: linear-gradient(90deg, #d0cbc1, #efede5); }
 .partition-art {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 145px;
-  height: 180px;
+  width: 135px;
+  height: 174px;
   transform: translate(-50%, -50%);
-  border: 5px solid #a68055;
+  border: 5px solid #9f7856;
   object-fit: cover;
-  box-shadow: 4px 7px 12px #4b39272e;
+  box-shadow: 3px 6px 11px #3426193d;
 }
 .floor {
   width: 720px;
   height: 520px;
   background:
-    linear-gradient(90deg, #67533726, transparent 12% 88%, #67533726),
-    repeating-linear-gradient(90deg, transparent 0 71px, #6a543224 72px, #fff8e84d 73px, transparent 74px),
-    repeating-linear-gradient(89deg, transparent 0 19px, #a0743d10 20px, #fff5d73b 23px, transparent 25px),
-    repeating-linear-gradient(0deg, #d1bca4 0 174px, #b7a187 175px 176px, #d9c7b0 177px 331px, #bcab95 332px 333px, #cbb69e 334px 520px);
+    linear-gradient(90deg, #46352251, #5c422418 11%, #fff7e12b 45%, transparent 76%, #46352255),
+    url("gallery-oak.jpg") center / 720px 1040px repeat-y,
+    #d4c0a8;
 }
 .ceiling {
   width: 720px;
   height: 520px;
   background:
-    radial-gradient(ellipse 12px 8px at 28% 55%, #fff 0 41%, #b8b4ab 57%, transparent 83%),
-    radial-gradient(ellipse 12px 8px at 72% 55%, #fff 0 41%, #b8b4ab 57%, transparent 83%),
-    linear-gradient(90deg, #e7e5e0, #f7f6f2 27.7%, #827e76 27.9% 28.2%, #f8f7f4 28.5% 71.5%, #827e76 71.8% 72.1%, #f6f5f1 72.4%, #e7e5e0);
+    radial-gradient(ellipse 16px 12px at 28% 53%, #fffcf3 0 32%, #d7c9ab 38%, #8a8173 50%, #b2aa9e00 68%),
+    radial-gradient(ellipse 16px 12px at 72% 53%, #fffcf3 0 32%, #d7c9ab 38%, #8a8173 50%, #b2aa9e00 68%),
+    linear-gradient(90deg, #dedbd3, #f9f8f4 27.7%, #55534c 27.9% 28.1%, #f9f8f4 28.4% 71.6%, #55534c 71.9% 72.1%, #f9f8f4 72.4%, #dedbd3);
 }
 .frame {
   display: grid;
@@ -92,9 +92,10 @@ button { color: inherit; font: inherit; cursor: pointer; }
   background:
     repeating-linear-gradient(3deg, #351b0f55 0 1px, transparent 1px 4px, #e9a46c32 5px 6px),
     linear-gradient(145deg, #c39b70, #96714d 42%, #cfa97f 77%, #8e6744);
-  box-shadow: inset 0 0 0 1px #dfbd95, inset 0 0 0 2px #a17950, 4px 9px 16px #40332642;
+  box-shadow: inset 0 0 0 1px #dec6aa, inset 0 0 0 3px #a5805c, 1px 3px 5px #2d211d7a, 5px 11px 17px #30201929;
 }
 .frame img { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: cover; }
+.frame:not(.is-ready) { visibility: hidden; }
 .frame:hover { box-shadow: inset 0 0 0 2px #e3ae73, 6px 10px 13px #2b1a1177; }
 .frame[aria-hidden="true"], .room.is-walking .frame { pointer-events: none; }
 .empty { position: absolute; inset: 45% 20% auto; text-align: center; }
