@@ -44,27 +44,50 @@ h1 { margin: 0; font-size: clamp(4.2rem, 13vw, 10rem); line-height: .9; letter-s
 .selection p { color: var(--muted); }
 .collage {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-auto-rows: clamp(120px, 14vw, 235px);
-  grid-auto-flow: dense;
-  gap: 8px;
-  padding: 8px;
-  border: 1px solid color-mix(in srgb, var(--ink) 24%, transparent);
-  border-radius: 12px;
+  grid-template-columns: 1.18fr .82fr 1.18fr .82fr;
+  grid-auto-rows: clamp(130px, 15vw, 240px);
+  gap: clamp(14px, 2.1vw, 33px);
+  padding: clamp(18px, 3vw, 46px) 4px 24px;
 }
 .collage:empty { display: none; }
-.print { display: block; position: relative; overflow: hidden; border-radius: 5px; }
-.print img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .45s ease; }
-.print:is(:hover, :focus-visible) img { transform: scale(1.045); }
-.print:nth-child(6n + 1) { grid-row: span 2; grid-column: span 2; }
-.print:nth-child(6n + 5) { grid-column: span 2; }
+.print {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: clamp(8px, 1.35vw, 22px);
+  border: clamp(4px, .53vw, 9px) solid var(--frame, #fbfaf5);
+  border-top-color: var(--frame-light, #fff);
+  border-right-color: var(--frame-dark, #d7d3cb);
+  border-bottom-color: var(--frame-dark, #d7d3cb);
+  border-radius: 1px;
+  background: linear-gradient(145deg, #faf9f5, #eeeae3);
+  box-shadow: 2px 5px 8px #0004, 9px 17px 25px #0003, inset 0 2px 4px #0002;
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+.print img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  box-shadow: 0 0 0 1px #0002;
+}
+.print:hover { transform: translateY(-3px); box-shadow: 3px 7px 12px #0004, 10px 20px 30px #0003; }
+.print:focus-visible { z-index: 1; }
+@media (min-width: 701px) {
+  .print:nth-child(6n + 1):nth-last-child(n + 6),
+  .print:nth-child(6n + 3):nth-last-child(n + 4) { grid-row: span 2; }
+}
 .more-colors { display: block; margin: 24px auto 0; border: 1px solid currentColor; background: transparent; border-radius: 100px; padding: 10px 16px; }
 .more-colors[hidden] { display: none; }
 @media (max-width: 700px) {
   .collage { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: clamp(100px, 30vw, 210px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  body, .print img { transition: none; }
+  body, .print { transition: none; }
+  .print:hover { transform: none; }
 }
 
 :root { --glow: #8367c2; }
@@ -95,16 +118,6 @@ h1 { font-size: clamp(4rem, 10vw, 8.5rem); }
 .swatch[aria-pressed="true"] { box-shadow: 0 0 16px color-mix(in srgb, var(--glow) 85%, transparent); }
 .selection { justify-content: space-between; margin-top: clamp(24px, 4vw, 50px); }
 .selection h2 { font-size: clamp(1.45rem, 3vw, 2.35rem); letter-spacing: -.045em; }
-.collage {
-  gap: 3px;
-  padding: 6px;
-  border-radius: 20px;
-  border-color: color-mix(in srgb, var(--ink) 18%, transparent);
-  background: color-mix(in srgb, var(--paper) 78%, var(--glow));
-  box-shadow: 0 20px 60px #0003, 0 0 48px color-mix(in srgb, var(--glow) 20%, transparent);
-}
-.print { border-radius: 2px; }
-.print:focus-visible { outline-offset: -4px; z-index: 1; }
 .more-colors { background: color-mix(in srgb, var(--ink) 8%, transparent); }
 .more-colors:hover { background: color-mix(in srgb, var(--ink) 16%, transparent); }
 @media (max-width: 540px) {
