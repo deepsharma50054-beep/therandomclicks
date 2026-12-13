@@ -84,13 +84,19 @@ const createGalleryCard = (item) => {
   article.tabIndex = 0;
   article.setAttribute("role", "button");
   article.setAttribute("aria-label", `Open ${item.title} in fullscreen view`);
-  article.innerHTML = `
-    <img src="${item.image}" alt="${item.title}" loading="lazy" decoding="async">
-    <div class="art-meta">
-      <h4>${item.title}</h4>
-      <p>${item.meta}</p>
-    </div>
-  `;
+  const image = document.createElement("img");
+  image.src = item.image;
+  image.alt = item.title;
+  image.loading = "lazy";
+  image.decoding = "async";
+  const meta = document.createElement("div");
+  meta.className = "art-meta";
+  const title = document.createElement("h4");
+  title.textContent = item.title;
+  const description = document.createElement("p");
+  description.textContent = item.meta;
+  meta.append(title, description);
+  article.append(image, meta);
   return article;
 };
 
@@ -100,7 +106,7 @@ const showSearchLightboxImage = (index) => {
   currentResultIndex = (index + currentResults.length) % currentResults.length;
   const item = currentResults[currentResultIndex];
 
-  searchLightboxImage.src = item.image;
+  searchLightboxImage.src = item.fullImage || item.image;
   searchLightboxImage.alt = item.title;
   searchLightboxTitle.textContent = item.title;
   searchLightboxDescription.textContent = item.meta;

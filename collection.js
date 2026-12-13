@@ -252,7 +252,21 @@ const collections = {
 
 const params = new URLSearchParams(window.location.search);
 const key = params.get("collection") || "mountains";
-const collection = collections[key] || collections.mountains;
+const albums = window.cloudinaryAlbums;
+const album = Array.isArray(albums)
+  ? (albums.find((entry) => entry.id === key)
+    || (key === "mountains" ? albums.find((entry) => entry.id === "Mt. Rainier") : null))
+  : null;
+const collection = Array.isArray(albums)
+  ? {
+      eyebrow: "Cloudinary Album",
+      title: album?.title || "Album unavailable",
+      description: album
+        ? (album.photos.length ? "Explore this photo album." : "This album is empty. Check back for new photos.")
+        : "Browse Collections to find an available album.",
+      images: album?.photos.map((photo) => [photo.title, "", photo.url, photo.thumbnail]) || [],
+    }
+  : (Object.hasOwn(collections, key) ? collections[key] : collections.mountains);
 
 document.getElementById("collectionEyebrow").textContent = collection.eyebrow;
 document.getElementById("collectionTitle").textContent = collection.title;
@@ -391,19 +405,28 @@ if (collection.story && storySection && storyGrid) {
   `;
 }
 
-collection.images.forEach(([title, description, src], index) => {
+collection.images.forEach(([title, description, src, thumbnail], index) => {
   const figure = document.createElement("figure");
   figure.className = "collection-tile";
   figure.tabIndex = 0;
   figure.setAttribute("role", "button");
   figure.setAttribute("aria-label", `Open ${title} in gallery view`);
-  figure.innerHTML = `
-    <img src="${src}" alt="${title}" loading="lazy" decoding="async">
-    <figcaption>
-      <h3>${title}</h3>
-      <p class="frame-note">${description}</p>
-    </figcaption>
-  `;
+  const image = document.createElement("img");
+  image.src = thumbnail || src;
+  image.alt = title;
+  image.loading = "lazy";
+  image.decoding = "async";
+  const caption = document.createElement("figcaption");
+  const heading = document.createElement("h3");
+  heading.textContent = title;
+  caption.append(heading);
+  if (description) {
+    const note = document.createElement("p");
+    note.className = "frame-note";
+    note.textContent = description;
+    caption.append(note);
+  }
+  figure.append(image, caption);
   figure.addEventListener("click", () => {
     openLightbox(index, true);
   });
