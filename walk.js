@@ -19,9 +19,9 @@
   const spacing = 520;
   const lookAhead = 385;
   const wallX = 360;
-  const hallLength = 14 * spacing;
   const turn = Math.atan2(wallX, lookAhead) * 180 / Math.PI;
   const frames = new Map();
+  const surfaces = new Map();
   let station = 0;
   let activeFrame;
   let walking = false;
@@ -40,17 +40,30 @@
   }
 
   function prepareHall(at) {
-    const depth = frameDepth(at + 3);
-    const leftWall = byId("leftWall");
-    const rightWall = byId("rightWall");
-    const floor = byId("floor");
-    const ceiling = byId("ceiling");
-    leftWall.style.width = rightWall.style.width = `${hallLength}px`;
-    floor.style.height = ceiling.style.height = `${hallLength}px`;
-    positionPlane(leftWall, -wallX, -45, depth, "rotateY(90deg)");
-    positionPlane(rightWall, wallX, -45, depth, "rotateY(-90deg)");
-    positionPlane(floor, 0, 190, depth, "rotateX(90deg)");
-    positionPlane(ceiling, 0, -280, depth, "rotateX(-90deg)");
+    for (const [place, panels] of surfaces) {
+      if (place < at - 3 || place > at + 10) {
+        panels.forEach((panel) => panel.remove());
+        surfaces.delete(place);
+      }
+    }
+    for (let place = at - 3; place <= at + 10; place += 1) {
+      if (surfaces.has(place)) continue;
+      const depth = frameDepth(place);
+      const panels = [
+        ["wall", -wallX, -45, "rotateY(90deg)"],
+        ["wall", wallX, -45, "rotateY(-90deg)"],
+        ["floor", 0, 190, "rotateX(90deg)"],
+        ["ceiling", 0, -280, "rotateX(-90deg)"],
+      ].map(([name, x, y, rotation]) => {
+        const panel = document.createElement("div");
+        panel.className = `plane ${name}`;
+        panel.setAttribute("aria-hidden", "true");
+        positionPlane(panel, x, y, depth, rotation);
+        scene.append(panel);
+        return panel;
+      });
+      surfaces.set(place, panels);
+    }
 
     for (const [place, frame] of frames) {
       if (place < at - 2 || place > at + 7) {
@@ -78,7 +91,7 @@
       image.src = photo.thumbnail;
       frame.append(image);
       frame.addEventListener("click", () => {
-        if (walking || place !== station) return;
+        if (walking || viewer.open || place !== station) return;
         const fullPhoto = byId("fullPhoto");
         fullPhoto.src = photo.url;
         fullPhoto.alt = `Gallery photo ${photoIndex(place) + 1}`;
@@ -197,6 +210,14 @@
     }
   });
   room.addEventListener("touchcancel", () => { touchStart = null; });
+  room.addEventListener("click", (event) => {
+    if (walking || viewer.open || event.target.closest(".frame")) return;
+    const bounds = activeFrame.getBoundingClientRect();
+    if (event.clientX >= bounds.left && event.clientX <= bounds.right
+      && event.clientY >= bounds.top && event.clientY <= bounds.bottom) {
+      activeFrame.click();
+    }
+  });
 
   byId("controls").hidden = false;
   previous.disabled = next.disabled = photos.length < 2;

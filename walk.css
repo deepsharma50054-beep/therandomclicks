@@ -41,8 +41,9 @@ button { color: inherit; font: inherit; cursor: pointer; }
   margin: 0;
   backface-visibility: hidden;
 }
-.plane { pointer-events: none; }
+.plane { pointer-events: none; backface-visibility: visible; }
 .wall {
+  width: 521px;
   height: 470px;
   background:
     linear-gradient(to top, #403025 0 13px, #a48056 13px 16px, transparent 16px calc(100% - 8px), #4a3930 calc(100% - 8px)),
@@ -50,12 +51,14 @@ button { color: inherit; font: inherit; cursor: pointer; }
 }
 .floor {
   width: 720px;
+  height: 521px;
   background:
     repeating-linear-gradient(90deg, transparent 0 71px, #20181466 72px 73px),
     repeating-linear-gradient(0deg, #685442 0 179px, #594638 180px 181px, #806952 182px 361px, #4f4036 362px 363px);
 }
 .ceiling {
   width: 720px;
+  height: 521px;
   background:
     radial-gradient(ellipse 32px 15px at 50% 260px, #fff5ce 0 12%, #dfb471 24%, #705843 53%, transparent 100%) 0 0 / 100% 520px repeat-y,
     linear-gradient(90deg, #29211e, #584938 50%, #2c241f);
