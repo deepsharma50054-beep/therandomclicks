@@ -89,11 +89,30 @@ function syncWallPhotos(angle) {
   }
 }
 
+const cameraDial = $('.camera-dial-wheel');
+let previousDialAngle;
+let lastDialPulse = -Infinity;
+function turnCameraDial(angle) {
+  const degrees = angle / STEP * 24;
+  if (previousDialAngle !== undefined && Math.abs(degrees - previousDialAngle) < .05) return;
+  const crossedNotch = previousDialAngle !== undefined &&
+    Math.round(previousDialAngle / 24) !== Math.round(degrees / 24);
+  previousDialAngle = degrees;
+  cameraDial.style.setProperty('--dial-angle', degrees.toFixed(2) + 'deg');
+  if (!reduced && crossedNotch && drag?.pointerType === 'touch' &&
+      drag.axis === 'horizontal' && performance.now() - lastDialPulse > 70) {
+    if (navigator.vibrate?.(9)) {
+      lastDialPulse = performance.now();
+      drag.feltNotch = true;
+    }
+  }
+}
+
 function tick(){frame=requestAnimationFrame(tick);if(document.hidden||view!=='gallery')return;const now=performance.now(),dt=Math.min((now-last)/1000,.1);last=now;if(glide){const t=glide.duration?Math.min(1,(now-glide.start)/glide.duration):1;for(const k of ['th','r','yaw','y','pitch']){const power=k==='th'?4:k==='yaw'?2:3,e=glide.acrossWall?t*t*(3-2*t):1-(1-t)**power;pose[k]=glide.from[k]+(glide.to[k]-glide.from[k])*e}if(glide.acrossWall)pose.r+=Math.sin(Math.PI*t)**2*(focus?.userData.side==='outer'?-.22:.22);if(t===1){glide=null;target=pose.th}}else if(focus&&!reduced&&((drag?.axis==='horizontal'&&drag.preview!==undefined)||focusedWheelTarget!==null)){
   const preview = drag?.preview ?? focusedWheelTarget;
   pose.th += (preview - pose.th) * (1 - Math.exp(-dt / .09));
 }else if(!focus){pose.th+= (target-pose.th)*(reduced?1:1-Math.exp(-dt/.36));const w=walkPose(pose.th);pose.r=w.r;pose.y=w.y;pose.yaw=w.yaw;pose.pitch=w.pitch}
-const {th,r,yaw,y,pitch}=pose;camera.position.set(r*Math.cos(th),y,r*Math.sin(th));const tangent=new THREE.Vector3(Math.sin(th),0,-Math.cos(th)),normal=new THREE.Vector3(Math.cos(th),0,Math.sin(th));const dir=tangent.multiplyScalar(Math.cos(yaw)).add(normal.multiplyScalar(Math.sin(yaw)));camera.lookAt(camera.position.clone().add(dir).add(new THREE.Vector3(0,pitch,0)));syncWallPhotos(th);renderer.render(scene,camera);if(!focus){const ix=wrap(Math.round(-pose.th/STEP));$('#memory-counter').textContent=positionLabel(ix);$('.progress-line i').style.width=(ix+1)/count*100+'%'}}
+const {th,r,yaw,y,pitch}=pose;turnCameraDial(th);camera.position.set(r*Math.cos(th),y,r*Math.sin(th));const tangent=new THREE.Vector3(Math.sin(th),0,-Math.cos(th)),normal=new THREE.Vector3(Math.cos(th),0,Math.sin(th));const dir=tangent.multiplyScalar(Math.cos(yaw)).add(normal.multiplyScalar(Math.sin(yaw)));camera.lookAt(camera.position.clone().add(dir).add(new THREE.Vector3(0,pitch,0)));syncWallPhotos(th);renderer.render(scene,camera);if(!focus){const ix=wrap(Math.round(-pose.th/STEP));$('#memory-counter').textContent=positionLabel(ix);$('.progress-line i').style.width=(ix+1)/count*100+'%'}}
 function hit(e){if(!camera)return null;const r=$('#gallery').getBoundingClientRect();raycaster.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),camera);return raycaster.intersectObjects(planes,false).find(({object})=>object.material.map)?.object.userData.group}
 let focusedWheelTime = -Infinity;
 let wheelTravel = 0;
@@ -162,7 +181,7 @@ gallery.addEventListener('pointerdown', (event) => {
   if (event.button !== 0 || !event.isPrimary) return;
   clearTimeout(focusedWheelSettle);
   focusedWheelTarget = null;
-  drag = { x: event.clientX, y: event.clientY, th: target, focused: focus, origin: pose.th };
+  drag = { x: event.clientX, y: event.clientY, th: target, focused: focus, origin: pose.th, pointerType: event.pointerType };
   moved = false;
   gallery.setPointerCapture(event.pointerId);
 });
@@ -177,8 +196,8 @@ gallery.addEventListener('pointermove', (event) => {
   const dy = event.clientY - drag.y;
   if (Math.hypot(dx, dy) <= 6 && !moved) return;
   moved = true;
+  drag.axis ??= Math.abs(dx) >= Math.abs(dy) ? 'horizontal' : 'vertical';
   if (drag.focused) {
-    drag.axis ??= Math.abs(dx) >= Math.abs(dy) ? 'horizontal' : 'vertical';
     if (drag.axis === 'horizontal') {
       if (drag.preview === undefined) {
         drag.origin = pose.th;
@@ -197,6 +216,9 @@ gallery.addEventListener('pointerup', (event) => {
   if (!drag || !event.isPrimary) return;
   const gesture = drag;
   drag = null;
+  if (!reduced && gesture.pointerType === 'touch' && gesture.axis === 'horizontal' && !gesture.feltNotch && Math.abs(event.clientX - gesture.x) >= 28) {
+    navigator.vibrate?.(12);
+  }
   if (gesture.focused && moved) {
     const dx = event.clientX - gesture.x;
     const dy = event.clientY - gesture.y;
