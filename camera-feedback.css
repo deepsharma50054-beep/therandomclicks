@@ -1,0 +1,9 @@
+@media (any-hover: hover) and (any-pointer: fine) {
+  :root { --photo-cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20d%3D%22M4%209h6l2.5-3h7L22%209h6a2%202%200%200%201%202%202v14a2%202%200%200%201-2%202H4a2%202%200%200%201-2-2V11a2%202%200%200%201%202-2Z%22%20fill%3D%22%23211a2b%22%20stroke%3D%22%23fff5e8%22%20stroke-width%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2218%22%20r%3D%225%22%20fill%3D%22%23d49762%22%20stroke%3D%22%23fff5e8%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22m14%2017%202-2%22%20stroke%3D%22%23fff5e8%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2225%22%20cy%3D%2213%22%20r%3D%221%22%20fill%3D%22%23fff5e8%22%2F%3E%3C%2Fsvg%3E") 16 18; }
+  html, body, :where(main, section, div, img, canvas, dialog) {
+    cursor: var(--photo-cursor), auto;
+  }
+  a, button:not(:disabled), select, input[type="range"], summary, [role="button"], #gallery {
+    cursor: var(--photo-cursor), pointer !important;
+  }
+}
