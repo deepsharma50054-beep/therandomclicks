@@ -119,6 +119,7 @@ if (filmTrack?.children.length > 1) {
   const frames = Array.from({ length: featuredCount }, (_, index) =>
     photos[Math.floor(index * photos.length / featuredCount)]);
   const featured = new Set(frames);
+  const wrapFrames = frames.length >= 18;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const angleStep = .56;
   let position = 0;
@@ -131,8 +132,11 @@ if (filmTrack?.children.length > 1) {
   function paint() {
     const active = Math.round(position);
     frames.forEach((frame, index) => {
-      const offset = index - position;
-      frame.hidden = Math.abs(offset) > 9;
+      let offset = index - position;
+      if (wrapFrames) {
+        offset -= Math.round(offset / frames.length) * frames.length;
+      }
+      frame.hidden = Math.abs(offset) > 12;
       frame.tabIndex = index === active ? 0 : -1;
       if (frame.hidden) return;
 
@@ -177,8 +181,9 @@ if (filmTrack?.children.length > 1) {
   function resize() {
     if (motion.matches) return;
     radius = Math.min(imageSlider.clientHeight * .45, imageSlider.clientWidth * .48);
-    pitch = radius * .24;
+    pitch = Math.max(radius * .24, imageSlider.clientWidth * .065);
     imageSlider.style.setProperty("--spiral-frame", `${radius * .86}px`);
+    imageSlider.style.setProperty("--spiral-frame-height", `${Math.hypot(radius * angleStep, pitch) * 1.03}px`);
     update();
     paint();
   }
