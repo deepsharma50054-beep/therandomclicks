@@ -143,9 +143,5 @@
       slides.append(card);
     }
     reel.replaceChildren(slides);
-    if (shuffledPhotos.length < 2) {
-      document.getElementById("sliderPrev").hidden = true;
-      document.getElementById("sliderNext").hidden = true;
-    }
   }
 })();

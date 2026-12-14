@@ -1605,19 +1605,6 @@ body:has(.is-scroll-reel) {
   height: clamp(1400px, 240vh, 2500px);
 }
 
-.reel-sticky .slider-controls {
-  justify-content: center;
-  align-items: center;
-  margin-top: 12px;
-}
-
-.reel-hint {
-  min-width: 11rem;
-  text-align: center;
-  font-size: .78rem;
-  color: var(--muted);
-}
-
 .reel-scroll .entertainment-slider {
   margin-inline: calc(-1 * var(--container-gutter));
   border-radius: 0;
@@ -1691,7 +1678,7 @@ body:has(.is-scroll-reel) {
   z-index: 3;
   top: 50%;
   left: 50%;
-  width: min(58vw, 30svh, 292px);
+  width: min(70vw, 36svh, 352px);
   aspect-ratio: 358 / 640;
   transform: translate(-50%, -50%);
   pointer-events: none;

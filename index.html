@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=integrated-reel-camera" />
+  <link rel="stylesheet" href="style.css?v=large-reel-camera" />
   <link rel="stylesheet" href="photo-timeline.css">
   <link rel="stylesheet" href="camera-feedback.css">
   <script defer src="camera-feedback.js?v=holga-shutter"></script>
@@ -123,19 +123,14 @@
             <div class="reel-sticky">
               <div class="entertainment-slider" id="imageSlider" aria-label="Horizontal spiral film reel">
                 <div class="film-track" id="filmTrack"></div>
-                <div class="reel-camera" aria-hidden="true">
-                  <img class="reel-camera-photo" src="assets/reel-camera-front.png" alt=""
-                    width="358" height="640" loading="lazy" decoding="async">
-                  <div class="reel-camera-screen">
-                    <img alt="" decoding="async">
-                    <img alt="" decoding="async">
-                  </div>
-                </div>
               </div>
-              <div class="slider-controls">
-                <button class="slider-btn" type="button" id="sliderPrev" aria-label="Previous reel photo">←</button>
-                <p class="reel-hint" hidden>Scroll to wind the film</p>
-                <button class="slider-btn" type="button" id="sliderNext" aria-label="Next reel photo">→</button>
+              <div class="reel-camera" aria-hidden="true">
+                <img class="reel-camera-photo" src="assets/reel-camera-front.png" alt=""
+                  width="358" height="640" loading="lazy" decoding="async">
+                <div class="reel-camera-screen">
+                  <img alt="" decoding="async">
+                  <img alt="" decoding="async">
+                </div>
               </div>
             </div>
           </div>
@@ -261,8 +256,8 @@
   </footer>
 
   <script src="cloudinary-catalog.js"></script>
-  <script src="cloudinary-site.js?v=print-color"></script>
-  <script src="script.js?v=reel-camera"></script>
+  <script src="cloudinary-site.js?v=scroll-reel"></script>
+  <script src="script.js?v=large-reel-camera"></script>
   <script defer src="photo-timeline.js"></script>
 </body>
 </html>

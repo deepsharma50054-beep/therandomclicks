@@ -107,13 +107,10 @@ applyHomepageCategoryFilter("all");
 
 const imageSlider = document.getElementById("imageSlider");
 const filmTrack = document.getElementById("filmTrack");
-const sliderPrev = document.getElementById("sliderPrev");
-const sliderNext = document.getElementById("sliderNext");
 
 if (filmTrack?.children.length > 1) {
   const reel = imageSlider.closest(".reel-scroll");
   const sticky = reel.querySelector(".reel-sticky");
-  const hint = reel.querySelector(".reel-hint");
   const screenLayers = [...reel.querySelectorAll(".reel-camera-screen img")];
   const photos = [...filmTrack.children];
   const featuredCount = Math.min(24, photos.length);
@@ -206,7 +203,7 @@ if (filmTrack?.children.length > 1) {
 
   function configure() {
     reel.classList.toggle("is-scroll-reel", !motion.matches);
-    hint.hidden = motion.matches;
+    filmTrack.tabIndex = motion.matches ? 0 : -1;
     photos.forEach((photo) => {
       photo.hidden = !motion.matches && !featured.has(photo);
       if (motion.matches) {
@@ -217,18 +214,6 @@ if (filmTrack?.children.length > 1) {
     resize();
   }
 
-  function step(direction) {
-    if (motion.matches) {
-      filmTrack.scrollBy({ left: direction * filmTrack.firstElementChild.offsetWidth, behavior: "instant" });
-      return;
-    }
-    const { start, distance } = bounds();
-    const destination = Math.max(0, Math.min(frames.length - 1, Math.round(target) + direction));
-    window.scrollTo({ top: start + distance * destination / (frames.length - 1), behavior: "smooth" });
-  }
-
-  sliderPrev.addEventListener("click", () => step(-1));
-  sliderNext.addEventListener("click", () => step(1));
   motion.addEventListener("change", configure);
   window.addEventListener("scroll", update, { passive: true });
   new ResizeObserver(resize).observe(imageSlider);
