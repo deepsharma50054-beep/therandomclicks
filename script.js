@@ -133,6 +133,38 @@ if (imageSlider && filmTrack && sliderPrev && sliderNext && sliderPause && filmT
   let previousTime = 0;
   let frameRequest = 0;
   let move = null;
+  let entrancePending = !reducedMotion.matches;
+  let development = [];
+
+  function finishEntrance() {
+    entrancePending = false;
+    development.forEach((animation) => animation.cancel());
+    development = [];
+    schedule();
+  }
+
+  function developFilm() {
+    if (!entrancePending || development.length) return;
+    const frames = originals.slice(0, 3).map((slide) => slide.querySelector("img")).filter(Boolean);
+    development = frames.map((photo, index) => photo.animate([
+      { filter: "brightness(.32) contrast(.65) sepia(.35) saturate(.2)" },
+      { filter: "brightness(.8) contrast(.85) sepia(.18) saturate(.65)", offset: .56 },
+      { filter: "saturate(.96) contrast(1.03)" },
+    ], {
+      duration: 880,
+      delay: index * 230,
+      fill: "backwards",
+      easing: "cubic-bezier(.24,.7,.25,1)",
+    }));
+    development.push(imageSlider.animate([
+      { boxShadow: "0 12px 32px #e9a13c00" },
+      { boxShadow: "0 12px 50px #e9a13c6b", offset: .34 },
+      { boxShadow: "0 20px 45px #1919192e" },
+    ], { duration: 1420, easing: "ease-in-out" }));
+    Promise.allSettled(development.map((animation) => animation.finished)).then(() => {
+      if (entrancePending) finishEntrance();
+    });
+  }
 
   const frameWidth = () => filmTrack.firstElementChild.offsetWidth;
 
@@ -151,7 +183,7 @@ if (imageSlider && filmTrack && sliderPrev && sliderNext && sliderPause && filmT
     filmTrack.style.transform = `translate3d(${-offset}px, 0, 0)`;
   };
 
-  const playing = () => visible && !paused && !hovered && !document.hidden &&
+  const playing = () => visible && !entrancePending && !paused && !hovered && !document.hidden &&
     !imageSlider.contains(document.activeElement);
 
   const schedule = () => {
@@ -179,6 +211,7 @@ if (imageSlider && filmTrack && sliderPrev && sliderNext && sliderPause && filmT
   }
 
   const step = (direction) => {
+    if (entrancePending) finishEntrance();
     const distance = frameWidth() * direction - offset;
     if (reducedMotion.matches) {
       offset += distance;
@@ -201,6 +234,7 @@ if (imageSlider && filmTrack && sliderPrev && sliderNext && sliderPause && filmT
   });
   reducedMotion.addEventListener("change", (event) => {
     paused = event.matches;
+    if (event.matches && entrancePending) finishEntrance();
     updatePauseButton();
     schedule();
   });
@@ -234,6 +268,7 @@ if (imageSlider && filmTrack && sliderPrev && sliderNext && sliderPause && filmT
   }).observe(imageSlider);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
+    if (visible && entrancePending) developFilm();
     schedule();
   }).observe(imageSlider);
 }
