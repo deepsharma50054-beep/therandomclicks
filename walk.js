@@ -1,13 +1,9 @@
 (() => {
   const albums = window.cloudinaryAlbums || [];
   const photos = [...new Map(albums.flatMap((album) =>
-    album.photos.map((photo) => [photo.id, photo])
+    album.photos.map((photo) => [photo.id, { ...photo, album }])
   )).values()];
   const byId = (id) => document.getElementById(id);
-  if (!photos.length) {
-    byId("empty").hidden = false;
-    return;
-  }
 
   const room = byId("room");
   const walk = room.closest(".walk");
@@ -17,6 +13,24 @@
   const next = byId("next");
   const pause = byId("pause");
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const indexPanel = byId("photoIndex");
+  const cards = byId("exhibitCards");
+  const more = byId("moreExhibit");
+  const save = byId("savePhoto");
+  const storageKey = "randomclicks-walk-saved";
+  const hasRoom = photos.length > 0 && CSS.supports("transform-style", "preserve-3d") &&
+    CSS.supports("perspective", "300px");
+  let saved = new Set();
+  try {
+    const stored = JSON.parse(localStorage.getItem(storageKey) || "[]");
+    if (Array.isArray(stored)) saved = new Set(stored);
+  } catch {}
+  let view = "gallery";
+  let viewerPool = photos;
+  let viewerIndex = 0;
+  let indexPool = [];
+  let rendered = 0;
+
   const spacing = 520;
   const viewingOffset = 76;
   const turn = 90;
@@ -41,6 +55,86 @@
   const frameDepth = (at) => -at * spacing;
   const clamp01 = (value) => Math.min(1, Math.max(0, value));
   const ease = (value) => value ** 3 * (10 + value * (-15 + 6 * value));
+
+  function updateSaved() {
+    byId("savedCount").textContent = photos.filter((photo) => saved.has(photo.id)).length;
+    const photo = viewerPool[viewerIndex];
+    const isSaved = Boolean(photo && saved.has(photo.id));
+    save.setAttribute("aria-pressed", String(isSaved));
+    save.textContent = isSaved ? "Saved" : "Save";
+  }
+
+  function openPhoto(pool, index) {
+    if (!pool.length) return;
+    viewerPool = pool;
+    viewerIndex = ((index % pool.length) + pool.length) % pool.length;
+    const photo = pool[viewerIndex];
+    const image = byId("fullPhoto");
+    image.src = photo.url;
+    image.alt = `Photograph from ${photo.album.title}`;
+    const album = byId("photoAlbum");
+    album.href = "collection.html?" + new URLSearchParams({ collection: photo.album.id });
+    album.textContent = photo.album.title + " ↗";
+    byId("viewerPrev").disabled = byId("viewerNext").disabled = pool.length < 2;
+    updateSaved();
+    if (!viewer.open) viewer.showModal();
+    schedule();
+  }
+
+  function appendCards() {
+    const batch = indexPool.slice(rendered, rendered + 24);
+    const pool = indexPool;
+    for (const [index, photo] of batch.entries()) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("aria-label", `View photograph from ${photo.album.title}`);
+      const image = document.createElement("img");
+      image.src = photo.thumbnail;
+      image.alt = "";
+      image.loading = "lazy";
+      image.decoding = "async";
+      const label = document.createElement("span");
+      label.textContent = photo.album.title;
+      button.append(image, label);
+      const position = rendered + index;
+      button.addEventListener("click", () => openPhoto(pool, position));
+      cards.append(button);
+    }
+    rendered += batch.length;
+    more.hidden = rendered >= indexPool.length;
+  }
+
+  function renderIndex() {
+    indexPool = view === "saved" ? photos.filter((photo) => saved.has(photo.id)) : photos;
+    rendered = 0;
+    cards.replaceChildren();
+    byId("indexTitle").textContent = view === "saved" ? "Saved photographs" : "Selected Work";
+    byId("indexStatus").textContent = indexPool.length
+      ? `${indexPool.length} photograph${indexPool.length === 1 ? "" : "s"}`
+      : view === "saved" ? "Save a photograph to return to it here." : "No photographs are available yet.";
+    appendCards();
+  }
+
+  function syncView() {
+    const route = location.hash.slice(1);
+    view = route === "selected" || route === "saved" ? route : hasRoom ? "gallery" : "selected";
+    const inRoom = view === "gallery";
+    room.hidden = !inRoom;
+    byId("controls").hidden = !inRoom;
+    byId("exhibitCaption").hidden = !inRoom;
+    indexPanel.hidden = inRoom;
+    walk.classList.toggle("is-index", !inRoom);
+    for (const link of document.querySelectorAll("[data-view]")) {
+      if (link.dataset.view === view) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
+    if (!inRoom) renderIndex();
+    if (inRoom && !walking) {
+      focalLength = Number.parseFloat(getComputedStyle(room).perspective);
+      camera(station, wallSide(station) * turn, -wallSide(station) * viewingOffset);
+    }
+    schedule();
+  }
 
   function walkingDistance(progress) {
     const ramp = .20;
@@ -112,11 +206,7 @@
       frame.append(image);
       frame.addEventListener("click", () => {
         if (walking || viewer.open || place !== station) return;
-        const fullPhoto = byId("fullPhoto");
-        fullPhoto.src = photo.url;
-        fullPhoto.alt = `Gallery photo ${photoIndex(place) + 1}`;
-        viewer.showModal();
-        schedule();
+        openPhoto(photos, photoIndex(place));
       });
       surfaces.get(place)[side < 0 ? 0 : 1].append(frame);
       frames.set(place, frame);
@@ -137,6 +227,7 @@
     activeFrame.tabIndex = 0;
     activeFrame.removeAttribute("aria-hidden");
     if (restoreFocus) activeFrame.focus({ preventScroll: true });
+    byId("currentAlbum").textContent = photos[photoIndex(station)].album.title;
     byId("position").textContent = `${photoIndex(station) + 1} / ${photos.length}`;
     camera(station, wallSide(station) * turn, -wallSide(station) * viewingOffset);
     schedule();
@@ -144,13 +235,13 @@
 
   function schedule() {
     window.clearTimeout(timer);
-    if (!paused && !walking && !swipe && !viewer.open && !document.hidden && photos.length > 1) {
+    if (view === "gallery" && !paused && !walking && !swipe && !viewer.open && !document.hidden && photos.length > 1) {
       timer = window.setTimeout(() => step(1), 5000);
     }
   }
 
   function step(direction) {
-    if (photos.length < 2 || viewer.open) return;
+    if (view !== "gallery" || photos.length < 2 || viewer.open) return;
     if (walking) {
       pendingDirection = direction;
       return;
@@ -174,7 +265,7 @@
     let started;
     function animate(now) {
       started ??= now;
-      const progress = clamp01((now - started) / 3200);
+      const progress = clamp01((now - started) / 2200);
       const distance = walkingDistance(clamp01((progress - .12) / .78));
       const departureTurn = ease(clamp01(progress / .37));
       const arrivalTurn = ease(clamp01((progress - .61) / .39));
@@ -225,14 +316,21 @@
   viewer.addEventListener("close", schedule);
   document.addEventListener("visibilitychange", schedule);
   document.addEventListener("keydown", (event) => {
-    if (viewer.open || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (viewer.open) {
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        openPhoto(viewerPool, viewerIndex + (event.key === "ArrowRight" ? 1 : -1));
+      }
+      return;
+    }
+    if (view !== "gallery" || event.altKey || event.ctrlKey || event.metaKey) return;
     if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) {
       event.preventDefault();
       step(event.key === "ArrowRight" || event.key === "ArrowUp" ? 1 : -1);
     }
   });
-  walk.addEventListener("pointerdown", (event) => {
-    if (viewer.open || !event.isPrimary || event.pointerType === "mouse") return;
+  room.addEventListener("pointerdown", (event) => {
+    if (viewer.open || !event.isPrimary || event.button !== 0) return;
     swipe = { id: event.pointerId, x: event.clientX, y: event.clientY, consumed: false };
     window.clearTimeout(timer);
   });
@@ -241,9 +339,10 @@
     if (!swipe || event.pointerId !== swipe.id || swipe.consumed) return;
     const dx = event.clientX - swipe.x;
     const dy = event.clientY - swipe.y;
-    if (Math.abs(dy) < 28 || Math.abs(dy) < Math.abs(dx) * 1.15) return;
+    const travel = Math.abs(dy) >= Math.abs(dx) ? dy : dx;
+    if (Math.abs(travel) < 28) return;
     swipe.consumed = true;
-    step(dy < 0 ? 1 : -1);
+    step(travel < 0 ? 1 : -1);
   }
 
   function finishSwipe(event) {
@@ -268,7 +367,7 @@
     }
   }, true);
 
-  walk.addEventListener("wheel", (event) => {
+  room.addEventListener("wheel", (event) => {
     if (viewer.open || event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
     event.preventDefault();
     // A trackpad sends a burst of wheel events, including momentum after release.
@@ -294,10 +393,39 @@
     }
   });
 
-  byId("controls").hidden = false;
+  byId("lookCloser").addEventListener("click", () => {
+    if (!walking) openPhoto(photos, photoIndex(station));
+  });
+  byId("viewerPrev").addEventListener("click", () => openPhoto(viewerPool, viewerIndex - 1));
+  byId("viewerNext").addEventListener("click", () => openPhoto(viewerPool, viewerIndex + 1));
+  save.addEventListener("click", () => {
+    const id = viewerPool[viewerIndex].id;
+    if (saved.has(id)) saved.delete(id);
+    else saved.add(id);
+    try { localStorage.setItem(storageKey, JSON.stringify([...saved])); } catch {}
+    updateSaved();
+  });
+  more.addEventListener("click", () => {
+    const first = rendered;
+    appendCards();
+    cards.children[first]?.focus();
+  });
+  viewer.addEventListener("close", () => {
+    if (view === "saved") {
+      renderIndex();
+      document.querySelector('[data-view="saved"]').focus();
+    }
+  });
+  window.addEventListener("hashchange", syncView);
+  updateSaved();
   previous.disabled = next.disabled = photos.length < 2;
   pause.hidden = photos.length < 2;
   updatePause();
-  prepareHall(station);
-  stop();
+  if (hasRoom) {
+    prepareHall(station);
+    stop();
+  } else {
+    byId("lookCloser").disabled = true;
+  }
+  syncView();
 })();

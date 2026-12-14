@@ -5,15 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ebe9e4">
   <title>Gallery Walk | The Random Clicks</title>
-  <link rel="stylesheet" href="walk.css?v=cinematic-gallery">
+  <link rel="stylesheet" href="walk.css?v=exhibition">
   <script defer src="cloudinary-catalog.js"></script>
-  <script defer src="walk.js?v=cinematic-gallery"></script>
+  <script defer src="walk.js?v=exhibition"></script>
 </head>
 <body>
   <main class="walk">
     <header class="walk-header">
       <a class="home" href="index.html">← Back to the site</a>
       <h1>Gallery Walk</h1>
+      <nav class="exhibit-nav" aria-label="Exhibition views">
+        <a href="#gallery" data-view="gallery">Walk</a>
+        <a href="#selected" data-view="selected">Selected Work</a>
+        <a href="#saved" data-view="saved">Saved <span id="savedCount">0</span></a>
+      </nav>
     </header>
     <section class="room" id="room" aria-label="Immersive photo gallery">
       <div class="scene" id="scene"></div>
@@ -25,9 +30,28 @@
       <button id="next" type="button" aria-label="Next photo">↑</button>
       <button id="pause" type="button" class="pause" hidden>Pause</button>
     </footer>
+    <aside class="exhibit-caption" id="exhibitCaption">
+      <p id="currentAlbum"></p>
+      <button type="button" id="lookCloser">View photo <span aria-hidden="true">↗</span></button>
+      <small>Drag, scroll, or use the arrow keys to move.</small>
+    </aside>
+    <section class="exhibit-index" id="photoIndex" hidden aria-labelledby="indexTitle">
+      <h2 id="indexTitle">Selected Work</h2>
+      <p id="indexStatus"></p>
+      <div id="exhibitCards" class="exhibit-cards"></div>
+      <button type="button" id="moreExhibit" hidden>Show more photos</button>
+    </section>
     <dialog id="viewer" aria-label="Photo close-up">
-      <form method="dialog"><button type="submit" aria-label="Close photo">×</button></form>
+      <div class="viewer-bar">
+        <a id="photoAlbum">Open collection ↗</a>
+        <button type="button" id="savePhoto" aria-pressed="false">Save</button>
+        <form method="dialog"><button type="submit" aria-label="Close photo">×</button></form>
+      </div>
       <img id="fullPhoto" alt="">
+      <div class="viewer-navigation">
+        <button type="button" id="viewerPrev" aria-label="Previous photograph">←</button>
+        <button type="button" id="viewerNext" aria-label="Next photograph">→</button>
+      </div>
     </dialog>
   </main>
 </body>

@@ -146,3 +146,61 @@ dialog::backdrop { background: #0d0a08ee; }
 dialog form { position: absolute; top: 9px; right: 9px; margin: 0; }
 dialog button { background: #fffc; }
 dialog img { display: block; max-width: 92vw; max-height: 91dvh; object-fit: contain; }
+
+:root { --paper: #f7f3eb; --ink: #282824; --line: #76695542; }
+.walk { touch-action: pan-y; }
+.walk-header {
+  position: absolute;
+  inset: 0 0 auto;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  padding: 12px clamp(16px, 4vw, 56px);
+  min-height: 72px;
+  flex-wrap: wrap;
+}
+.walk-header h1 { font-size: clamp(1.35rem, 2.8vw, 2.7rem); letter-spacing: -.055em; }
+.exhibit-nav { display: flex; gap: clamp(3px, 1vw, 14px); }
+.exhibit-nav a {
+  padding: 8px 10px;
+  color: inherit;
+  text-decoration: none;
+  font-size: .85rem;
+  border-bottom: 1px solid transparent;
+}
+.exhibit-nav a[aria-current="page"] { border-color: currentColor; }
+.exhibit-nav span { font-variant-numeric: tabular-nums; margin-left: 3px; color: #6d5d43; }
+.exhibit-caption {
+  position: absolute;
+  z-index: 2;
+  bottom: clamp(25px, 5vw, 62px);
+  left: clamp(16px, 4vw, 56px);
+  background: #f7f3ebed;
+  border: 1px solid var(--line);
+  padding: 13px 16px;
+}
+.exhibit-caption p { margin: 0 0 6px; font: 1.35rem Georgia, serif; }
+.exhibit-caption button { min-height: 38px; border: 0; padding: 0; background: transparent; text-decoration: underline; text-underline-offset: 4px; }
+.exhibit-caption small { color: #5d5648; display: block; margin-top: 2px; }
+.exhibit-index { background: var(--paper); min-height: 100svh; padding: 132px clamp(16px, 6vw, 100px) 52px; }
+.exhibit-index h2 { margin: 0; font: 400 clamp(2.9rem, 8vw, 7rem)/.95 Georgia, serif; letter-spacing: -.055em; }
+.walk.is-index { overflow: visible; }
+.exhibit-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); gap: 20px; margin: 30px 0; }
+.exhibit-cards button { display: grid; gap: 8px; text-align: left; background: #fffcf5; padding: 10px; border: 1px solid var(--line); }
+.exhibit-cards button:hover { background: #fff; }
+.exhibit-cards img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.exhibit-cards span { padding: 4px; }
+#moreExhibit, #savePhoto { width: auto; padding: 0 14px; min-height: 44px; border-radius: 25px; border: 1px solid var(--line); background: var(--paper); }
+#savePhoto[aria-pressed="true"] { background: #e4d9c5; }
+#viewer { background: var(--paper); color: var(--ink); }
+#viewer img { max-height: calc(94dvh - 124px); min-width: min(280px, 78vw); }
+.viewer-bar, .viewer-navigation { display: flex; gap: 10px; align-items: center; padding: 7px 10px; }
+.viewer-bar a { margin-right: auto; color: inherit; }
+#viewer form { position: static; }
+.viewer-navigation { justify-content: center; }
+@media (max-width: 700px) {
+  .walk-header { gap: 4px 12px; }
+  .exhibit-nav { flex-basis: 100%; justify-content: center; }
+  .exhibit-caption { bottom: 86px; }
+  .exhibit-caption small { display: none; }
+  .exhibit-index { padding-top: 122px; }
+}
