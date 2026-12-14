@@ -2,6 +2,9 @@
   const sprite = document.querySelector(".gallery-squirrel");
   const images = [...sprite.querySelectorAll("img")];
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const phone = matchMedia("(max-width: 767px)");
+  const header = document.querySelector(".navbar")?.closest("header");
+  let phoneFootClearance = 0;
   const perchSelector = ".reel-camera-photo, .shuffle-print, .film-layer-plane, .location-card img";
   const nearby = new Set();
   const observer = new IntersectionObserver((entries) => {
@@ -24,6 +27,13 @@
   let position = null;
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
+  function measurePhoneClearance() {
+    phoneFootClearance = phone.matches
+      ? (header?.getBoundingClientRect().height || 0) + sprite.offsetHeight * 1.16 + 6
+      : 0;
+    schedule();
+  }
+
   function measure(element) {
     if (!element?.getClientRects().length) return null;
     const plane = element.closest(".film-layer-motion");
@@ -31,7 +41,7 @@
     const rect = element.getBoundingClientRect();
     const left = Math.max(0, rect.left);
     const right = Math.min(innerWidth, rect.right);
-    const topLimit = Math.max(91, innerHeight * .13);
+    const topLimit = Math.max(91, innerHeight * .13, phoneFootClearance);
     if (rect.width < 35 || rect.height < 25 || right - left < 40 ||
         rect.top < topLimit || rect.top > innerHeight - 46) return null;
     return { x: clamp((left + right) / 2, 48, innerWidth - 48), y: rect.top + 4 };
@@ -112,7 +122,7 @@
       const arc = 4 * airborne * (1 - airborne);
       const lift = Math.min(flight.lift, Math.max(12, (start.y + end.y) / 2 - 70));
       const x = start.x + (end.x - start.x) * airborne;
-      const y = start.y + (end.y - start.y) * airborne - lift * arc;
+      const y = Math.max(phoneFootClearance, start.y + (end.y - start.y) * airborne - lift * arc);
       const pose = progress < .12 || progress >= .84 ? "perch"
         : airborne < .30 ? "push" : airborne < .65 ? "leap" : "tuck";
       const impact = progress >= .84 ? Math.sin(Math.PI * (progress - .84) / .16) : 0;
@@ -165,7 +175,10 @@
   }
 
   window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", schedule, { passive: true });
+  window.addEventListener("resize", measurePhoneClearance, { passive: true });
+  if (header) new ResizeObserver(measurePhoneClearance).observe(header);
+  new ResizeObserver(measurePhoneClearance).observe(sprite);
+  measurePhoneClearance();
   motion.addEventListener("change", configure);
   configure();
 })();

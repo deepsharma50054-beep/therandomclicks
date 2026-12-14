@@ -1947,3 +1947,14 @@ body:has(.is-scroll-collage) { overflow-x: clip; }
     top: calc(max(100px, var(--reel-header-height, 90px) + 12px + var(--camera-overhang)) + var(--reel-lower-offset));
   }
 }
+
+
+@media (max-width: 767px) {
+  .is-scroll-reel .reel-sticky {
+    --reel-lower-offset: clamp(34px, 5svh, 44px);
+  }
+
+  .reel-scroll.is-scroll-reel::after { height: 106svh; }
+
+  .gallery-squirrel { width: clamp(58px, 16vw, 72px); }
+}
