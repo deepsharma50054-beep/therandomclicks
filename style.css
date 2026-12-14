@@ -1796,12 +1796,12 @@ body:has(.is-scroll-collage) { overflow-x: clip; }
   top: max(86px, calc((100svh - 625px) / 2));
 }
 
-.is-scroll-collage .shuffle-window {
+:is(.is-scroll-collage, .is-manual-collage) .shuffle-window {
   overflow: clip;
   margin-inline: calc(-1 * var(--container-gutter));
 }
 
-.is-scroll-collage .shuffle-collage {
+:is(.is-scroll-collage, .is-manual-collage) .shuffle-collage {
   width: 188%;
   min-height: clamp(280px, 53svh, 540px);
   grid-template-columns: repeat(24, minmax(0, 1fr));
@@ -1812,22 +1812,39 @@ body:has(.is-scroll-collage) { overflow-x: clip; }
   will-change: transform;
 }
 
-.is-scroll-collage .shuffle-print {
+:is(.is-scroll-collage, .is-manual-collage) .shuffle-print {
   align-self: stretch;
   min-height: 0;
   transition: box-shadow .3s ease;
 }
 
-.is-scroll-collage .shuffle-print img { height: 100%; }
-.is-scroll-collage .shuffle-print:nth-child(1) { grid-area: 2 / 1 / 7 / 6; }
-.is-scroll-collage .shuffle-print:nth-child(2) { grid-area: 1 / 6 / 5 / 9; }
-.is-scroll-collage .shuffle-print:nth-child(3) { grid-area: 5 / 6 / 9 / 10; }
-.is-scroll-collage .shuffle-print:nth-child(4) { grid-area: 2 / 10 / 8 / 16; }
-.is-scroll-collage .shuffle-print:nth-child(5) { grid-area: 1 / 16 / 6 / 20; }
-.is-scroll-collage .shuffle-print:nth-child(6) { grid-area: 3 / 20 / 8 / 25; }
-.is-scroll-collage .shuffle-print:hover { box-shadow: 3px 7px 12px #0004, 10px 20px 30px #0003; }
+:is(.is-scroll-collage, .is-manual-collage) .shuffle-print img { height: 100%; }
+:is(.is-scroll-collage, .is-manual-collage) .shuffle-print:nth-child(1) { grid-area: 2 / 1 / 7 / 6; }
+:is(.is-scroll-collage, .is-manual-collage) .shuffle-print:nth-child(2) { grid-area: 1 / 6 / 5 / 9; }
+:is(.is-scroll-collage, .is-manual-collage) .shuffle-print:nth-child(3) { grid-area: 5 / 6 / 9 / 10; }
+:is(.is-scroll-collage, .is-manual-collage) .shuffle-print:nth-child(4) { grid-area: 2 / 10 / 8 / 16; }
+:is(.is-scroll-collage, .is-manual-collage) .shuffle-print:nth-child(5) { grid-area: 1 / 16 / 6 / 20; }
+:is(.is-scroll-collage, .is-manual-collage) .shuffle-print:nth-child(6) { grid-area: 3 / 20 / 8 / 25; }
+:is(.is-scroll-collage, .is-manual-collage) .shuffle-print:hover { box-shadow: 3px 7px 12px #0004, 10px 20px 30px #0003; }
 
 @media (max-width: 700px) {
   .shuffle-collage { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .is-scroll-collage .shuffle-collage { width: 350%; }
+  :is(.is-scroll-collage, .is-manual-collage) .shuffle-collage { width: 350%; }
 }
+
+
+.collage-arrows { gap: 10px; }
+
+.collage-arrows .gallery-control {
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 1.15rem;
+}
+
+.collage-arrows .gallery-control[hidden] { display: none; }
+.collage-arrows .gallery-control[aria-disabled="true"] { opacity: .48; cursor: default; }
+
+.is-manual-collage .shuffle-window { overflow-x: auto; }
+.is-manual-collage .shuffle-collage { transform: none; will-change: auto; }

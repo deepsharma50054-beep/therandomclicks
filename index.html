@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=scroll-collage" />
+  <link rel="stylesheet" href="style.css?v=collage-arrows" />
   <link rel="stylesheet" href="film-layers.css?v=white-stage">
   <link rel="stylesheet" href="camera-feedback.css">
   <script defer src="camera-feedback.js?v=holga-shutter"></script>
@@ -158,8 +158,9 @@
 
         <div class="shuffle-scroll">
           <div class="shuffle-sticky">
-            <div class="photo-wall-actions">
-              <button type="button" class="gallery-control photo-wall-shuffle" id="shuffleGallery" aria-controls="galleryGrid" hidden>Shuffle photos <span aria-hidden="true">↻</span></button>
+            <div class="photo-wall-actions collage-arrows">
+              <button type="button" class="gallery-control" id="collageLeft" aria-controls="galleryGrid" aria-label="Move photos left" hidden>←</button>
+              <button type="button" class="gallery-control" id="collageRight" aria-controls="galleryGrid" aria-label="Move photos right" hidden>→</button>
             </div>
             <div class="shuffle-window">
               <div class="shuffle-collage" id="galleryGrid" aria-label="Random photo selection" role="region"></div>
@@ -255,7 +256,7 @@
   </footer>
 
   <script src="cloudinary-catalog.js"></script>
-  <script src="cloudinary-site.js?v=scroll-collage"></script>
+  <script src="cloudinary-site.js?v=collage-arrows"></script>
   <script src="reel-ribbon.js"></script>
   <script src="script.js?v=continuous-ribbon"></script>
   <script defer src="film-layers.js?v=reference-render"></script>

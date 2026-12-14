@@ -84,21 +84,14 @@
     const covers = new Set(albums.map((album) => album.photos[0]?.id));
     const candidates = [...new Map(photos.filter((photo) => !covers.has(photo.id))
       .map((photo) => [photo.id, photo])).values()];
-    const shuffleButton = document.getElementById("shuffleGallery");
+    const left = document.getElementById("collageLeft");
+    const right = document.getElementById("collageRight");
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const section = grid.closest(".shuffle-scroll");
     const sticky = section.querySelector(".shuffle-sticky");
     const viewport = section.querySelector(".shuffle-window");
-    let previous = new Set();
     let frame = 0;
-    let shuffling = false;
     let offset = 0;
-
-    function selectPhotos() {
-      const pool = shuffle([...(candidates.length ? candidates : photos)]);
-      const fresh = pool.filter((photo) => !previous.has(photo.id));
-      return [...fresh, ...pool.filter((photo) => previous.has(photo.id))].slice(0, 6);
-    }
 
     function buildCards(selection) {
       return selection.map((photo) => {
@@ -126,30 +119,66 @@
       const progress = Math.max(0, Math.min(1, (window.scrollY - start) / duration));
       offset = -travel * (1 - progress);
       grid.style.setProperty("--collage-offset", `${offset}px`);
+      updateArrows(progress);
     }
 
     function schedule() {
       if (!frame && section.classList.contains("is-scroll-collage")) frame = requestAnimationFrame(paint);
     }
 
+    function updateArrows(progress) {
+      left.setAttribute("aria-disabled", String(progress <= .001));
+      right.setAttribute("aria-disabled", String(progress >= .999));
+    }
+
+    function updateManualArrows() {
+      if (!section.classList.contains("is-manual-collage")) return;
+      const travel = Math.max(1, grid.offsetWidth - viewport.clientWidth);
+      updateArrows(1 - viewport.scrollLeft / travel);
+    }
+
     function configure() {
-      const enabled = !motion.matches && grid.children.length === 6;
-      section.classList.toggle("is-scroll-collage", enabled);
-      if (enabled) paint();
-      else grid.style.removeProperty("--collage-offset");
+      const full = grid.children.length === 6;
+      section.classList.toggle("is-scroll-collage", full && !motion.matches);
+      section.classList.toggle("is-manual-collage", full && motion.matches);
+      left.hidden = !full;
+      right.hidden = !full;
+      if (full && motion.matches) {
+        grid.style.removeProperty("--collage-offset");
+        viewport.scrollLeft = grid.offsetWidth;
+        updateManualArrows();
+      } else if (full) {
+        viewport.scrollLeft = 0;
+        paint();
+      }
     }
 
-    function renderPreview(selection, cards) {
-      previous = new Set(selection.map((photo) => photo.id));
-      grid.replaceChildren(...cards);
-      configure();
-    }
-
-    const selection = selectPhotos();
-    renderPreview(selection, buildCards(selection));
+    const selection = shuffle([...(candidates.length ? candidates : photos)]).slice(0, 6);
+    grid.replaceChildren(...buildCards(selection));
+    configure();
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+    window.addEventListener("resize", () => {
+      schedule();
+      updateManualArrows();
+    });
+    viewport.addEventListener("scroll", updateManualArrows, { passive: true });
     motion.addEventListener("change", configure);
+
+    function move(direction) {
+      const step = viewport.clientWidth * .48;
+      if (motion.matches) {
+        viewport.scrollBy({ left: -direction * step, behavior: "instant" });
+        return;
+      }
+      const { start, duration, travel } = metrics();
+      if (!travel) return;
+      const current = Math.max(0, Math.min(1, (window.scrollY - start) / duration));
+      const next = Math.max(0, Math.min(1, current + direction * step / travel));
+      window.scrollTo({ top: start + next * duration, behavior: "smooth" });
+    }
+
+    left.addEventListener("click", () => move(-1));
+    right.addEventListener("click", () => move(1));
 
     grid.addEventListener("focusin", (event) => {
       if (!section.classList.contains("is-scroll-collage") || !event.target.matches(":focus-visible")) return;
@@ -165,33 +194,6 @@
       paint();
     });
 
-    if (shuffleButton && (candidates.length || photos.length) > 1) {
-      shuffleButton.hidden = false;
-      shuffleButton.addEventListener("click", async () => {
-        if (shuffling) return;
-        shuffling = true;
-        shuffleButton.setAttribute("aria-disabled", "true");
-        const next = selectPhotos();
-        const cards = buildCards(next);
-        try {
-          if (!motion.matches) {
-            const loaded = Promise.allSettled(cards.map((card) => {
-              const image = card.querySelector("img");
-              image.loading = "eager";
-              return image.decode();
-            }));
-            await Promise.race([loaded, new Promise((resolve) => setTimeout(resolve, 500))]);
-            await grid.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: "forwards" }).finished;
-          }
-          grid.getAnimations().forEach((animation) => animation.cancel());
-          renderPreview(next, cards);
-          if (!motion.matches) await grid.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 340 }).finished;
-        } finally {
-          shuffleButton.removeAttribute("aria-disabled");
-          shuffling = false;
-        }
-      });
-    }
   }
 
   const reel = document.getElementById("filmTrack");
