@@ -60,7 +60,7 @@ jobs:
       - name: Assemble public site
         run: |
           mkdir _site
-          cp *.html *.css *.js gallery-oak.jpg gallery-plaster.jpg CNAME credits.txt asset-manifest.json _site/
+          cp *.html *.css *.js gallery-oak.jpg gallery-plaster.jpg CNAME camera-shutter.wav credits.txt asset-manifest.json _site/
           cp -R assets _site/assets
       - uses: actions/upload-pages-artifact@v3
         with:
