@@ -1593,11 +1593,13 @@ body:has(.is-scroll-reel) {
 
 .reel-sticky {
   position: sticky;
-  top: max(80px, calc((100svh - 560px) / 2));
+  top: max(100px, calc((100svh - 560px) / 2));
 }
 
-.reel-scroll.is-scroll-reel {
-  padding-bottom: clamp(1400px, 240vh, 2500px);
+.reel-scroll.is-scroll-reel::after {
+  content: "";
+  display: block;
+  height: clamp(1400px, 240vh, 2500px);
 }
 
 .reel-sticky .slider-controls {
