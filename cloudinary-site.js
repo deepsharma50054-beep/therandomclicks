@@ -85,46 +85,102 @@
     const candidates = [...new Map(photos.filter((photo) => !covers.has(photo.id))
       .map((photo) => [photo.id, photo])).values()];
     const shuffleButton = document.getElementById("shuffleGallery");
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     let previous = new Set();
+    let shuffling = false;
 
-    const renderPreview = () => {
-      const pool = shuffle([...candidates]);
+    function selectPhotos() {
+      const pool = shuffle([...(candidates.length ? candidates : photos)]);
       const fresh = pool.filter((photo) => !previous.has(photo.id));
-      const selection = [...fresh, ...pool.filter((photo) => previous.has(photo.id))].slice(0, 6);
-      previous = new Set(selection.map((photo) => photo.id));
-      grid.classList.toggle("is-full", selection.length === 6);
-      grid.replaceChildren(...selection.map((photo) => {
+      return [...fresh, ...pool.filter((photo) => previous.has(photo.id))].slice(0, 6);
+    }
+
+    function buildCards(selection) {
+      return selection.map((photo, index) => {
         const card = element("a", "art-card");
         card.href = albumUrl(photo.album);
+        card.style.setProperty("--print-delay", `${index * 48}ms`);
+        const print = element("span", "shuffle-print");
         const label = element("div", "art-meta");
         label.append(element("p", "", photo.album.title));
-        card.append(photoImage(photo), label);
+        print.append(photoImage(photo), label);
+        card.append(print);
         return card;
+      });
+    }
+
+    function renderPreview(selection, cards) {
+      previous = new Set(selection.map((photo) => photo.id));
+      grid.classList.toggle("is-full", cards.length === 6);
+      grid.replaceChildren(...cards);
+    }
+
+    function animatePrints(cards, entering) {
+      return Promise.allSettled(cards.map((card, index) => {
+        const offset = index === 0 ? 0 : (index % 2 ? -1 : 1);
+        const settled = { opacity: 1, transform: "none" };
+        const displaced = {
+          opacity: 0,
+          transform: `translate3d(${offset * 58}px,${entering ? 28 : -16}px,-120px) rotateZ(${offset * 5}deg)`,
+        };
+        return card.animate(entering ? [displaced, settled] : [settled, displaced], {
+          duration: entering ? 760 : 200,
+          delay: index * (entering ? 48 : 15),
+          easing: entering ? "cubic-bezier(.18,.78,.24,1)" : "ease-in",
+          fill: entering ? "backwards" : "forwards",
+        }).finished;
       }));
-    };
+    }
 
-    renderPreview();
-    if (shuffleButton && candidates.length > 1) {
+    const selection = selectPhotos();
+    renderPreview(selection, buildCards(selection));
+
+    if (!reducedMotion.matches && selection.length) {
+      const firstView = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        firstView.disconnect();
+        if (!shuffling && !reducedMotion.matches) animatePrints([...grid.children], true);
+      }, { threshold: .15 });
+      firstView.observe(grid);
+    }
+
+    grid.addEventListener("pointermove", (event) => {
+      if (event.pointerType !== "mouse" || reducedMotion.matches) return;
+      const card = event.target.closest(".art-card");
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty("--print-tilt-x", `${(0.5 - (event.clientY - rect.top) / rect.height) * 11}deg`);
+      card.style.setProperty("--print-tilt-y", `${((event.clientX - rect.left) / rect.width - 0.5) * 14}deg`);
+    });
+
+    if (shuffleButton && (candidates.length || photos.length) > 1) {
       shuffleButton.hidden = false;
-      shuffleButton.addEventListener("click", () => {
-        renderPreview();
-        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-        grid.querySelectorAll("img").forEach((image, index) => {
-          const card = image.parentElement;
-          card.style.setProperty("--print-delay", `${index * 55}ms`);
-          card.classList.add("is-new-print");
-          card.addEventListener("animationend", (event) => {
-            if (event.animationName === "print-color-pass") card.classList.remove("is-new-print");
-          });
-
-          image.animate([{ opacity: 0 }, { opacity: 1 }], {
-            duration: 460,
-            delay: index * 55,
-            easing: "cubic-bezier(.22, .65, .3, 1)",
-            fill: "backwards",
-          });
-        });
+      shuffleButton.addEventListener("click", async () => {
+        if (shuffling) return;
+        shuffling = true;
+        shuffleButton.setAttribute("aria-disabled", "true");
+        const next = selectPhotos();
+        const cards = buildCards(next);
+        try {
+          if (reducedMotion.matches) {
+            renderPreview(next, cards);
+            return;
+          }
+          const loaded = Promise.allSettled(cards.map((card) => {
+            const image = card.querySelector("img");
+            image.loading = "eager";
+            return image.decode();
+          }));
+          await Promise.race([loaded, new Promise((resolve) => setTimeout(resolve, 550))]);
+          await animatePrints([...grid.children], false);
+          renderPreview(next, cards);
+          grid.classList.add("is-developing");
+          await animatePrints(cards, true);
+        } finally {
+          grid.classList.remove("is-developing");
+          shuffleButton.removeAttribute("aria-disabled");
+          shuffling = false;
+        }
       });
     }
   }
