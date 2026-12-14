@@ -127,6 +127,23 @@ if (filmTrack?.children.length > 1) {
   let lastTime = 0;
   let radius = 0;
   let pitch = 0;
+  let stageWidth = 0;
+  let stageHeight = 0;
+  const canvas = imageSlider.querySelector(".reel-ribbon");
+  const drawRibbon = typeof createFilmRibbon === "function"
+    ? createFilmRibbon(canvas, screenSources, () => { if (!motion.matches) paint(); })
+    : null;
+
+  function projectFilmPoint(distance, edge) {
+    const angle = distance * angleStep;
+    const slope = radius * angleStep;
+    const cross = edge * radius * .43 / Math.hypot(slope, pitch);
+    const x = pitch * distance + cross * slope;
+    const y = Math.sin(angle) * radius - cross * pitch * Math.cos(angle);
+    const z = (Math.cos(angle) - 1) * radius + cross * pitch * Math.sin(angle);
+    const scale = 1 / (1 - z / 850);
+    return `${stageWidth / 2 + x * scale}px ${stageHeight / 2 + y * scale}px`;
+  }
 
   function paint() {
     const active = Math.round(position);
@@ -144,6 +161,7 @@ if (filmTrack?.children.length > 1) {
     screenLayers[upperLayer].style.opacity = upper === lower ? 1 : blend;
     screenLayers[1 - upperLayer].style.zIndex = 0;
     screenLayers[1 - upperLayer].style.opacity = 1;
+    drawRibbon?.(position, radius, pitch, radius * .86, stageWidth, stageHeight);
     frames.forEach((frame, index) => {
       let offset = index - position;
       if (wrapFrames) {
@@ -155,6 +173,19 @@ if (filmTrack?.children.length > 1) {
 
       const angle = offset * angleStep;
       const face = Math.cos(angle);
+      if (drawRibbon) {
+        const outline = [];
+        for (let sample = 0; sample <= 4; sample++) {
+          outline.push(projectFilmPoint(offset - .5 + sample / 4, -1));
+        }
+        for (let sample = 4; sample >= 0; sample--) {
+          outline.push(projectFilmPoint(offset - .5 + sample / 4, 1));
+        }
+        frame.style.clipPath = `polygon(${outline.join(",")})`;
+        frame.style.zIndex = Math.round((face + 1) * 100);
+        return;
+      }
+
       const x = offset * pitch;
       const y = Math.sin(angle) * radius;
       const z = (face - 1) * radius;
@@ -193,8 +224,11 @@ if (filmTrack?.children.length > 1) {
 
   function resize() {
     if (motion.matches) return;
-    radius = Math.min(imageSlider.clientHeight * .45, imageSlider.clientWidth * .48);
-    pitch = Math.max(radius * .24, imageSlider.clientWidth * .065);
+    stageWidth = imageSlider.clientWidth;
+    stageHeight = imageSlider.clientHeight;
+    if (!stageWidth || !stageHeight) return;
+    radius = Math.min(stageHeight * .45, stageWidth * .48);
+    pitch = Math.max(radius * .24, stageWidth * .065);
     imageSlider.style.setProperty("--spiral-frame", `${radius * .86}px`);
     imageSlider.style.setProperty("--spiral-frame-height", `${Math.hypot(radius * angleStep, pitch) * 1.03}px`);
     update();
@@ -203,12 +237,16 @@ if (filmTrack?.children.length > 1) {
 
   function configure() {
     reel.classList.toggle("is-scroll-reel", !motion.matches);
+    reel.classList.toggle("has-film-mesh", Boolean(drawRibbon) && !motion.matches);
+    canvas.hidden = !drawRibbon || motion.matches;
     filmTrack.tabIndex = motion.matches ? 0 : -1;
     photos.forEach((photo) => {
       photo.hidden = !motion.matches && !featured.has(photo);
       if (motion.matches) {
         photo.removeAttribute("tabindex");
         photo.style.removeProperty("transform");
+        photo.style.removeProperty("clip-path");
+        photo.style.removeProperty("z-index");
       }
     });
     resize();

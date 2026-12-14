@@ -1721,3 +1721,37 @@ body:has(.is-scroll-reel) {
   background: linear-gradient(148deg, #f8fbff19, transparent 44%);
   box-shadow: inset 0 0 5px #10101748;
 }
+
+
+.reel-ribbon {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.has-film-mesh .film-track {
+  z-index: 1;
+  transform-style: flat;
+}
+
+.has-film-mesh .slide-card {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.has-film-mesh .slide-card img,
+.has-film-mesh .slide-card::before,
+.has-film-mesh .slide-card::after {
+  visibility: hidden;
+}
+
+.has-film-mesh .slide-card:focus-visible {
+  outline: none;
+  background: #abd2ff60;
+}
