@@ -254,6 +254,15 @@ if (filmTrack?.children.length > 1) {
 
   motion.addEventListener("change", configure);
   window.addEventListener("scroll", update, { passive: true });
+  const header = document.querySelector(".navbar")?.closest("header");
+  if (header) {
+    const measureHeader = () => {
+      sticky.style.setProperty("--reel-header-height", `${header.getBoundingClientRect().height}px`);
+      update();
+    };
+    new ResizeObserver(measureHeader).observe(header);
+    measureHeader();
+  }
   new ResizeObserver(resize).observe(imageSlider);
   configure();
 }

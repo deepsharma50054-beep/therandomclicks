@@ -1595,6 +1595,8 @@ body:has(.is-scroll-reel) {
 }
 
 .reel-sticky {
+  --reel-stage-height: clamp(230px, 54svh, 530px);
+  --reel-camera-width: min(70vw, 36svh, 352px);
   position: sticky;
   top: max(100px, calc((100svh - 560px) / 2));
 }
@@ -1608,7 +1610,7 @@ body:has(.is-scroll-reel) {
 .reel-scroll .entertainment-slider {
   margin-inline: calc(-1 * var(--container-gutter));
   border-radius: 0;
-  height: clamp(230px, 54svh, 530px);
+  height: var(--reel-stage-height);
   background: transparent;
   box-shadow: none;
 }
@@ -1678,7 +1680,7 @@ body:has(.is-scroll-reel) {
   z-index: 3;
   top: 50%;
   left: 50%;
-  width: min(70vw, 36svh, 352px);
+  width: var(--reel-camera-width);
   aspect-ratio: 358 / 640;
   transform: translate(-50%, -50%);
   pointer-events: none;
@@ -1933,4 +1935,14 @@ body:has(.is-scroll-collage) { overflow-x: clip; }
 @keyframes squirrel-blink {
   0%, 21%, 26%, 65%, 70%, 100% { opacity: 0; }
   23%, 24%, 67%, 68% { opacity: 1; }
+}
+
+
+@media (max-width: 767px), (max-height: 560px) {
+  .is-scroll-reel .reel-sticky {
+    --reel-camera-width: min(70vw, 36svh, 352px,
+      calc((100svh - var(--reel-header-height, 90px) - 34px) * .559375));
+    --camera-overhang: max(0px, calc((var(--reel-camera-width) * 1.78771 - var(--reel-stage-height)) / 2));
+    top: max(100px, calc(var(--reel-header-height, 90px) + 12px + var(--camera-overhang)));
+  }
 }
