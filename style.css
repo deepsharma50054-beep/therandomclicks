@@ -1597,8 +1597,9 @@ body:has(.is-scroll-reel) {
 .reel-sticky {
   --reel-stage-height: clamp(230px, 54svh, 530px);
   --reel-camera-width: min(70vw, 36svh, 352px);
+  --reel-lower-offset: clamp(20px, 3svh, 28px);
   position: sticky;
-  top: max(100px, calc((100svh - 560px) / 2));
+  top: calc(max(100px, (100svh - 560px) / 2) + var(--reel-lower-offset));
 }
 
 .reel-scroll.is-scroll-reel::after {
@@ -1941,8 +1942,8 @@ body:has(.is-scroll-collage) { overflow-x: clip; }
 @media (max-width: 767px), (max-height: 560px) {
   .is-scroll-reel .reel-sticky {
     --reel-camera-width: min(70vw, 36svh, 352px,
-      calc((100svh - var(--reel-header-height, 90px) - 34px) * .559375));
+      calc((100svh - var(--reel-header-height, 90px) - 34px - var(--reel-lower-offset)) * .559375));
     --camera-overhang: max(0px, calc((var(--reel-camera-width) * 1.78771 - var(--reel-stage-height)) / 2));
-    top: max(100px, calc(var(--reel-header-height, 90px) + 12px + var(--camera-overhang)));
+    top: calc(max(100px, var(--reel-header-height, 90px) + 12px + var(--camera-overhang)) + var(--reel-lower-offset));
   }
 }
