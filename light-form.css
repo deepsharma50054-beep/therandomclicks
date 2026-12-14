@@ -8,3 +8,5 @@
 @media(max-width:819px){.brand span{font-size:10px}#hint{font-size:10px}.caption p{font-size:11px}.card p{font-size:12px}.toggle button{font-size:12px;padding-inline:13px}}
 
 .caption h1{font-size:clamp(80px,10.5vw,160px)}.viewer-caption>span{display:flex;flex-direction:column;gap:8px}.viewer-caption a{font:12px var(--sans);text-decoration:underline}#story-dialog a{text-decoration:underline}@media(max-width:819px){.caption h1{font-size:21vw;letter-spacing:-4px}.viewer-caption>span{margin-top:12px}.viewer-caption span span{margin:0}}
+
+.brand img { display: block; width: clamp(145px, 16vw, 220px); height: 55px; object-fit: contain; object-position: left center; mix-blend-mode: multiply; }
