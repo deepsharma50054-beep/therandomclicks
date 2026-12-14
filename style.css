@@ -1898,15 +1898,15 @@ body:has(.is-scroll-collage) { overflow-x: clip; }
 
 .gallery-squirrel.is-resting[data-pose="perch"] > .squirrel-perch {
   opacity: 0;
-  transition: opacity 220ms ease 145ms;
+  transition: opacity 130ms ease;
 }
 
 .gallery-squirrel.is-resting .squirrel-portrait {
   opacity: 1;
   filter: drop-shadow(0 3px 2px #211a1744);
-  transition: opacity 260ms ease 145ms;
-  animation: squirrel-look 430ms ease-out 125ms both,
-             squirrel-breathe 3.4s ease-in-out 555ms infinite;
+  transition: opacity 155ms ease;
+  animation: squirrel-look 255ms ease-out both,
+             squirrel-breathe 3.4s ease-in-out 255ms infinite;
 }
 
 .gallery-squirrel .squirrel-blink {

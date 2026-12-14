@@ -67,8 +67,10 @@
   function queueLook() {
     clearTimeout(lookTimer);
     lookTimer = setTimeout(() => {
-      if (!flight && measure(target) && !motion.matches) sprite.classList.add("is-resting");
-    }, 540);
+      if (!flight && target && sprite.classList.contains("is-visible") && !motion.matches) {
+        sprite.classList.add("is-resting");
+      }
+    }, 110);
   }
 
   function beginHop(next, current, now) {
@@ -144,8 +146,6 @@
     lastScroll = next;
     if (!delta || motion.matches) return;
     direction = Math.sign(delta);
-    sprite.classList.remove("is-resting");
-    queueLook();
     scrollDistance += Math.abs(delta);
     engaged ||= scrollDistance > 24;
     schedule();
