@@ -18,6 +18,7 @@
   let direction = 1;
   let engaged = false;
   let facing = 1;
+  let lookTimer = 0;
   let target = null;
   let flight = null;
   let position = null;
@@ -52,26 +53,35 @@
     return options.reduce((best, option) => score(option) < score(best) ? option : best);
   }
 
-  function landAt(point, airborne, tilt = 0, stretch = 1) {
+  function landAt(point, pose = "perch", tilt = 0, stretch = 1, compression = 1) {
     position = point;
     sprite.style.transform = `translate3d(${point.x}px,${point.y}px,0) translate(-50%,-100%)`;
     sprite.style.setProperty("--squirrel-facing", facing);
     sprite.style.setProperty("--squirrel-tilt", `${tilt}deg`);
     sprite.style.setProperty("--squirrel-stretch", stretch);
-    sprite.classList.toggle("is-hopping", airborne);
-    sprite.classList.toggle("is-resting", !flight);
+    sprite.style.setProperty("--squirrel-compression", compression);
+    sprite.dataset.pose = pose;
     sprite.classList.add("is-visible");
   }
 
+  function queueLook() {
+    clearTimeout(lookTimer);
+    lookTimer = setTimeout(() => {
+      if (!flight && measure(target) && !motion.matches) sprite.classList.add("is-resting");
+    }, 540);
+  }
+
   function beginHop(next, current, now) {
+    clearTimeout(lookTimer);
+    sprite.classList.remove("is-resting");
     const start = current || { x: next.point.x - 68, y: next.point.y + 16 };
     const dx = next.point.x - start.x;
     if (Math.abs(dx) > 10) facing = Math.sign(dx);
     const distance = Math.hypot(dx, next.point.y - start.y);
     flight = {
       start, time: now, scroll: window.scrollY, previous: target,
-      duration: clamp(365 + distance * .36, 420, 720),
-      lift: clamp(36 + distance * .15, 50, 135),
+      duration: clamp(500 + distance * .26, 550, 790),
+      lift: clamp(40 + distance * .085, 42, 106),
     };
     target = next.element;
     scrollDistance = 0;
@@ -96,18 +106,27 @@
         y: clamp(flight.start.y - (window.scrollY - flight.scroll), 92, innerHeight - 45),
       };
       const progress = Math.min(1, (now - flight.time) / flight.duration);
-      const arc = 4 * progress * (1 - progress);
-      const x = start.x + (end.x - start.x) * progress;
-      const y = Math.max(72, start.y + (end.y - start.y) * progress - flight.lift * arc);
-      landAt({ x, y }, progress > .06 && progress < .95,
-        (progress - .5) * 31 * facing, 1 + arc * .09);
+      const airborne = clamp((progress - .12) / .72, 0, 1);
+      const arc = 4 * airborne * (1 - airborne);
+      const lift = Math.min(flight.lift, Math.max(12, (start.y + end.y) / 2 - 70));
+      const x = start.x + (end.x - start.x) * airborne;
+      const y = start.y + (end.y - start.y) * airborne - lift * arc;
+      const pose = progress < .12 || progress >= .84 ? "perch"
+        : airborne < .30 ? "push" : airborne < .65 ? "leap" : "tuck";
+      const impact = progress >= .84 ? Math.sin(Math.PI * (progress - .84) / .16) : 0;
+      const coil = progress < .12 ? Math.sin(Math.PI * progress / .12) : 0;
+      const compression = 1 - .1 * coil - .19 * impact;
+      const stretch = 1 + .09 * impact + (pose === "leap" ? .05 : 0);
+      landAt({ x, y }, pose, pose === "leap" ? (airborne - .5) * 20 * facing : 0,
+        stretch, compression);
       if (progress < 1) schedule();
       else {
         flight = null;
-        landAt(end, false);
+        landAt(end);
+        queueLook();
       }
     } else if (perch) {
-      landAt(perch, false);
+      landAt(perch);
     } else {
       sprite.classList.remove("is-visible", "is-resting");
       position = null;
@@ -125,18 +144,21 @@
     lastScroll = next;
     if (!delta || motion.matches) return;
     direction = Math.sign(delta);
+    sprite.classList.remove("is-resting");
+    queueLook();
     scrollDistance += Math.abs(delta);
     engaged ||= scrollDistance > 24;
     schedule();
   }
 
   function configure() {
+    clearTimeout(lookTimer);
     observer.disconnect();
     nearby.clear();
     target = flight = position = null;
     scrollDistance = 0;
     lastScroll = window.scrollY;
-    sprite.classList.remove("is-visible", "is-hopping", "is-resting");
+    sprite.classList.remove("is-visible", "is-resting");
     if (motion.matches) return;
     images.forEach((image) => { if (!image.hasAttribute("src")) image.src = image.dataset.src; });
     document.querySelectorAll(perchSelector).forEach((element) => observer.observe(element));
