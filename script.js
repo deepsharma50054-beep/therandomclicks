@@ -138,11 +138,11 @@ if (filmTrack?.children.length > 1) {
 
       const angle = offset * angleStep;
       const face = Math.cos(angle);
-      const x = Math.sin(angle) * radius;
-      const y = offset * pitch;
+      const x = offset * pitch;
+      const y = Math.sin(angle) * radius;
       const z = (face - 1) * radius;
       const tilt = Math.atan2(pitch, radius * angleStep);
-      frame.style.transform = `translate3d(${x}px,${y}px,${z}px) translate(-50%,-50%) rotateY(${angle}rad) rotateZ(${tilt}rad)`;
+      frame.style.transform = `translate3d(${x}px,${y}px,${z}px) translate(-50%,-50%) rotateX(${-angle}rad) rotateZ(${-tilt}rad)`;
       frame.style.setProperty("--film-light", .56 + .44 * Math.max(0, face));
     });
   }
@@ -176,9 +176,9 @@ if (filmTrack?.children.length > 1) {
 
   function resize() {
     if (motion.matches) return;
-    radius = Math.min(imageSlider.clientWidth * .41, 510);
-    pitch = radius * .12;
-    imageSlider.style.setProperty("--spiral-frame", `${radius * .57}px`);
+    radius = Math.min(imageSlider.clientHeight * .45, imageSlider.clientWidth * .48);
+    pitch = radius * .24;
+    imageSlider.style.setProperty("--spiral-frame", `${radius * .86}px`);
     update();
     paint();
   }
