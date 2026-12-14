@@ -2,13 +2,15 @@
   --layer-gap: 1.25vw;
   --column: calc((100vw - 13 * var(--layer-gap)) / 12);
   --layer-width: var(--column);
-  --caption-color: #e5a75d;
+  --caption-color: #76501f;
   --preview-scale: 3.2;
   --preview-rise: -35px;
   position: relative;
   margin-block: clamp(32px, 6vw, 78px);
-  color: #fff;
-  background: radial-gradient(ellipse at 48% 73%, #3a405c, #1e2335 61%, #141620);
+  color: var(--text);
+  background: #fff;
+  border: 0;
+  box-shadow: none;
 }
 
 .film-layers-stage {
@@ -22,7 +24,7 @@
 }
 
 .film-layers-stage .section-title {
-  color: #fff;
+  color: inherit;
   margin-bottom: clamp(32px, 5svh, 62px);
 }
 
@@ -112,8 +114,8 @@
 
 .film-layer:focus-visible .film-layer-caption,
 .layers-all-shown .film-layer:hover .film-layer-caption {
-  color: #fff;
-  text-shadow: 0 0 16px #bf6d15, 0 0 4px #bf6d15;
+  color: #422507;
+  text-shadow: 0 0 12px #bf6d1540;
 }
 
 .film-layer:first-child .film-layer-plane { transform-origin: left center; }
