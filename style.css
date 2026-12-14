@@ -1877,3 +1877,57 @@ body:has(.is-scroll-collage) { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) {
   .gallery-squirrel { display: none; }
 }
+
+
+.squirrel-portrait {
+  position: absolute;
+  inset: -16% -7% 0;
+  opacity: 0;
+  transform-origin: 58% bottom;
+  transition: opacity 90ms ease;
+}
+
+.gallery-squirrel .squirrel-portrait img {
+  object-position: center bottom;
+  transform: none;
+  filter: none;
+}
+
+.gallery-squirrel.is-resting .squirrel-perch {
+  opacity: 0;
+  transition: opacity 220ms ease 145ms;
+}
+
+.gallery-squirrel.is-resting .squirrel-portrait {
+  opacity: 1;
+  filter: drop-shadow(0 3px 2px #211a1744);
+  transition: opacity 260ms ease 145ms;
+  animation: squirrel-look 430ms ease-out 125ms both,
+             squirrel-breathe 3.4s ease-in-out 555ms infinite;
+}
+
+.gallery-squirrel .squirrel-blink {
+  opacity: 0;
+  mask-image: radial-gradient(ellipse 3.5% 7% at 59% 27.5%, #000 76%, transparent),
+              radial-gradient(ellipse 3.5% 7% at 68.2% 32%, #000 76%, transparent);
+}
+
+.gallery-squirrel.is-resting .squirrel-blink {
+  animation: squirrel-blink 4.3s linear 450ms infinite;
+}
+
+@keyframes squirrel-look {
+  from { transform: perspective(220px) rotateY(calc(var(--squirrel-facing) * 18deg)) scale(.94, .91); }
+  to { transform: perspective(220px) rotateY(0) scale(1); }
+}
+
+@keyframes squirrel-breathe {
+  0%, 100% { transform: scale(1); }
+  48% { transform: scale(1.009, 1.018); }
+  64% { transform: scale(1.004, 1.013) rotate(.75deg); }
+}
+
+@keyframes squirrel-blink {
+  0%, 21%, 26%, 65%, 70%, 100% { opacity: 0; }
+  23%, 24%, 67%, 68% { opacity: 1; }
+}

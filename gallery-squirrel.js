@@ -59,6 +59,7 @@
     sprite.style.setProperty("--squirrel-tilt", `${tilt}deg`);
     sprite.style.setProperty("--squirrel-stretch", stretch);
     sprite.classList.toggle("is-hopping", airborne);
+    sprite.classList.toggle("is-resting", !flight);
     sprite.classList.add("is-visible");
   }
 
@@ -108,7 +109,7 @@
     } else if (perch) {
       landAt(perch, false);
     } else {
-      sprite.classList.remove("is-visible");
+      sprite.classList.remove("is-visible", "is-resting");
       position = null;
       target = null;
     }
@@ -135,7 +136,7 @@
     target = flight = position = null;
     scrollDistance = 0;
     lastScroll = window.scrollY;
-    sprite.classList.remove("is-visible", "is-hopping");
+    sprite.classList.remove("is-visible", "is-hopping", "is-resting");
     if (motion.matches) return;
     images.forEach((image) => { if (!image.hasAttribute("src")) image.src = image.dataset.src; });
     document.querySelectorAll(perchSelector).forEach((element) => observer.observe(element));
