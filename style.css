@@ -1679,3 +1679,58 @@ body:has(.is-scroll-reel) {
 }
 
 .reel-scroll .slide-card[hidden] { display: none; }
+
+
+.reel-lens { display: none; }
+
+.is-scroll-reel .reel-lens {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: 50%;
+  width: clamp(104px, 15vw, 218px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 1px solid #a39d94;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, transparent 65%, #cebea7a8 68%, #171618 70%),
+    repeating-conic-gradient(from -7deg, #444247 0deg 1deg, #222125 2deg 4deg);
+  box-shadow: 0 0 0 2px #131216, 0 0 0 100vmax #0f0d161f,
+    0 12px 26px #100c1580, inset 0 0 0 4px #0d0c10;
+}
+
+.reel-glass {
+  position: relative;
+  width: 84%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid #9fa5af87;
+  border-radius: 50%;
+  background: #191922;
+  box-shadow: 0 0 0 3px #0b0b10, 0 0 0 5px #656169;
+}
+
+.reel-glass img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.12);
+}
+
+.reel-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse at 30% 9%, #f0f8ff54, transparent 34%),
+    radial-gradient(ellipse at 75% 92%, #6db4c834, transparent 31%);
+  box-shadow: inset 0 0 17px 5px #080a13ad, inset 0 2px 1px #dae7ff69;
+}

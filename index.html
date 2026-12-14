@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=full-width-spiral" />
+  <link rel="stylesheet" href="style.css?v=reel-lens" />
   <link rel="stylesheet" href="photo-timeline.css">
   <link rel="stylesheet" href="camera-feedback.css">
   <script defer src="camera-feedback.js?v=holga-shutter"></script>
@@ -123,6 +123,12 @@
             <div class="reel-sticky">
               <div class="entertainment-slider" id="imageSlider" aria-label="Horizontal spiral film reel">
                 <div class="film-track" id="filmTrack"></div>
+                <div class="reel-lens" aria-hidden="true">
+                  <div class="reel-glass">
+                    <img alt="" decoding="async">
+                    <img alt="" decoding="async">
+                  </div>
+                </div>
               </div>
               <div class="slider-controls">
                 <button class="slider-btn" type="button" id="sliderPrev" aria-label="Previous reel photo">←</button>
@@ -254,7 +260,7 @@
 
   <script src="cloudinary-catalog.js"></script>
   <script src="cloudinary-site.js?v=print-color"></script>
-  <script src="script.js?v=full-width-spiral"></script>
+  <script src="script.js?v=reel-lens"></script>
   <script defer src="photo-timeline.js"></script>
 </body>
 </html>
