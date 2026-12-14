@@ -88,6 +88,7 @@
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     let previous = new Set();
     let shuffling = false;
+    const scene = typeof createShuffleScene === "function" ? createShuffleScene(grid) : null;
 
     function selectPhotos() {
       const pool = shuffle([...(candidates.length ? candidates : photos)]);
@@ -133,19 +134,23 @@
     }
 
     const selection = selectPhotos();
-    renderPreview(selection, buildCards(selection));
+    const initialCards = buildCards(selection);
+    renderPreview(selection, initialCards);
+    scene?.show(initialCards, false);
 
     if (!reducedMotion.matches && selection.length) {
       const firstView = new IntersectionObserver(([entry]) => {
         if (!entry.isIntersecting) return;
         firstView.disconnect();
-        if (!shuffling && !reducedMotion.matches) animatePrints([...grid.children], true);
+        if (!shuffling && !reducedMotion.matches && !grid.classList.contains("has-shuffle-scene")) {
+          animatePrints([...grid.children], true);
+        }
       }, { threshold: .15 });
       firstView.observe(grid);
     }
 
     grid.addEventListener("pointermove", (event) => {
-      if (event.pointerType !== "mouse" || reducedMotion.matches) return;
+      if (event.pointerType !== "mouse" || reducedMotion.matches || grid.classList.contains("has-shuffle-scene")) return;
       const card = event.target.closest(".art-card");
       if (!card) return;
       const rect = card.getBoundingClientRect();
@@ -162,6 +167,11 @@
         const next = selectPhotos();
         const cards = buildCards(next);
         try {
+          if (scene && grid.classList.contains("has-shuffle-scene")) {
+            await scene.show(cards, true);
+            renderPreview(next, cards);
+            return;
+          }
           if (reducedMotion.matches) {
             renderPreview(next, cards);
             return;

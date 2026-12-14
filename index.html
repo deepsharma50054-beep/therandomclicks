@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=shuffle-render" />
+  <link rel="stylesheet" href="style.css?v=shuffle-orbit" />
   <link rel="stylesheet" href="film-layers.css?v=white-stage">
   <link rel="stylesheet" href="camera-feedback.css">
   <script defer src="camera-feedback.js?v=holga-shutter"></script>
@@ -159,7 +159,10 @@
         <div class="photo-wall-actions">
           <button type="button" class="gallery-control photo-wall-shuffle" id="shuffleGallery" aria-controls="galleryGrid" hidden>Shuffle photos <span aria-hidden="true">↻</span></button>
         </div>
-        <div class="shuffle-stage" id="galleryGrid" aria-label="Random photo selection" role="region"></div>
+        <div class="shuffle-render">
+          <div class="shuffle-stage" id="galleryGrid" aria-label="3D photo selection" role="region"></div>
+          <p class="shuffle-drag-hint">Drag to rotate</p>
+        </div>
 
         <p class="gallery-empty-state" id="galleryEmptyState" hidden>No photos have been published yet.</p>
       </div>
@@ -249,7 +252,8 @@
   </footer>
 
   <script src="cloudinary-catalog.js"></script>
-  <script src="cloudinary-site.js?v=shuffle-render"></script>
+  <script src="shuffle-scene.js"></script>
+  <script src="cloudinary-site.js?v=shuffle-orbit"></script>
   <script src="reel-ribbon.js"></script>
   <script src="script.js?v=continuous-ribbon"></script>
   <script defer src="film-layers.js?v=reference-render"></script>

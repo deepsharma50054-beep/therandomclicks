@@ -1847,3 +1847,63 @@ body:has(.is-scroll-reel) {
   27% { opacity: .7; }
   100% { transform: translateX(100%); opacity: 0; }
 }
+
+
+.shuffle-render {
+  position: relative;
+  max-width: 1460px;
+  margin-inline: auto;
+}
+
+.shuffle-surface,
+.shuffle-drag-hint { display: none; }
+
+.shuffle-render:has(.has-shuffle-scene) .shuffle-surface {
+  display: block;
+  position: absolute;
+  inset: 0 0 30px;
+  overflow: clip;
+  background: radial-gradient(ellipse at 48% 59%, #dedfe532, transparent 68%);
+  pointer-events: none;
+}
+
+.shuffle-surface canvas { display: block; width: 100%; height: 100%; }
+
+.shuffle-stage.has-shuffle-scene {
+  display: block;
+  height: clamp(300px, 49vw, 630px);
+  padding: 0;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.shuffle-stage.has-shuffle-scene:active { cursor: grabbing; }
+.shuffle-stage.has-shuffle-scene::before { content: none; }
+
+.shuffle-stage.has-shuffle-scene .art-card {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  font-size: 0;
+  cursor: inherit;
+}
+
+.has-shuffle-scene .shuffle-print { visibility: hidden; }
+.shuffle-stage.has-shuffle-scene .art-card:focus-visible {
+  background: #b8d7ff38;
+  outline: none;
+}
+
+.shuffle-render:has(.has-shuffle-scene) .shuffle-drag-hint {
+  display: block;
+  height: 30px;
+  text-align: center;
+  color: var(--muted);
+  font-size: .84rem;
+}
+
+@media (min-width: 840px) {
+  .shuffle-stage.has-shuffle-scene { height: clamp(390px, 42vw, 630px); }
+}
