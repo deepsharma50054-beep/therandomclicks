@@ -57,19 +57,11 @@ jobs:
           with ThreadPoolExecutor(max_workers=7) as pool:
               list(pool.map(verify, manifest.items()))
           PY
-      - name: Check out the reference exhibit
-        uses: actions/checkout@v4
-        with:
-          repository: Jishnu09-siuu/analog-editorial-portfolio
-          ref: 42fa825c1c6c40f65f20c1182451824af15518df
-          path: analog-reference
-          persist-credentials: false
       - name: Assemble public site
         run: |
           mkdir _site
           cp *.html *.css *.js gallery-oak.jpg gallery-plaster.jpg CNAME camera-shutter.wav credits.txt asset-manifest.json _site/
           cp -R assets _site/assets
-          python3 tools/build_analog_exhibit.py analog-reference _site/analog cloudinary-catalog.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

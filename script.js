@@ -159,7 +159,7 @@ if (imageSlider && filmTrack && sliderPrev && sliderNext && sliderPause && filmT
     development.push(imageSlider.animate([
       { boxShadow: "0 12px 32px #e9a13c00" },
       { boxShadow: "0 12px 50px #e9a13c6b", offset: .34 },
-      { boxShadow: "0 20px 45px #1919192e" },
+      { boxShadow: "0 1px 2px #16100c75, 0 24px 42px -16px #16100c85" },
     ], { duration: 1420, easing: "ease-in-out" }));
     Promise.allSettled(development.map((animation) => animation.finished)).then(() => {
       if (entrancePending) finishEntrance();

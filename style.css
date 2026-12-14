@@ -795,27 +795,31 @@ header {
   height: 440px;
   margin-inline: auto;
   overflow: clip;
-  border-radius: 10px;
-  background: #e8e8e8;
-  box-shadow: 0 20px 45px #1919192e;
+  border-radius: 9px;
+  background: #302820;
+  box-shadow: 0 1px 2px #16100c75, 0 24px 42px -16px #16100c85;
 }
 
+/* Fixed light across the acetate as the film feeds past it. */
 .entertainment-slider::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 2;
   pointer-events: none;
-  background: linear-gradient(90deg, #080808b0, transparent 7% 93%, #08080899),
-    linear-gradient(113deg, transparent 35%, #ffffff00 45%, #ffffff35 50%, transparent 63%);
-  background-size: auto, 240% 100%;
-  animation: film-reflection 11s ease-in-out infinite;
-  box-shadow: inset 0 1px #d6d6d670, inset 0 -1px #030303b8;
+  background:
+    linear-gradient(90deg, #100b08a8, transparent 10% 90%, #100b088c),
+    linear-gradient(0deg, #130e0a56, transparent 29% 64%, #fff1d91c 82%, #110d0999),
+    linear-gradient(111deg, transparent 43%, #ffe7bd13 48%, #fff5e04a 49%,
+      #fff7e624 50%, transparent 61%);
+  background-size: auto, auto, 240% 100%;
+  box-shadow: inset 0 1px #fbdfb999, inset 0 -2px #090705bb;
+  animation: film-reflection 14s ease-in-out infinite;
 }
 
 @keyframes film-reflection {
-  0%, 18% { background-position: center, 100% 0; }
-  74%, 100% { background-position: center, 0 0; }
+  0%, 18% { background-position: center, center, 100% 0; }
+  74%, 100% { background-position: center, center, 0 0; }
 }
 
 .film-track {
@@ -827,14 +831,14 @@ header {
 }
 
 .slide-card {
+  --film-edge: clamp(19px, 2.1vw, 29px);
   position: relative;
   flex: 0 0 380px;
   width: 380px;
+  display: block;
   overflow: hidden;
-  padding: 31px 5px;
-  background: linear-gradient(90deg, #101010, #242424 40%, #131313);
-  background-clip: content-box;
-  box-shadow: inset 0 0 0 5px #151515;
+  padding: var(--film-edge) 4px;
+  background: linear-gradient(#0b0a09, #24201d 15%, #151311 44%, #24201d 83%, #0b0a09);
 }
 
 .slide-card::before,
@@ -842,17 +846,30 @@ header {
   content: "";
   position: absolute;
   inset: 0 0 auto;
-  height: 27px;
+  height: var(--film-edge);
   pointer-events: none;
-  background: radial-gradient(ellipse 6px 4px at center, transparent 86%, #333333 100%) 0 0 / 20px 100%,
-    linear-gradient(#171717 0 9px, transparent 9px 17px, #171717 17px);
-  border-block: 1px solid #68686899;
+  background:
+    linear-gradient(90deg, #191715 25%, transparent 25% 75%, #191715 75%)
+      center / var(--perforation-pitch) 100%,
+    linear-gradient(#191715 0 29%, #080706 29% 33%, #b3a18c 34% 66%,
+      #574638 67% 72%, #191715 72%) center / 100% 100%;
+  /* Twenty evenly spaced perforations per frame keep the joins aligned. */
+  --perforation-pitch: 5%;
+  box-shadow: inset 0 1px #e8d1b185, inset 0 -1px #0009;
 }
 
-.slide-card::after { inset: auto 0 0; }
+.slide-card::after {
+  inset: auto 0 0;
+  transform: scaleY(-1);
+}
 
 .slide-card img {
+  display: block;
+  width: 100%;
   height: 100%;
+  object-fit: cover;
+  border: 1px solid #97816b55;
+  border-radius: 3px;
   filter: saturate(.96) contrast(1.03);
   transition: filter .35s ease, transform .5s ease;
 }
@@ -872,7 +889,7 @@ header {
 
 .slide-meta {
   position: absolute;
-  inset: auto 0 0 0;
+  inset: auto 4px var(--film-edge) 4px;
   padding: 18px 18px 20px;
   background: linear-gradient(to top, rgba(5, 7, 10, 0.84), rgba(9, 14, 24, 0.06));
 }
