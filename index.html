@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=continuous-ribbon" />
-  <link rel="stylesheet" href="photo-timeline.css">
+  <link rel="stylesheet" href="film-layers.css">
   <link rel="stylesheet" href="camera-feedback.css">
   <script defer src="camera-feedback.js?v=holga-shutter"></script>
 </head>
@@ -165,18 +165,10 @@
       </div>
     </section>
 
-    <section class="photo-timeline" id="photoTimeline" aria-labelledby="timelineTitle" hidden>
-      <div class="timeline-heading">
-        <h2 id="timelineTitle">Through the lens.</h2>
-        <div class="timeline-buttons">
-          <button type="button" id="timelinePrev" aria-label="Previous timeline photo">←</button>
-          <button type="button" id="timelineNext" aria-label="Next timeline photo">→</button>
-        </div>
-      </div>
-      <div class="timeline-track" id="timelineTrack" role="region" aria-label="Photo timeline" tabindex="0"></div>
-      <div class="timeline-ruler">
-        <label for="timelinePosition">Browse photos</label>
-        <input type="range" id="timelinePosition" min="0" value="0" step="1">
+    <section class="film-layers" id="photoTimeline" aria-labelledby="filmLayersTitle" hidden>
+      <div class="film-layers-stage">
+        <h2 class="section-title" id="filmLayersTitle">Film Layers</h2>
+        <div class="film-layers-prints"></div>
       </div>
     </section>
 
@@ -260,6 +252,6 @@
   <script src="cloudinary-site.js?v=scroll-reel"></script>
   <script src="reel-ribbon.js"></script>
   <script src="script.js?v=continuous-ribbon"></script>
-  <script defer src="photo-timeline.js"></script>
+  <script defer src="film-layers.js"></script>
 </body>
 </html>
