@@ -24,7 +24,7 @@ let view='gallery',current=0,onlySaved=false,saved=new Set();try{saved=new Set(J
 function notify(text){$('#toast').textContent=text;$('#toast').classList.add('on');clearTimeout(notify.timer);notify.timer=setTimeout(()=>$('#toast').classList.remove('on'),2500)}
 function walkPose(th){return{th,r:small.matches?15.4:15.6,yaw:small.matches?-.42:-.30,y:small.matches?1.9:1.92,pitch:small.matches?-.1:-.12}}
 function easePose(to, acrossWall=false){glide={from:{...pose},to,start:performance.now(),duration:reduced?0:acrossWall?760:950,acrossWall}}
-function stepBack(){if(!focus)return;let th=pose.th+D();focus=null;target=th;easePose(walkPose(th));$('#focused-open').hidden=true;$('#hint').innerHTML='SCROLL OR DRAG TO WANDER<br>CLICK A PHOTO TO COME CLOSER'}
+function stepBack(){if(!focus)return;clearTimeout(focusedWheelSettle);focusedWheelTarget=null;let th=pose.th+D();focus=null;target=th;easePose(walkPose(th));$('#focused-open').hidden=true;$('#hint').innerHTML='SCROLL OR DRAG TO WANDER<br>CLICK A PHOTO TO COME CLOSER'}
 function step(d) {
   if (!focus) {
     target = (Math.round((target - D()) / STEP) - d) * STEP + D();
@@ -89,13 +89,34 @@ function syncWallPhotos(angle) {
   }
 }
 
-function tick(){frame=requestAnimationFrame(tick);if(document.hidden||view!=='gallery')return;const now=performance.now(),dt=Math.min((now-last)/1000,.1);last=now;if(glide){const t=glide.duration?Math.min(1,(now-glide.start)/glide.duration):1;for(const k of ['th','r','yaw','y','pitch']){const power=k==='th'?4:k==='yaw'?2:3,e=glide.acrossWall?t*t*(3-2*t):1-(1-t)**power;pose[k]=glide.from[k]+(glide.to[k]-glide.from[k])*e}if(glide.acrossWall)pose.r+=Math.sin(Math.PI*t)**2*(focus?.userData.side==='outer'?-.22:.22);if(t===1){glide=null;target=pose.th}}else if(focus&&drag?.axis==='horizontal'&&!reduced){pose.th+=(drag.preview-pose.th)*(1-Math.exp(-dt/.075))}else if(!focus){pose.th+= (target-pose.th)*(reduced?1:1-Math.exp(-dt/.36));const w=walkPose(pose.th);pose.r=w.r;pose.y=w.y;pose.yaw=w.yaw;pose.pitch=w.pitch}
+function tick(){frame=requestAnimationFrame(tick);if(document.hidden||view!=='gallery')return;const now=performance.now(),dt=Math.min((now-last)/1000,.1);last=now;if(glide){const t=glide.duration?Math.min(1,(now-glide.start)/glide.duration):1;for(const k of ['th','r','yaw','y','pitch']){const power=k==='th'?4:k==='yaw'?2:3,e=glide.acrossWall?t*t*(3-2*t):1-(1-t)**power;pose[k]=glide.from[k]+(glide.to[k]-glide.from[k])*e}if(glide.acrossWall)pose.r+=Math.sin(Math.PI*t)**2*(focus?.userData.side==='outer'?-.22:.22);if(t===1){glide=null;target=pose.th}}else if(focus&&!reduced&&((drag?.axis==='horizontal'&&drag.preview!==undefined)||focusedWheelTarget!==null)){
+  const preview = drag?.preview ?? focusedWheelTarget;
+  pose.th += (preview - pose.th) * (1 - Math.exp(-dt / .09));
+}else if(!focus){pose.th+= (target-pose.th)*(reduced?1:1-Math.exp(-dt/.36));const w=walkPose(pose.th);pose.r=w.r;pose.y=w.y;pose.yaw=w.yaw;pose.pitch=w.pitch}
 const {th,r,yaw,y,pitch}=pose;camera.position.set(r*Math.cos(th),y,r*Math.sin(th));const tangent=new THREE.Vector3(Math.sin(th),0,-Math.cos(th)),normal=new THREE.Vector3(Math.cos(th),0,Math.sin(th));const dir=tangent.multiplyScalar(Math.cos(yaw)).add(normal.multiplyScalar(Math.sin(yaw)));camera.lookAt(camera.position.clone().add(dir).add(new THREE.Vector3(0,pitch,0)));syncWallPhotos(th);renderer.render(scene,camera);if(!focus){const ix=wrap(Math.round(-pose.th/STEP));$('#memory-counter').textContent=positionLabel(ix);$('.progress-line i').style.width=(ix+1)/count*100+'%'}}
 function hit(e){if(!camera)return null;const r=$('#gallery').getBoundingClientRect();raycaster.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),camera);return raycaster.intersectObjects(planes,false).find(({object})=>object.material.map)?.object.userData.group}
 let focusedWheelTime = -Infinity;
 let wheelTravel = 0;
 let wheelAxis;
 let wheelUsed = false;
+let focusedWheelTarget = null;
+let focusedWheelSettle;
+
+function settleFocusedPhoto(angle) {
+  if (!focus) return;
+  let closest = focus;
+  let distance = Infinity;
+  for (const group of groups) {
+    if (group.userData.side !== focus.userData.side || !group.userData.art.material.map) continue;
+    const delta = angle - group.userData.theta;
+    const separation = Math.abs(delta - Math.round(delta / TAU) * TAU);
+    if (separation < distance) {
+      distance = separation;
+      closest = group;
+    }
+  }
+  focusFrame(closest, true);
+}
 
 $('#gallery').addEventListener('wheel', (event) => {
   if (view !== 'gallery' || event.ctrlKey) return;
@@ -111,12 +132,25 @@ $('#gallery').addEventListener('wheel', (event) => {
   if (wheelUsed) return;
   if (focus) {
     wheelAxis ??= event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY) ? 'horizontal' : 'vertical';
-    wheelTravel += (wheelAxis === 'horizontal' ? (event.deltaX || event.deltaY) : event.deltaY) * unit;
-    if (Math.abs(wheelTravel) >= 30) {
-      wheelUsed = true;
-      if (wheelAxis === 'horizontal') step(Math.sign(wheelTravel));
-      else stepBack();
+    if (wheelAxis === 'vertical') {
+      wheelTravel += event.deltaY * unit;
+      if (Math.abs(wheelTravel) >= 30) {
+        wheelUsed = true;
+        clearTimeout(focusedWheelSettle);
+        focusedWheelTarget = null;
+        stepBack();
+      }
+      return;
     }
+    const direction = focus.userData.side === 'outer' ? 1 : -1;
+    focusedWheelTarget = (focusedWheelTarget ?? pose.th) + (event.deltaX || event.deltaY) * unit * direction * .0018;
+    if (!reduced) glide = null;
+    clearTimeout(focusedWheelSettle);
+    focusedWheelSettle = setTimeout(() => {
+      const angle = focusedWheelTarget;
+      focusedWheelTarget = null;
+      if (angle !== null) settleFocusedPhoto(angle);
+    }, 150);
     return;
   }
   glide = null;
@@ -126,6 +160,8 @@ $('#gallery').addEventListener('wheel', (event) => {
 const gallery = $('#gallery');
 gallery.addEventListener('pointerdown', (event) => {
   if (event.button !== 0 || !event.isPrimary) return;
+  clearTimeout(focusedWheelSettle);
+  focusedWheelTarget = null;
   drag = { x: event.clientX, y: event.clientY, th: target, focused: focus, origin: pose.th };
   moved = false;
   gallery.setPointerCapture(event.pointerId);
@@ -143,13 +179,13 @@ gallery.addEventListener('pointermove', (event) => {
   moved = true;
   if (drag.focused) {
     drag.axis ??= Math.abs(dx) >= Math.abs(dy) ? 'horizontal' : 'vertical';
-    if (drag.axis === 'horizontal' && !reduced) {
+    if (drag.axis === 'horizontal') {
       if (drag.preview === undefined) {
         drag.origin = pose.th;
-        glide = null;
+        if (!reduced) glide = null;
       }
       const direction = drag.focused.userData.side === 'outer' ? 1 : -1;
-      drag.preview = drag.origin + Math.max(-STEP * .65, Math.min(STEP * .65, -dx * direction * .001));
+      drag.preview = drag.origin - dx * direction * .0025;
     }
     return;
   }
@@ -165,7 +201,7 @@ gallery.addEventListener('pointerup', (event) => {
     const dx = event.clientX - gesture.x;
     const dy = event.clientY - gesture.y;
     if (gesture.axis === 'vertical' && Math.abs(dy) >= 26) stepBack();
-    else if (gesture.axis === 'horizontal' && Math.abs(dx) >= 24) step(dx < 0 ? 1 : -1);
+    else if (gesture.axis === 'horizontal') settleFocusedPhoto(gesture.preview ?? pose.th);
     else focusFrame(gesture.focused, true);
     return;
   }
