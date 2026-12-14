@@ -26,10 +26,42 @@ jobs:
         env:
           CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
           CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+      - name: Cache verified Light & Form assets
+        uses: actions/cache@v4
+        with:
+          path: assets
+          key: light-form-${{ hashFiles('asset-manifest.json') }}
+      - name: Verify Light & Form assets
+        run: |
+          python3 - <<'PY'
+          from concurrent.futures import ThreadPoolExecutor
+          from pathlib import Path
+          import hashlib
+          import json
+          import subprocess
+
+          manifest = json.loads(Path("asset-manifest.json").read_text())
+
+          def verify(entry):
+              name, item = entry
+              target = Path(name)
+              if target.is_file() and hashlib.sha256(target.read_bytes()).hexdigest() == item["sha256"]:
+                  return
+              data = subprocess.check_output(["curl", "--fail", "--silent", "--show-error",
+                                              "--location", "--retry", "2", "--max-time", "45", item["url"]])
+              if hashlib.sha256(data).hexdigest() != item["sha256"]:
+                  raise ValueError(f"Unexpected asset checksum: {name}")
+              target.parent.mkdir(parents=True, exist_ok=True)
+              target.write_bytes(data)
+
+          with ThreadPoolExecutor(max_workers=7) as pool:
+              list(pool.map(verify, manifest.items()))
+          PY
       - name: Assemble public site
         run: |
           mkdir _site
-          cp *.html *.css *.js gallery-oak.jpg gallery-plaster.jpg CNAME _site/
+          cp *.html *.css *.js gallery-oak.jpg gallery-plaster.jpg CNAME credits.txt asset-manifest.json _site/
+          cp -R assets _site/assets
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
