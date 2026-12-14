@@ -25,8 +25,24 @@ function notify(text){$('#toast').textContent=text;$('#toast').classList.add('on
 function walkPose(th){return{th,r:small.matches?15.4:15.6,yaw:small.matches?-.42:-.30,y:small.matches?1.9:1.92,pitch:small.matches?-.1:-.12}}
 function easePose(to){glide={from:{...pose},to,start:performance.now(),duration:reduced?0:950}}
 function stepBack(){if(!focus)return;let th=pose.th+D();focus=null;target=th;easePose(walkPose(th));$('#focused-open').hidden=true;$('#hint').innerHTML='SCROLL OR DRAG TO WANDER<br>CLICK A PHOTO TO COME CLOSER'}
-function step(d){if(focus){stepBack();return}target=(Math.round((target-D())/STEP)-d)*STEP+D()}
-function focusFrame(group){let th=group.userData.theta;while(th-pose.th>Math.PI)th-=TAU;while(th-pose.th<-Math.PI)th+=TAU;focus=group;current=group.userData.index;let side=group.userData.side;easePose({th,r:side==='outer'?(small.matches?12.8:13.74):(small.matches?17.4:16.46),yaw:side==='outer'?Math.PI/2:-Math.PI/2,y:small.matches ? .9 : 1.43,pitch:0});$('#hint').innerHTML='CLICK THE PHOTO TO VIEW FULL SIZE<br>ESC OR CLICK AWAY TO STEP BACK';$('#focused-open').hidden=false;$('#memory-counter').textContent=positionLabel(current)}
+function step(d) {
+  if (!focus) {
+    target = (Math.round((target - D()) / STEP) - d) * STEP + D();
+    return;
+  }
+  const side = focus.userData.side;
+  const wall = groups.filter((group) => group.userData.side === side);
+  const start = wall.indexOf(focus);
+  const direction = side === 'outer' ? d : -d;
+  for (let offset = 1; offset < wall.length; offset++) {
+    const candidate = wall[(start + direction * offset + wall.length) % wall.length];
+    if (candidate.userData.art.material.map) {
+      focusFrame(candidate);
+      return;
+    }
+  }
+}
+function focusFrame(group){let th=group.userData.theta;while(th-pose.th>Math.PI)th-=TAU;while(th-pose.th<-Math.PI)th+=TAU;focus=group;current=group.userData.index;let side=group.userData.side;easePose({th,r:side==='outer'?(small.matches?12.8:13.74):(small.matches?17.4:16.46),yaw:side==='outer'?Math.PI/2:-Math.PI/2,y:small.matches ? .9 : 1.43,pitch:0});$('#hint').innerHTML='SCROLL OR SWIPE LEFT / RIGHT FOR MORE PHOTOS<br>CLICK TO VIEW FULL SIZE · ESC TO STEP BACK';$('#focused-open').hidden=false;$('#memory-counter').textContent=positionLabel(current)}
 function gradient(stops,radial=false){const c=document.createElement('canvas');c.width=radial?512:4;c.height=radial?512:256;const x=c.getContext('2d'),g=radial?x.createRadialGradient(256,256,256*12.2/18,256,256,256):x.createLinearGradient(0,0,0,256);stops.forEach(([p,v])=>g.addColorStop(p,v));x.fillStyle=g;x.fillRect(0,0,c.width,c.height);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 function labelTexture(m,index){const c=document.createElement('canvas');c.width=768;c.height=270;const x=c.getContext('2d');x.fillStyle='#44353f';x.font='500 45px Newsreader,Georgia';x.fillText(m.title,25,90);x.font='italic 35px Newsreader,Georgia';x.fillStyle='#75656a';x.fillText(m.place,25,150);x.font='22px "DM Mono",monospace';x.fillStyle='#9b7979';x.fillText('The Random Clicks',25,211);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 function haloTexture(){const c=document.createElement('canvas');c.width=c.height=128;let x=c.getContext('2d'),g=x.createRadialGradient(64,64,18,64,64,64);g.addColorStop(0,'rgba(255,255,255,.7)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)}
@@ -76,7 +92,35 @@ function syncWallPhotos(angle) {
 function tick(){frame=requestAnimationFrame(tick);if(document.hidden||view!=='gallery')return;const now=performance.now(),dt=Math.min((now-last)/1000,.1);last=now;if(glide){const t=glide.duration?Math.min(1,(now-glide.start)/glide.duration):1;for(const k of ['th','r','yaw','y','pitch']){const power=k==='th'?4:k==='yaw'?2:3,e=1-(1-t)**power;pose[k]=glide.from[k]+(glide.to[k]-glide.from[k])*e}if(t===1){glide=null;target=pose.th}}else if(!focus){pose.th+= (target-pose.th)*(reduced?1:1-Math.exp(-dt/.36));const w=walkPose(pose.th);pose.r=w.r;pose.y=w.y;pose.yaw=w.yaw;pose.pitch=w.pitch}
 const {th,r,yaw,y,pitch}=pose;camera.position.set(r*Math.cos(th),y,r*Math.sin(th));const tangent=new THREE.Vector3(Math.sin(th),0,-Math.cos(th)),normal=new THREE.Vector3(Math.cos(th),0,Math.sin(th));const dir=tangent.multiplyScalar(Math.cos(yaw)).add(normal.multiplyScalar(Math.sin(yaw)));camera.lookAt(camera.position.clone().add(dir).add(new THREE.Vector3(0,pitch,0)));syncWallPhotos(th);renderer.render(scene,camera);if(!focus){const ix=wrap(Math.round(-pose.th/STEP));$('#memory-counter').textContent=positionLabel(ix);$('.progress-line i').style.width=(ix+1)/count*100+'%'}}
 function hit(e){if(!camera)return null;const r=$('#gallery').getBoundingClientRect();raycaster.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),camera);return raycaster.intersectObjects(planes,false).find(({object})=>object.material.map)?.object.userData.group}
-$('#gallery').addEventListener('wheel',e=>{if(view!=='gallery')return;e.preventDefault();if(focus){stepBack();return}glide=null;target-=e.deltaY*(e.deltaMode===1?33:1)*.0016},{passive:false});$('#gallery').addEventListener('pointerdown',e=>{if(e.button!==0)return;drag={x:e.clientX,y:e.clientY,th:target};moved=false;$('#gallery').setPointerCapture(e.pointerId)});$('#gallery').addEventListener('pointermove',e=>{if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>6){moved=true;if(focus){stepBack();drag.th=target}glide=null;target=drag.th+(Math.abs(dx)>Math.abs(dy)?dx:dy)*(small.matches ? .0042 : .0022)}}else $('#gallery').style.cursor=hit(e)?'pointer':'grab'});$('#gallery').addEventListener('pointerup',e=>{if(!drag)return;drag=null;if(moved)return;const g=hit(e);if(g){if(focus===g&&!glide)openPhoto(g.userData.index,g);else focusFrame(g)}else stepBack()});$('#gallery').addEventListener('pointercancel',()=>drag=null);$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);$('#focused-open').onclick=()=>focus&&openPhoto(focus.userData.index,focus);
+let focusedWheelTime = -Infinity, focusedWheelTravel = 0, focusedWheelUsed = false;
+$('#gallery').addEventListener('wheel', (event) => {
+  if (view !== 'gallery' || event.ctrlKey) return;
+  const unit = event.deltaMode === 1 ? 33 : event.deltaMode === 2 ? innerWidth : 1;
+  if (focus) {
+    const horizontal = Math.abs(event.deltaX) >= Math.abs(event.deltaY);
+    if (!horizontal && !event.shiftKey) return;
+    event.preventDefault();
+    if (event.timeStamp - focusedWheelTime > 160) {
+      focusedWheelTravel = 0;
+      focusedWheelUsed = false;
+    }
+    focusedWheelTime = event.timeStamp;
+    if (focusedWheelUsed) return;
+    focusedWheelTravel += (horizontal ? event.deltaX : event.deltaY) * unit;
+    if (Math.abs(focusedWheelTravel) >= 24) {
+      focusedWheelUsed = true;
+      step(Math.sign(focusedWheelTravel));
+    }
+    return;
+  }
+  event.preventDefault();
+  glide = null;
+  target -= event.deltaY * unit * .0016;
+}, { passive: false });
+$('#gallery').addEventListener('pointerdown',e=>{if(e.button!==0)return;drag={x:e.clientX,y:e.clientY,th:target};moved=false;$('#gallery').setPointerCapture(e.pointerId)});$('#gallery').addEventListener('pointermove',e=>{if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(focus){
+  if(!moved && Math.abs(dx)>=28 && Math.abs(dx)>Math.abs(dy)*1.2){moved=true;step(dx<0?1:-1)}
+  return;
+}if(Math.hypot(dx,dy)>6){moved=true;glide=null;target=drag.th+(Math.abs(dx)>Math.abs(dy)?dx:dy)*(small.matches ? .0042 : .0022)}}else $('#gallery').style.cursor=hit(e)?'pointer':'grab'});$('#gallery').addEventListener('pointerup',e=>{if(!drag)return;drag=null;if(moved)return;const g=hit(e);if(g){if(focus===g&&!glide)openPhoto(g.userData.index,g);else focusFrame(g)}else stepBack()});$('#gallery').addEventListener('pointercancel',()=>drag=null);$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);$('#focused-open').onclick=()=>focus&&openPhoto(focus.userData.index,focus);
 function card(index) {
   const m = memories[index];
   const button = document.createElement("button");
