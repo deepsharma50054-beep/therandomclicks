@@ -81,9 +81,6 @@
 
   const grid = document.getElementById("galleryGrid");
   if (grid) {
-    const covers = new Set(albums.map((album) => album.photos[0]?.id));
-    const candidates = [...new Map(photos.filter((photo) => !covers.has(photo.id))
-      .map((photo) => [photo.id, photo])).values()];
     const left = document.getElementById("collageLeft");
     const right = document.getElementById("collageRight");
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -94,9 +91,18 @@
     let offset = 0;
 
     function buildCards(selection) {
-      return selection.map((photo) => {
+      return selection.map((photo, index) => {
         const card = element("a", "art-card shuffle-print");
         card.href = albumUrl(photo.album);
+        // Five columns per group, with two differently sized frames per row.
+        const group = Math.floor(index / 6);
+        const slot = index % 6;
+        const row = Math.floor(slot / 2);
+        const firstSpan = (group + row) % 2 === 0 ? 3 : 2;
+        const right = slot % 2 === 1;
+        card.style.setProperty("--photo-column", group * 5 + 1 + (right ? firstSpan : 0));
+        card.style.setProperty("--photo-span", right ? 5 - firstSpan : firstSpan);
+        card.style.setProperty("--photo-row", row + 1);
         const label = element("span", "art-meta");
         label.append(element("p", "", photo.album.title));
         card.append(photoImage(photo), label);
@@ -138,7 +144,7 @@
     }
 
     function configure() {
-      const full = grid.children.length === 6;
+      const full = grid.children.length >= 6;
       section.classList.toggle("is-scroll-collage", full && !motion.matches);
       section.classList.toggle("is-manual-collage", full && motion.matches);
       left.hidden = !full;
@@ -153,7 +159,19 @@
       }
     }
 
-    const selection = shuffle([...(candidates.length ? candidates : photos)]).slice(0, 6);
+    const groups = albums.map((album) => shuffle(album.photos.map((photo) => ({ ...photo, album }))));
+    const selection = [];
+    const used = new Set();
+    let remaining = groups.filter((group) => group.length);
+    while (remaining.length) {
+      for (const group of shuffle(remaining)) {
+        const photo = group.pop();
+        if (used.has(photo.id)) continue;
+        used.add(photo.id);
+        selection.push(photo);
+      }
+      remaining = remaining.filter((group) => group.length);
+    }
     grid.replaceChildren(...buildCards(selection));
     configure();
     window.addEventListener("scroll", schedule, { passive: true });
