@@ -24,7 +24,7 @@ PHOTO_NAMES = (
     ("6.jpg", "Master Fine Art Print"),
 )
 SOURCE_FILES = ("index.html", "index.js", "index.css", "alpha-map.jpg", "favicon.svg",
-                "logo.svg", "cannonF1_v2.glb", "film_layers_hover.png")
+                "logo.svg", "film_layers_hover.png")
 SOURCE_DIRS = ("_astro", "filmBox1020Glb", "filmRoll512Glb")
 
 
@@ -88,6 +88,13 @@ def build(source, target, catalog):
         return
 
     page = (target / "index.html").read_text(encoding="utf-8")
+    # Remove the camera sequence and its viewport-sized transition spacer.
+    page, camera_sections = re.subn(
+        r'<section id="section-camera"[\s\S]*?(?=<section id="section-film")', "", page, count=1
+    )
+    if camera_sections != 1:
+        raise ValueError("The pinned analog camera section could not be located")
+
     page = page.replace("Julian Vance", "The Random Clicks").replace("JULIAN VANCE", "THE RANDOM CLICKS")
     page = page.replace("Rooted in the tactile discipline of analog photography, my work celebrates", "Inspired by the tactile discipline of analog photography, this exhibit celebrates")
     page = re.sub(r'<meta name="description"[^>]*>', '<meta name="description" content="Analog Studio by The Random Clicks">', page)
@@ -140,6 +147,18 @@ def build(source, target, catalog):
     for path in ("/cannonF1_v2.glb", "/film-texture.png", "/images/1080/6-720.jpg",
                  "/filmBox1020Glb/kodak ultramax.glb", "/filmRoll512Glb/kodak ultramax.glb"):
         bundle = bundle.replace(f'"{path}"', f'".{path}"')
+    # Load only the models used by the remaining exhibit.
+    for old, new in (
+        ('this.createCannonF1(),this.createFilm()', 'this.createFilm()'),
+        ('gltfIds=["cannon-f1","film-roll","film-box"]', 'gltfIds=["film-roll","film-box"]'),
+        ('"cannon-f1":709,', ''),
+        ('e.setupModelForPreloaderAnimation(),', ''),
+        ('e.animateInModel(o,.9),', ''),
+        (',e.setupScrollTriggers()', ''),
+    ):
+        if old not in bundle:
+            raise ValueError(f"Analog camera hook could not be located: {old}")
+        bundle = bundle.replace(old, new, 1)
     bundle_file.write_text(bundle, encoding="utf-8")
 
     stylesheet = target / "index.css"
