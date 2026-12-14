@@ -1622,8 +1622,8 @@ body:has(.is-scroll-reel) {
   margin-inline: calc(-1 * var(--container-gutter));
   border-radius: 0;
   height: clamp(230px, 54svh, 530px);
-  background: #fff;
-  box-shadow: inset 0 1px #edeceb, inset 0 -1px #e5e3e1;
+  background: transparent;
+  box-shadow: none;
 }
 
 .reel-scroll .entertainment-slider::after {
@@ -1689,9 +1689,9 @@ body:has(.is-scroll-reel) {
   display: block;
   position: absolute;
   z-index: 3;
-  top: 49%;
+  top: 50%;
   left: 50%;
-  width: min(49vw, 27svh, 254px);
+  width: min(58vw, 30svh, 292px);
   aspect-ratio: 358 / 640;
   transform: translate(-50%, -50%);
   pointer-events: none;
