@@ -7,7 +7,7 @@ function createShuffleScene(grid) {
     attribute vec2 aUv;
     uniform vec2 uViewport;
     uniform vec4 uPanel;
-    uniform float uReflection;
+    uniform mediump float uReflection;
     varying vec2 vUv;
     void main() {
       float angle = uPanel.x;
