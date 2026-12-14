@@ -67,8 +67,73 @@ function haloTexture() {
   texture.colorSpace = THREE.SRGBColorSpace;
   return texture;
 }
+function addOakFloor(scene, renderer) {
+  const geometry = new THREE.CircleGeometry(18, 160);
+  const material = new THREE.MeshBasicMaterial({
+    map: gradient([[0, '#a38567'], [.55, '#c1a284'], [1, '#ad8e71']], true),
+  });
+  const floor = new THREE.Mesh(geometry, material);
+  floor.rotation.x = -Math.PI / 2;
+  scene.add(floor);
+
+  new THREE.TextureLoader().load('gallery-oak.jpg', (oak) => {
+    oak.colorSpace = THREE.SRGBColorSpace;
+    oak.wrapS = oak.wrapT = THREE.MirroredRepeatWrapping;
+    oak.repeat.set(14, 14);
+    oak.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 12);
+    material.map.dispose();
+    material.map = oak;
+    material.color.set('#c2a98c');
+    material.needsUpdate = true;
+  });
+
+  // Keep the light fixed in world space so it moves naturally with the camera.
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 768;
+  const paint = canvas.getContext('2d');
+  const middle = canvas.width / 2;
+  const contact = paint.createRadialGradient(middle, middle, middle * 12.2 / 18, middle, middle, middle);
+  contact.addColorStop(0, '#24170873');
+  contact.addColorStop(.14, '#24170816');
+  contact.addColorStop(.39, '#24170800');
+  contact.addColorStop(.74, '#24170806');
+  contact.addColorStop(1, '#2417087a');
+  paint.fillStyle = contact;
+  paint.fillRect(0, 0, canvas.width, canvas.height);
+
+  for (const [frames, radius, offset] of [[36, 16.5, 0], [24, 13.35, .5]]) {
+    for (let index = 0; index < frames; index++) {
+      const angle = (index + offset) * TAU / frames;
+      const distance = radius / 18 * middle;
+      paint.save();
+      paint.translate(middle + Math.cos(angle) * distance, middle + Math.sin(angle) * distance);
+      paint.rotate(angle);
+      paint.scale(1.6, .85);
+      const pool = paint.createRadialGradient(0, 0, 0, 0, 0, 29);
+      pool.addColorStop(0, '#ffe1ae50');
+      pool.addColorStop(.42, '#ffe1ae27');
+      pool.addColorStop(1, '#ffe1ae00');
+      paint.fillStyle = pool;
+      paint.fillRect(-30, -30, 60, 60);
+      paint.restore();
+    }
+  }
+  const lighting = new THREE.CanvasTexture(canvas);
+  lighting.colorSpace = THREE.SRGBColorSpace;
+  lighting.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 12);
+  const reflection = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
+    map: lighting,
+    transparent: true,
+    depthWrite: false,
+  }));
+  reflection.rotation.x = -Math.PI / 2;
+  reflection.position.y = .009;
+  scene.add(reflection);
+}
+
 async function init(){try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor('#bcaa92');$('#gallery').append(renderer.domElement);scene=new THREE.Scene();scene.background=new THREE.Color('#bcaa92');scene.fog=new THREE.Fog('#bcaa92',10,46);camera=new THREE.PerspectiveCamera(56,1,.05,100);raycaster=new THREE.Raycaster();
-const outer=new THREE.Mesh(new THREE.CylinderGeometry(18,18,6.2,160,1,true),new THREE.MeshBasicMaterial({map:gradient([[0,'#9a826a'],[.2,'#bcaa92'],[.65,'#bcaa92'],[1,'#9b8067']]),side:THREE.BackSide}));outer.position.y=3.1;scene.add(outer);const inner=new THREE.Mesh(new THREE.CylinderGeometry(12.2,12.2,6.2,120,1,true),new THREE.MeshBasicMaterial({map:gradient([[0,'#a58b73'],[.3,'#d7c4a8'],[.8,'#c5af92'],[1,'#9b8069']])}));inner.position.y=3.1;scene.add(inner);const floor=new THREE.Mesh(new THREE.CircleGeometry(18,160),new THREE.MeshBasicMaterial({map:gradient([[0,'#a38567'],[.55,'#c1a284'],[1,'#ad8e71']],true)}));floor.rotation.x=-Math.PI/2;scene.add(floor);const ceiling=new THREE.Mesh(new THREE.CircleGeometry(18,160),new THREE.MeshBasicMaterial({color:'#ad9982',side:THREE.BackSide}));ceiling.rotation.x=-Math.PI/2;ceiling.position.y=6.2;scene.add(ceiling);
+const outer=new THREE.Mesh(new THREE.CylinderGeometry(18,18,6.2,160,1,true),new THREE.MeshBasicMaterial({map:gradient([[0,'#9a826a'],[.2,'#bcaa92'],[.65,'#bcaa92'],[1,'#9b8067']]),side:THREE.BackSide}));outer.position.y=3.1;scene.add(outer);const inner=new THREE.Mesh(new THREE.CylinderGeometry(12.2,12.2,6.2,120,1,true),new THREE.MeshBasicMaterial({map:gradient([[0,'#a58b73'],[.3,'#d7c4a8'],[.8,'#c5af92'],[1,'#9b8069']])}));inner.position.y=3.1;scene.add(inner);addOakFloor(scene, renderer);
+const ceiling=new THREE.Mesh(new THREE.CircleGeometry(18,160),new THREE.MeshBasicMaterial({color:'#ad9982',side:THREE.BackSide}));ceiling.rotation.x=-Math.PI/2;ceiling.position.y=6.2;scene.add(ceiling);
 await document.fonts.ready;const halo=haloTexture(),PW=1.36,PH=PW*4/3;
 const fixtureBody = new THREE.BoxGeometry(.23,.075,.12);
 const fixtureMetal = new THREE.MeshBasicMaterial({color:'#5c4835'});
