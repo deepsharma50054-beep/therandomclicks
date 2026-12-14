@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=rendered-film" />
+  <link rel="stylesheet" href="style.css?v=spiral-reel" />
   <link rel="stylesheet" href="photo-timeline.css">
   <link rel="stylesheet" href="camera-feedback.css">
   <script defer src="camera-feedback.js?v=holga-shutter"></script>
@@ -107,7 +107,7 @@
 
     <section class="section light-section" id="gallery">
       <div class="container">
-        <div class="slider-section reveal" hidden>
+        <div class="slider-section" hidden>
           <div class="gallery-header">
             <div>
               <div class="eyebrow">Featured Showcase</div>
@@ -117,15 +117,19 @@
               </p>
             </div>
 
-            <div class="slider-controls">
-              <button class="slider-btn" type="button" id="sliderPrev" aria-label="Previous slide">←</button>
-              <button class="slider-btn" type="button" id="sliderNext" aria-label="Next slide">→</button>
-              <button class="gallery-control" type="button" id="sliderPause" hidden>Pause</button>
-            </div>
           </div>
 
-          <div class="entertainment-slider" id="imageSlider" aria-label="Featured film reel gallery">
-            <div class="film-track" id="filmTrack"></div>
+          <div class="reel-scroll">
+            <div class="reel-sticky">
+              <div class="entertainment-slider" id="imageSlider" aria-label="Spiral film reel">
+                <div class="film-track" id="filmTrack"></div>
+              </div>
+              <div class="slider-controls">
+                <button class="slider-btn" type="button" id="sliderPrev" aria-label="Previous reel photo">←</button>
+                <p class="reel-hint" hidden>Scroll to wind the film</p>
+                <button class="slider-btn" type="button" id="sliderNext" aria-label="Next reel photo">→</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -250,7 +254,7 @@
 
   <script src="cloudinary-catalog.js"></script>
   <script src="cloudinary-site.js?v=print-color"></script>
-  <script src="script.js?v=rendered-film"></script>
+  <script src="script.js?v=spiral-reel"></script>
   <script defer src="photo-timeline.js"></script>
 </body>
 </html>

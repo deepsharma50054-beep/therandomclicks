@@ -110,165 +110,106 @@ const filmTrack = document.getElementById("filmTrack");
 const sliderPrev = document.getElementById("sliderPrev");
 const sliderNext = document.getElementById("sliderNext");
 
-const sliderPause = document.getElementById("sliderPause");
+if (filmTrack?.children.length > 1) {
+  const reel = imageSlider.closest(".reel-scroll");
+  const sticky = reel.querySelector(".reel-sticky");
+  const hint = reel.querySelector(".reel-hint");
+  const photos = [...filmTrack.children];
+  const featuredCount = Math.min(24, photos.length);
+  const frames = Array.from({ length: featuredCount }, (_, index) =>
+    photos[Math.floor(index * photos.length / featuredCount)]);
+  const featured = new Set(frames);
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const angleStep = .56;
+  let position = 0;
+  let target = 0;
+  let request = 0;
+  let lastTime = 0;
+  let radius = 0;
+  let pitch = 0;
 
-if (imageSlider && filmTrack && sliderPrev && sliderNext && sliderPause && filmTrack.children.length > 1) {
-  const originals = [...filmTrack.children];
-  const fillTrack = () => {
-    while (filmTrack.scrollWidth < imageSlider.clientWidth + frameWidth()) {
-      for (const slide of originals) {
-        const copy = slide.cloneNode(true);
-        copy.tabIndex = -1;
-        copy.setAttribute("aria-hidden", "true");
-        filmTrack.append(copy);
-      }
-    }
-  };
+  function paint() {
+    const active = Math.round(position);
+    frames.forEach((frame, index) => {
+      const offset = index - position;
+      frame.hidden = Math.abs(offset) > 9;
+      frame.tabIndex = index === active ? 0 : -1;
+      if (frame.hidden) return;
 
-  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-  let paused = reducedMotion.matches;
-  let visible = false;
-  let hovered = false;
-  let offset = 0;
-  let previousTime = 0;
-  let frameRequest = 0;
-  let move = null;
-  let entrancePending = !reducedMotion.matches;
-  let development = [];
-
-  function finishEntrance() {
-    entrancePending = false;
-    development.forEach((animation) => animation.cancel());
-    development = [];
-    schedule();
-  }
-
-  function developFilm() {
-    if (!entrancePending || development.length) return;
-    const frames = originals.slice(0, 3).map((slide) => slide.querySelector("img")).filter(Boolean);
-    development = frames.map((photo, index) => photo.animate([
-      { filter: "brightness(.32) contrast(.65) sepia(.35) saturate(.2)" },
-      { filter: "brightness(.8) contrast(.85) sepia(.18) saturate(.65)", offset: .56 },
-      { filter: "saturate(.96) contrast(1.03)" },
-    ], {
-      duration: 880,
-      delay: index * 230,
-      fill: "backwards",
-      easing: "cubic-bezier(.24,.7,.25,1)",
-    }));
-    development.push(imageSlider.animate([
-      { boxShadow: "0 12px 32px #e9a13c00" },
-      { boxShadow: "0 12px 50px #e9a13c6b", offset: .34 },
-      { boxShadow: "0 1px 2px #16100c75, 0 24px 42px -16px #16100c85" },
-    ], { duration: 1420, easing: "ease-in-out" }));
-    Promise.allSettled(development.map((animation) => animation.finished)).then(() => {
-      if (entrancePending) finishEntrance();
+      const angle = offset * angleStep;
+      const face = Math.cos(angle);
+      const x = Math.sin(angle) * radius;
+      const y = offset * pitch;
+      const z = (face - 1) * radius;
+      const tilt = Math.atan2(pitch, radius * angleStep);
+      frame.style.transform = `translate3d(${x}px,${y}px,${z}px) translate(-50%,-50%) rotateY(${angle}rad) rotateZ(${tilt}rad)`;
+      frame.style.setProperty("--film-light", .56 + .44 * Math.max(0, face));
     });
   }
 
-  const frameWidth = () => filmTrack.firstElementChild.offsetWidth;
-
-  // Recycle a frame only after it passes beyond the visible edge.
-  const render = () => {
-    const width = frameWidth();
-    if (!width) return;
-    while (offset >= width) {
-      filmTrack.append(filmTrack.firstElementChild);
-      offset -= width;
-    }
-    while (offset < 0) {
-      filmTrack.prepend(filmTrack.lastElementChild);
-      offset += width;
-    }
-    filmTrack.style.transform = `translate3d(${-offset}px, 0, 0)`;
-  };
-
-  const playing = () => visible && !entrancePending && !paused && !hovered && !document.hidden &&
-    !imageSlider.contains(document.activeElement);
-
-  const schedule = () => {
-    if (!frameRequest && (move || playing())) {
-      previousTime = 0;
-      frameRequest = requestAnimationFrame(tick);
-    }
-  };
-
-  function tick(time) {
-    frameRequest = 0;
-    const elapsed = previousTime ? Math.min(time - previousTime, 50) : 0;
-    previousTime = time;
-    if (move) {
-      move.elapsed = Math.min(move.elapsed + elapsed, 540);
-      const progress = 1 - (1 - move.elapsed / 540) ** 3;
-      offset += (progress - move.progress) * move.distance;
-      move.progress = progress;
-      if (move.elapsed === 540) move = null;
-    } else if (playing()) {
-      offset += elapsed * 0.042;
-    }
-    render();
-    if (move || playing()) frameRequest = requestAnimationFrame(tick);
+  function bounds() {
+    return {
+      start: reel.getBoundingClientRect().top + window.scrollY - parseFloat(getComputedStyle(sticky).top),
+      distance: Math.max(1, reel.offsetHeight - sticky.offsetHeight),
+    };
   }
 
-  const step = (direction) => {
-    if (entrancePending) finishEntrance();
-    const distance = frameWidth() * direction - offset;
-    if (reducedMotion.matches) {
-      offset += distance;
-      render();
-    } else {
-      move = { distance, elapsed: 0, progress: 0 };
-      schedule();
-    }
-  };
+  function animate(time) {
+    request = 0;
+    if (motion.matches) return;
+    const elapsed = lastTime ? Math.min(50, time - lastTime) : 16;
+    lastTime = time;
+    position += (target - position) * (1 - Math.exp(-elapsed / 70));
+    if (Math.abs(target - position) < .003) position = target;
+    paint();
+    if (position !== target) request = requestAnimationFrame(animate);
+    else lastTime = 0;
+  }
 
-  const updatePauseButton = () => {
-    sliderPause.textContent = paused ? "Play" : "Pause";
-  };
-  sliderPause.hidden = false;
-  updatePauseButton();
-  sliderPause.addEventListener("click", () => {
-    paused = !paused;
-    updatePauseButton();
-    schedule();
-  });
-  reducedMotion.addEventListener("change", (event) => {
-    paused = event.matches;
-    if (event.matches && entrancePending) finishEntrance();
-    updatePauseButton();
-    schedule();
-  });
+  function update() {
+    if (motion.matches) return;
+    const { start, distance } = bounds();
+    const progress = Math.max(0, Math.min(1, (window.scrollY - start) / distance));
+    target = progress * (frames.length - 1);
+    if (!request && target !== position) request = requestAnimationFrame(animate);
+  }
+
+  function resize() {
+    if (motion.matches) return;
+    radius = Math.min(imageSlider.clientWidth * .41, 510);
+    pitch = radius * .12;
+    imageSlider.style.setProperty("--spiral-frame", `${radius * .57}px`);
+    update();
+    paint();
+  }
+
+  function configure() {
+    reel.classList.toggle("is-scroll-reel", !motion.matches);
+    hint.hidden = motion.matches;
+    photos.forEach((photo) => {
+      photo.hidden = !motion.matches && !featured.has(photo);
+      if (motion.matches) {
+        photo.removeAttribute("tabindex");
+        photo.style.removeProperty("transform");
+      }
+    });
+    resize();
+  }
+
+  function step(direction) {
+    if (motion.matches) {
+      filmTrack.scrollBy({ left: direction * filmTrack.firstElementChild.offsetWidth, behavior: "instant" });
+      return;
+    }
+    const { start, distance } = bounds();
+    const destination = Math.max(0, Math.min(frames.length - 1, Math.round(target) + direction));
+    window.scrollTo({ top: start + distance * destination / (frames.length - 1), behavior: "smooth" });
+  }
+
   sliderPrev.addEventListener("click", () => step(-1));
   sliderNext.addEventListener("click", () => step(1));
-  imageSlider.addEventListener("pointerenter", (event) => {
-    if (event.pointerType === "mouse") hovered = true;
-  });
-  imageSlider.addEventListener("pointerleave", () => {
-    hovered = false;
-    schedule();
-  });
-  imageSlider.addEventListener("focusin", (event) => {
-    const card = event.target.closest(".slide-card");
-    if (!card) return;
-    const viewport = imageSlider.getBoundingClientRect();
-    const bounds = card.getBoundingClientRect();
-    if (bounds.left < viewport.left || bounds.right > viewport.right) {
-      move = null;
-      offset = card.offsetLeft;
-      render();
-      imageSlider.scrollLeft = 0;
-    }
-  });
-  imageSlider.addEventListener("focusout", () => queueMicrotask(schedule));
-  document.addEventListener("visibilitychange", schedule);
-  new ResizeObserver(() => {
-    if (!frameWidth()) return;
-    fillTrack();
-    render();
-  }).observe(imageSlider);
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    if (visible && entrancePending) developFilm();
-    schedule();
-  }).observe(imageSlider);
+  motion.addEventListener("change", configure);
+  window.addEventListener("scroll", update, { passive: true });
+  new ResizeObserver(resize).observe(imageSlider);
+  configure();
 }
