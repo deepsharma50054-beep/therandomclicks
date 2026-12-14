@@ -23,7 +23,7 @@ const wrap = (index) => ((index % count) + count) % count;
 let view='gallery',current=0,onlySaved=false,saved=new Set();try{saved=new Set(JSON.parse(localStorage.getItem('light-form-cloudinary-favorites')||'[]'))}catch{}let renderer,scene,camera,raycaster,planes=[],groups=[],focus=null,glide=null,pose={th:D()+.16,r:15.25,yaw:-.30,y:1.92,pitch:-.12},target=D(),last=performance.now(),drag=null,moved=false,frame=0;
 function notify(text){$('#toast').textContent=text;$('#toast').classList.add('on');clearTimeout(notify.timer);notify.timer=setTimeout(()=>$('#toast').classList.remove('on'),2500)}
 function walkPose(th){return{th,r:small.matches?15.4:15.6,yaw:small.matches?-.42:-.30,y:small.matches?1.9:1.92,pitch:small.matches?-.1:-.12}}
-function easePose(to){glide={from:{...pose},to,start:performance.now(),duration:reduced?0:950}}
+function easePose(to, acrossWall=false){glide={from:{...pose},to,start:performance.now(),duration:reduced?0:acrossWall?760:950,acrossWall}}
 function stepBack(){if(!focus)return;let th=pose.th+D();focus=null;target=th;easePose(walkPose(th));$('#focused-open').hidden=true;$('#hint').innerHTML='SCROLL OR DRAG TO WANDER<br>CLICK A PHOTO TO COME CLOSER'}
 function step(d) {
   if (!focus) {
@@ -37,12 +37,12 @@ function step(d) {
   for (let offset = 1; offset < wall.length; offset++) {
     const candidate = wall[(start + direction * offset + wall.length) % wall.length];
     if (candidate.userData.art.material.map) {
-      focusFrame(candidate);
+      focusFrame(candidate, true);
       return;
     }
   }
 }
-function focusFrame(group){let th=group.userData.theta;while(th-pose.th>Math.PI)th-=TAU;while(th-pose.th<-Math.PI)th+=TAU;focus=group;current=group.userData.index;let side=group.userData.side;easePose({th,r:side==='outer'?(small.matches?12.8:13.74):(small.matches?17.4:16.46),yaw:side==='outer'?Math.PI/2:-Math.PI/2,y:small.matches ? .9 : 1.43,pitch:0});$('#hint').innerHTML='SCROLL OR SWIPE LEFT / RIGHT FOR MORE PHOTOS<br>CLICK TO VIEW FULL SIZE · ESC TO STEP BACK';$('#focused-open').hidden=false;$('#memory-counter').textContent=positionLabel(current)}
+function focusFrame(group, acrossWall=false){let th=group.userData.theta;while(th-pose.th>Math.PI)th-=TAU;while(th-pose.th<-Math.PI)th+=TAU;focus=group;current=group.userData.index;let side=group.userData.side;easePose({th,r:side==='outer'?(small.matches?12.8:13.74):(small.matches?17.4:16.46),yaw:side==='outer'?Math.PI/2:-Math.PI/2,y:small.matches ? .9 : 1.43,pitch:0},acrossWall);$('#hint').innerHTML='SWIPE LEFT OR RIGHT FOR MORE PHOTOS<br>SWIPE UP OR DOWN TO RETURN · CLICK TO ENLARGE';$('#focused-open').hidden=false;$('#memory-counter').textContent=positionLabel(current)}
 function gradient(stops,radial=false){const c=document.createElement('canvas');c.width=radial?512:4;c.height=radial?512:256;const x=c.getContext('2d'),g=radial?x.createRadialGradient(256,256,256*12.2/18,256,256,256):x.createLinearGradient(0,0,0,256);stops.forEach(([p,v])=>g.addColorStop(p,v));x.fillStyle=g;x.fillRect(0,0,c.width,c.height);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 function labelTexture(m,index){const c=document.createElement('canvas');c.width=768;c.height=270;const x=c.getContext('2d');x.fillStyle='#44353f';x.font='500 45px Newsreader,Georgia';x.fillText(m.title,25,90);x.font='italic 35px Newsreader,Georgia';x.fillStyle='#75656a';x.fillText(m.place,25,150);x.font='22px "DM Mono",monospace';x.fillStyle='#9b7979';x.fillText('The Random Clicks',25,211);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 function haloTexture(){const c=document.createElement('canvas');c.width=c.height=128;let x=c.getContext('2d'),g=x.createRadialGradient(64,64,18,64,64,64);g.addColorStop(0,'rgba(255,255,255,.7)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)}
@@ -89,38 +89,99 @@ function syncWallPhotos(angle) {
   }
 }
 
-function tick(){frame=requestAnimationFrame(tick);if(document.hidden||view!=='gallery')return;const now=performance.now(),dt=Math.min((now-last)/1000,.1);last=now;if(glide){const t=glide.duration?Math.min(1,(now-glide.start)/glide.duration):1;for(const k of ['th','r','yaw','y','pitch']){const power=k==='th'?4:k==='yaw'?2:3,e=1-(1-t)**power;pose[k]=glide.from[k]+(glide.to[k]-glide.from[k])*e}if(t===1){glide=null;target=pose.th}}else if(!focus){pose.th+= (target-pose.th)*(reduced?1:1-Math.exp(-dt/.36));const w=walkPose(pose.th);pose.r=w.r;pose.y=w.y;pose.yaw=w.yaw;pose.pitch=w.pitch}
+function tick(){frame=requestAnimationFrame(tick);if(document.hidden||view!=='gallery')return;const now=performance.now(),dt=Math.min((now-last)/1000,.1);last=now;if(glide){const t=glide.duration?Math.min(1,(now-glide.start)/glide.duration):1;for(const k of ['th','r','yaw','y','pitch']){const power=k==='th'?4:k==='yaw'?2:3,e=glide.acrossWall?t*t*(3-2*t):1-(1-t)**power;pose[k]=glide.from[k]+(glide.to[k]-glide.from[k])*e}if(glide.acrossWall)pose.r+=Math.sin(Math.PI*t)**2*(focus?.userData.side==='outer'?-.22:.22);if(t===1){glide=null;target=pose.th}}else if(focus&&drag?.axis==='horizontal'&&!reduced){pose.th+=(drag.preview-pose.th)*(1-Math.exp(-dt/.075))}else if(!focus){pose.th+= (target-pose.th)*(reduced?1:1-Math.exp(-dt/.36));const w=walkPose(pose.th);pose.r=w.r;pose.y=w.y;pose.yaw=w.yaw;pose.pitch=w.pitch}
 const {th,r,yaw,y,pitch}=pose;camera.position.set(r*Math.cos(th),y,r*Math.sin(th));const tangent=new THREE.Vector3(Math.sin(th),0,-Math.cos(th)),normal=new THREE.Vector3(Math.cos(th),0,Math.sin(th));const dir=tangent.multiplyScalar(Math.cos(yaw)).add(normal.multiplyScalar(Math.sin(yaw)));camera.lookAt(camera.position.clone().add(dir).add(new THREE.Vector3(0,pitch,0)));syncWallPhotos(th);renderer.render(scene,camera);if(!focus){const ix=wrap(Math.round(-pose.th/STEP));$('#memory-counter').textContent=positionLabel(ix);$('.progress-line i').style.width=(ix+1)/count*100+'%'}}
 function hit(e){if(!camera)return null;const r=$('#gallery').getBoundingClientRect();raycaster.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),camera);return raycaster.intersectObjects(planes,false).find(({object})=>object.material.map)?.object.userData.group}
-let focusedWheelTime = -Infinity, focusedWheelTravel = 0, focusedWheelUsed = false;
+let focusedWheelTime = -Infinity;
+let wheelTravel = 0;
+let wheelAxis;
+let wheelUsed = false;
+
 $('#gallery').addEventListener('wheel', (event) => {
   if (view !== 'gallery' || event.ctrlKey) return;
   const unit = event.deltaMode === 1 ? 33 : event.deltaMode === 2 ? innerWidth : 1;
+  const newGesture = event.timeStamp - focusedWheelTime > 160;
+  focusedWheelTime = event.timeStamp;
+  if (newGesture) {
+    wheelTravel = 0;
+    wheelAxis = undefined;
+    wheelUsed = false;
+  }
+  event.preventDefault();
+  if (wheelUsed) return;
   if (focus) {
-    const horizontal = Math.abs(event.deltaX) >= Math.abs(event.deltaY);
-    if (!horizontal && !event.shiftKey) return;
-    event.preventDefault();
-    if (event.timeStamp - focusedWheelTime > 160) {
-      focusedWheelTravel = 0;
-      focusedWheelUsed = false;
-    }
-    focusedWheelTime = event.timeStamp;
-    if (focusedWheelUsed) return;
-    focusedWheelTravel += (horizontal ? event.deltaX : event.deltaY) * unit;
-    if (Math.abs(focusedWheelTravel) >= 24) {
-      focusedWheelUsed = true;
-      step(Math.sign(focusedWheelTravel));
+    wheelAxis ??= event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY) ? 'horizontal' : 'vertical';
+    wheelTravel += (wheelAxis === 'horizontal' ? (event.deltaX || event.deltaY) : event.deltaY) * unit;
+    if (Math.abs(wheelTravel) >= 30) {
+      wheelUsed = true;
+      if (wheelAxis === 'horizontal') step(Math.sign(wheelTravel));
+      else stepBack();
     }
     return;
   }
-  event.preventDefault();
   glide = null;
   target -= event.deltaY * unit * .0016;
 }, { passive: false });
-$('#gallery').addEventListener('pointerdown',e=>{if(e.button!==0)return;drag={x:e.clientX,y:e.clientY,th:target};moved=false;$('#gallery').setPointerCapture(e.pointerId)});$('#gallery').addEventListener('pointermove',e=>{if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(focus){
-  if(!moved && Math.abs(dx)>=28 && Math.abs(dx)>Math.abs(dy)*1.2){moved=true;step(dx<0?1:-1)}
-  return;
-}if(Math.hypot(dx,dy)>6){moved=true;glide=null;target=drag.th+(Math.abs(dx)>Math.abs(dy)?dx:dy)*(small.matches ? .0042 : .0022)}}else $('#gallery').style.cursor=hit(e)?'pointer':'grab'});$('#gallery').addEventListener('pointerup',e=>{if(!drag)return;drag=null;if(moved)return;const g=hit(e);if(g){if(focus===g&&!glide)openPhoto(g.userData.index,g);else focusFrame(g)}else stepBack()});$('#gallery').addEventListener('pointercancel',()=>drag=null);$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);$('#focused-open').onclick=()=>focus&&openPhoto(focus.userData.index,focus);
+
+const gallery = $('#gallery');
+gallery.addEventListener('pointerdown', (event) => {
+  if (event.button !== 0 || !event.isPrimary) return;
+  drag = { x: event.clientX, y: event.clientY, th: target, focused: focus, origin: pose.th };
+  moved = false;
+  gallery.setPointerCapture(event.pointerId);
+});
+
+gallery.addEventListener('pointermove', (event) => {
+  if (!event.isPrimary) return;
+  if (!drag) {
+    gallery.style.cursor = hit(event) ? 'pointer' : 'grab';
+    return;
+  }
+  const dx = event.clientX - drag.x;
+  const dy = event.clientY - drag.y;
+  if (Math.hypot(dx, dy) <= 6 && !moved) return;
+  moved = true;
+  if (drag.focused) {
+    drag.axis ??= Math.abs(dx) >= Math.abs(dy) ? 'horizontal' : 'vertical';
+    if (drag.axis === 'horizontal' && !reduced) {
+      if (drag.preview === undefined) {
+        drag.origin = pose.th;
+        glide = null;
+      }
+      const direction = drag.focused.userData.side === 'outer' ? 1 : -1;
+      drag.preview = drag.origin + Math.max(-STEP * .65, Math.min(STEP * .65, -dx * direction * .001));
+    }
+    return;
+  }
+  glide = null;
+  target = drag.th + (Math.abs(dx) > Math.abs(dy) ? dx : dy) * (small.matches ? .0042 : .0022);
+});
+
+gallery.addEventListener('pointerup', (event) => {
+  if (!drag || !event.isPrimary) return;
+  const gesture = drag;
+  drag = null;
+  if (gesture.focused && moved) {
+    const dx = event.clientX - gesture.x;
+    const dy = event.clientY - gesture.y;
+    if (gesture.axis === 'vertical' && Math.abs(dy) >= 26) stepBack();
+    else if (gesture.axis === 'horizontal' && Math.abs(dx) >= 24) step(dx < 0 ? 1 : -1);
+    else focusFrame(gesture.focused, true);
+    return;
+  }
+  if (moved) return;
+  const group = hit(event);
+  if (group) {
+    if (focus === group && !glide) openPhoto(group.userData.index, group);
+    else focusFrame(group);
+  } else stepBack();
+});
+gallery.addEventListener('pointercancel', () => {
+  const previousFocus = drag?.focused;
+  drag = null;
+  if (previousFocus) focusFrame(previousFocus, true);
+});
+$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);$('#focused-open').onclick=()=>focus&&openPhoto(focus.userData.index,focus);
 function card(index) {
   const m = memories[index];
   const button = document.createElement("button");
