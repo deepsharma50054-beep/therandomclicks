@@ -114,13 +114,13 @@ if (filmTrack?.children.length > 1) {
   const reel = imageSlider.closest(".reel-scroll");
   const sticky = reel.querySelector(".reel-sticky");
   const hint = reel.querySelector(".reel-hint");
-  const lensLayers = [...reel.querySelectorAll(".reel-glass img")];
+  const screenLayers = [...reel.querySelectorAll(".reel-camera-screen img")];
   const photos = [...filmTrack.children];
   const featuredCount = Math.min(24, photos.length);
   const frames = Array.from({ length: featuredCount }, (_, index) =>
     photos[Math.floor(index * photos.length / featuredCount)]);
   const featured = new Set(frames);
-  const lensSources = frames.map((frame) => frame.querySelector("img").src);
+  const screenSources = frames.map((frame) => frame.querySelector("img").src);
   const wrapFrames = frames.length >= 18;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const angleStep = .56;
@@ -139,14 +139,14 @@ if (filmTrack?.children.length > 1) {
     // Alternate which image sits on top so a frame stays loaded across its boundary.
     const upperLayer = upper % 2;
     for (const index of [lower, upper]) {
-      const layer = lensLayers[index % 2];
-      const src = lensSources[index];
+      const layer = screenLayers[index % 2];
+      const src = screenSources[index];
       if (layer.src !== src) layer.src = src;
     }
-    lensLayers[upperLayer].style.zIndex = 1;
-    lensLayers[upperLayer].style.opacity = upper === lower ? 1 : blend;
-    lensLayers[1 - upperLayer].style.zIndex = 0;
-    lensLayers[1 - upperLayer].style.opacity = 1;
+    screenLayers[upperLayer].style.zIndex = 1;
+    screenLayers[upperLayer].style.opacity = upper === lower ? 1 : blend;
+    screenLayers[1 - upperLayer].style.zIndex = 0;
+    screenLayers[1 - upperLayer].style.opacity = 1;
     frames.forEach((frame, index) => {
       let offset = index - position;
       if (wrapFrames) {
