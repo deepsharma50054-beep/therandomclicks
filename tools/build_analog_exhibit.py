@@ -43,7 +43,7 @@ def catalog_photos(path):
             if photo["id"] in seen:
                 continue
             seen.add(photo["id"])
-            photos.append((album["title"], photo["thumbnail"]))
+            photos.append((album["title"], photo["thumbnail"], len(album["photos"])))
             if len(photos) == len(PHOTO_NAMES):
                 break
         depth += 1
@@ -51,7 +51,7 @@ def catalog_photos(path):
 
 
 def load_photo(entry):
-    _, url = entry
+    _, url, _ = entry
     delivery = urlsplit(url)
     if delivery.scheme != "https" or delivery.netloc != "res.cloudinary.com":
         raise ValueError("Analog exhibit requires a Cloudinary delivery URL")
@@ -75,7 +75,7 @@ def build(source, target, catalog):
 
     entries = catalog_photos(catalog)
     with ThreadPoolExecutor(max_workers=8) as pool:
-        loaded = [(title, image) for (title, _), image in zip(entries, pool.map(load_photo, entries))
+        loaded = [(title, image, total) for (title, _, total), image in zip(entries, pool.map(load_photo, entries))
                   if image is not None]
 
     # Keep the site publishable when the gallery has no images yet.
@@ -97,12 +97,33 @@ def build(source, target, catalog):
                   '<a href="../#analog-end" target="_top" class="text-orange1">Continue on the homepage ↗</a></footer>',
                   page, count=1)
     page = page.replace("https://lab.chakibmzn.com/35mm/", "https://therandomclicks.com/analog/")
+    page = page.replace(">Julian</span> <span class=\"block\">Vance</span>",
+                        ">The Random</span> <span class=\"block\">Clicks</span>")
+    page = re.sub(r"Based between Tokyo and London,[^<\"]+?digital trends\.",
+                  "The Random Clicks brings together landscapes, travel photographs, and everyday details.", page)
+    page = re.sub(r"Inspired by the tactile discipline of analog photography, this exhibit celebrates[^<\"]+?digital noise\.",
+                  "This exhibit looks at the mechanics of film photography through photographs from The Random Clicks.", page)
+    page = re.sub(r"Every project dictates its own emulsion\.[^<\"]+?shooting even begins\.",
+                  "Film stock shapes color, contrast, and grain. Explore the photographs used in this exhibit below.", page)
+
+    def swap_price_table(match):
+        table = match.group()
+        table = table.replace("Types of Photography", "Collections").replace(">Cost</p>", ">Photos</p>")
+        for i, (label, price) in enumerate(zip(
+                ("Editorial Portraits", "Monochrome Street", "Landscape & Fine Art",
+                 "Documentary & Travel", "Twilight & Nocturne"),
+                ("$450", "$350", "$550", "$750", "$850"))):
+            title, _, total = loaded[i % len(loaded)]
+            table = table.replace(label, html.escape(title, quote=True), 1).replace(price, str(total), 1)
+        return table
+
+    page = re.sub(r"Types of Photography[\s\S]*?\$850", swap_price_table, page, count=1)
     page = page.replace("From the silent canals of Venice to the nocturnal glow of Kyoto, each frame represents an archival dedication to analog mastery.",
                         "From quiet shores to streets after dark, each frame comes from The Random Clicks collection.")
 
     atlas = Image.new("RGBA", (640, 128))
     for index, (name, old_title) in enumerate(PHOTO_NAMES):
-        title, image = loaded[index % len(loaded)]
+        title, image, _ = loaded[index % len(loaded)]
         page = page.replace(old_title, html.escape(title, quote=True))
         ImageOps.fit(image, (720, 480)).save(target / name, quality=86)
         if index < 5:
