@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="photo-timeline.css">
   <link rel="stylesheet" href="camera-feedback.css">
   <script defer src="camera-feedback.js?v=holga-shutter"></script>
+  <link rel="stylesheet" href="analog-studio.css">
 </head>
 <body>
   <div class="announcement-bar">
@@ -189,6 +190,18 @@
         <div class="location-grid"></div>
       </div>
     </section>
+
+    <section class="analog-studio" id="analog" aria-labelledby="analogTitle">
+      <div class="analog-studio-bar">
+        <h2 id="analogTitle">Analog Studio</h2>
+        <div class="analog-studio-links">
+          <a href="analog/">Open full screen <span aria-hidden="true">↗</span></a>
+          <a href="#analog-end">Continue to archive <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      <iframe src="analog/" title="Analog Studio interactive photography exhibit" loading="lazy"></iframe>
+    </section>
+    <div id="analog-end"></div>
 
     <section class="section dark-section" id="archive">
       <div class="container">
