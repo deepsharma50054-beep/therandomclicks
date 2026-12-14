@@ -54,10 +54,7 @@ h1 { margin: 0; font-size: clamp(4.2rem, 13vw, 10rem); line-height: .9; letter-s
   display: block;
   width: 100%;
   grid-column: span 4;
-  border: clamp(4px, .53vw, 9px) solid var(--frame, #fbfaf5);
-  border-top-color: var(--frame-light, #fff);
-  border-right-color: var(--frame-dark, #d7d3cb);
-  border-bottom-color: var(--frame-dark, #d7d3cb);
+  border: clamp(4px, .53vw, 9px) solid var(--ink);
   border-radius: 1px;
   box-shadow: 2px 5px 8px #0004, 9px 17px 25px #0003;
   transition: transform .3s ease, box-shadow .3s ease;

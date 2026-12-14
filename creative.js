@@ -49,9 +49,6 @@ function selectColor(key) {
   const theme = document.documentElement.style;
   theme.setProperty("--paper", background);
   theme.setProperty("--glow", key === "black" ? "#8367c2" : key === "white" ? "#e8b0a0" : swatch);
-  theme.setProperty("--frame", key === "white" ? "#242427" : "#fbfaf5");
-  theme.setProperty("--frame-light", key === "white" ? "#444448" : "#fff");
-  theme.setProperty("--frame-dark", key === "white" ? "#101012" : "#d7d3cb");
   theme.setProperty("--ink", ink);
   theme.setProperty("--muted", muted);
   heading.textContent = name;
