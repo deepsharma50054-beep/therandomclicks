@@ -1622,12 +1622,14 @@ body:has(.is-scroll-reel) {
   margin-inline: calc(-1 * var(--container-gutter));
   border-radius: 0;
   height: clamp(230px, 54svh, 530px);
-  background: radial-gradient(ellipse at 49% 44%, #4b4543, #272427 52%, #151418);
+  background: #fff;
+  box-shadow: inset 0 1px #edeceb, inset 0 -1px #e5e3e1;
 }
 
 .reel-scroll .entertainment-slider::after {
   animation: none;
-  background: linear-gradient(90deg, #16131875, transparent 16% 84%, #16131875);
+  background: none;
+  box-shadow: none;
 }
 
 .reel-scroll .film-track {
@@ -1687,75 +1689,41 @@ body:has(.is-scroll-reel) {
   display: block;
   position: absolute;
   z-index: 3;
-  top: 53%;
+  top: 49%;
   left: 50%;
-  width: clamp(176px, min(52vw, 39svh), 372px);
-  aspect-ratio: 1.52;
+  width: min(49vw, 27svh, 254px);
+  aspect-ratio: 358 / 640;
   transform: translate(-50%, -50%);
   pointer-events: none;
+  filter: drop-shadow(0 13px 16px #17141550) drop-shadow(0 2px 3px #1714154a);
 }
 
-/* The lens barrel sits beyond the top plate when seen from behind. */
-.reel-camera::before {
-  content: "";
-  position: absolute;
-  inset: -23% 27% auto;
-  height: 36%;
-  border-radius: 18% 18% 8% 8% / 15% 15% 8% 8%;
-  border: 1px solid #0f1012;
-  background:
-    linear-gradient(90deg, #08090a9e, #ffffff21 23%, transparent 55%, #000a),
-    repeating-linear-gradient(90deg, #282a2c 0 2px, #121316 2px 4px);
-  box-shadow: inset 0 5px #33373a, inset 0 8px #101113, 0 -2px 5px #0e0e10a6;
-}
-
-.reel-camera-body {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr 14%;
-  align-items: stretch;
-  gap: 3%;
+.reel-camera-photo {
+  display: block;
   width: 100%;
   height: 100%;
-  padding: 11% 5% 6%;
-  border: 1px solid #85817c;
-  border-radius: 11% 9% 10% 9% / 13% 14% 13% 12%;
-  background:
-    linear-gradient(176deg, #f3eae0 0%, #95918b 7%, #d6d1c8 11%, transparent 17%),
-    linear-gradient(90deg, #686361, #2e2c2e 7%, #19191b 68%, #353335 94%, #787470);
-  box-shadow: 0 15px 38px #0009, inset 0 0 0 2px #0b0b0e70, inset 0 -3px #09090b;
-}
-
-.reel-camera-body::before {
-  content: "";
-  position: absolute;
-  top: 4%;
-  left: 43%;
-  width: 14%;
-  height: 10%;
-  border-radius: 22%;
-  border: 1px solid #96918b;
-  background: radial-gradient(ellipse, #646273 0%, #211f28 37%, #0f0e11 43%, #201e20 80%);
-  box-shadow: 0 1px 3px #000b;
 }
 
 .reel-camera-screen {
-  position: relative;
-  min-width: 0;
+  /* Register the photo layers to the flip-out display in the camera image. */
+  position: absolute;
+  left: 20%;
+  top: 64.1%;
+  width: 58.5%;
+  height: 25.55%;
   overflow: hidden;
   isolation: isolate;
-  border: 1px solid #0e0e11;
-  border-radius: 4px;
-  background: #101015;
-  box-shadow: 0 0 0 3px #101013, 0 0 0 4px #555254;
+  border-radius: 1%;
+  background: #080808;
 }
 
 .reel-camera-screen img {
   position: absolute;
   inset: 0;
+  width: 100%;
   height: 100%;
   object-fit: contain;
-  background: #101015;
+  background: #080808;
 }
 
 .reel-camera-screen::after {
@@ -1763,30 +1731,6 @@ body:has(.is-scroll-reel) {
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: linear-gradient(146deg, #e9efff23, transparent 38%);
-  box-shadow: inset 0 0 8px #07070a87, inset 0 1px #f2f5ff38;
-}
-
-.reel-camera-controls {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 12%;
-}
-
-.reel-camera-controls i {
-  width: 37%;
-  aspect-ratio: 1;
-  border: 1px solid #75716e;
-  border-radius: 50%;
-  background: linear-gradient(#49484a, #18181a 65%);
-  box-shadow: 0 2px 2px #0008;
-}
-
-.reel-camera-controls i:nth-child(2) {
-  width: 80%;
-  background:
-    radial-gradient(circle, #3e3b3c 0 31%, #0b0a0b 33% 42%, transparent 44%),
-    repeating-conic-gradient(#232224 0deg 7deg, #4a4747 9deg 12deg);
+  background: linear-gradient(148deg, #f8fbff19, transparent 44%);
+  box-shadow: inset 0 0 5px #10101748;
 }
