@@ -20,20 +20,6 @@
   top: var(--studio-header);
 }
 
-.profile-studio > h2 {
-  position: absolute;
-  z-index: 4;
-  top: clamp(18px, 4svh, 52px);
-  left: 0;
-  right: 0;
-  margin: 0;
-  text-align: center;
-  font-size: clamp(1.55rem, 4.3vw, 4rem);
-  font-weight: 650;
-  letter-spacing: -.045em;
-  pointer-events: none;
-}
-
 .profile-floor {
   position: absolute;
   inset: 22% -30% -58%;
@@ -223,6 +209,79 @@
 }
 
 .profile-studio:has(.is-docked) > h2 { opacity: 0; }
+
+
+.profile-stage-intro {
+  position: absolute;
+  z-index: 4;
+  inset-inline: max(4vw, calc((100% - 1260px) / 2));
+  top: clamp(80px, 18svh, 172px);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+  pointer-events: none;
+}
+
+.profile-stage-copy {
+  max-width: min(27vw, 320px);
+}
+
+.profile-stage-copy h2 {
+  margin: 0;
+  font-size: clamp(1.7rem, 3.45vw, 3.35rem);
+  line-height: 1.03;
+  font-weight: 650;
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+
+.profile-stage-copy p {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: clamp(.75rem, 1.08vw, .98rem);
+  line-height: 1.5;
+}
+
+.profile-stage-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 12px 9px 9px;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid #dedee4;
+  border-radius: 13px;
+  pointer-events: auto;
+  font-size: .86rem;
+}
+
+.profile-stage-link:hover { border-color: #a6a5af; }
+.profile-stage-link img { width: 36px; height: 36px; object-fit: contain; }
+.profile-stage-link strong, .profile-stage-handle { display: block; }
+.profile-stage-handle { margin-top: 2px; color: var(--muted); font-size: .73rem; }
+.profile-stage-arrow { align-self: flex-start; color: var(--accent); }
+
+.profile-studio:has(.is-docked) .profile-stage-intro {
+  opacity: 0;
+  visibility: hidden;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .profile-studio > h2 { transition: opacity .28s ease; }
+  .profile-stage-intro { transition: opacity .28s ease, visibility .28s; }
+}
+
+@media (max-width: 750px) {
+  .profile-stage-intro {
+    inset-inline: clamp(12px, 4vw, 28px);
+    top: 10px;
+    gap: 8px;
+    align-items: center;
+  }
+  .profile-stage-copy { max-width: 54%; }
+  .profile-stage-copy h2 { font-size: clamp(.94rem, 4.2vw, 1.35rem); }
+  .profile-stage-copy p, .profile-stage-arrow { display: none; }
+  .profile-stage-link { padding: 5px 7px; gap: 5px; border-radius: 7px; font-size: .68rem; }
+  .profile-stage-link img { width: 20px; height: 20px; }
+  .profile-stage-handle { font-size: .6rem; }
 }
