@@ -1789,7 +1789,7 @@ body:has(.is-scroll-reel) {
 .is-scroll-collage::after {
   content: "";
   display: block;
-  height: 150svh;
+  height: 105svh;
 }
 
 body:has(.is-scroll-collage) { overflow-x: clip; }
