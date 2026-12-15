@@ -28,6 +28,8 @@
   let hoverRest = false;
   let perchSide = 1;
   let audio = null;
+  let hold = null;
+  let pendingChirp = false;
   let idleDistance = 0;
   let target = null;
   let flight = null;
@@ -119,8 +121,79 @@
     if (motion.matches) return;
     const Context = window.AudioContext || window.webkitAudioContext;
     if (!Context) return;
-    audio ||= new Context();
-    if (audio.state === "suspended") audio.resume().catch(() => {});
+    try {
+      audio ||= new Context();
+      if (audio.state !== "running") {
+        // Start a silent buffer inside the gesture for browsers that defer audio.
+        const prime = audio.createBufferSource();
+        prime.buffer = audio.createBuffer(1, 1, audio.sampleRate);
+        prime.connect(audio.destination);
+        prime.start();
+      }
+      audio.resume().then(() => {
+        if (!pendingChirp) return;
+        pendingChirp = false;
+        chirp(true);
+      }).catch(() => {});
+    } catch {
+      // Visual interactions still work when audio output is unavailable.
+    }
+  }
+
+  function sayCatchMe(attempt, retry = false) {
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance ||
+        motion.matches || document.hidden) return;
+    const line = new SpeechSynthesisUtterance("Catch me!");
+    line.lang = "en-US";
+    line.rate = 1.13;
+    line.pitch = 1.65;
+    line.volume = .85;
+    line.onerror = () => {
+      if (retry) return;
+      if (hold === attempt) attempt.retryVoice = true;
+      else if (attempt.released && !attempt.retried) {
+        attempt.retried = true;
+        sayCatchMe(attempt, true);
+      }
+    };
+    speechSynthesis.speak(line);
+  }
+
+  function startHold(event) {
+    unlockChirp();
+    if (!event.isPrimary || event.button !== 0 || motion.matches ||
+        !sprite.classList.contains("is-visible") ||
+        event.target.closest("input, textarea, select, [contenteditable]")) return;
+    clearTimeout(hold?.timer);
+    const attempt = { id: event.pointerId, x: event.clientX, y: event.clientY, fired: false };
+    hold = attempt;
+    attempt.timer = setTimeout(() => {
+      if (hold !== attempt || !sprite.classList.contains("is-visible")) return;
+      attempt.fired = true;
+      sayCatchMe(attempt);
+    }, 460);
+  }
+
+  function trackHold(event) {
+    if (hold?.id === event.pointerId && !hold.fired &&
+        Math.hypot(event.clientX - hold.x, event.clientY - hold.y) > 13) cancelHold();
+  }
+
+  function cancelHold() {
+    clearTimeout(hold?.timer);
+    hold = null;
+  }
+
+  function releaseHold(event) {
+    unlockChirp();
+    if (hold?.id !== event.pointerId) return;
+    const attempt = hold;
+    attempt.released = true;
+    cancelHold();
+    if (attempt.fired && attempt.retryVoice && !attempt.retried) {
+      attempt.retried = true;
+      sayCatchMe(attempt, true);
+    }
   }
 
   function chirp(startled = false) {
@@ -192,9 +265,11 @@
     clearTimeout(lookTimer);
     clearTimeout(chirpTimer);
     escape = { path: dodgePath({ x: event.clientX, y: event.clientY }), index: 0, from: position, time: performance.now() };
-    unlockChirp();
     if (audio?.state === "running") chirp(true);
-    else if (audio) audio.resume().then(() => { if (escape) chirp(true); }).catch(() => {});
+    else {
+      pendingChirp = true;
+      if (navigator.userActivation?.hasBeenActive) unlockChirp();
+    }
     target = flight = null;
     hoverRest = false;
     idleDistance = 0;
@@ -307,6 +382,8 @@
     clearTimeout(lookTimer);
     clearTimeout(idleTimer);
     clearTimeout(chirpTimer);
+    cancelHold();
+    pendingChirp = false;
     escape = null;
     hoverRest = false;
     idleDistance = 0;
@@ -323,7 +400,10 @@
   }
 
   sprite.addEventListener("pointerenter", startle);
-  window.addEventListener("pointerdown", unlockChirp, { passive: true });
+  window.addEventListener("pointerdown", startHold, { passive: true });
+  window.addEventListener("pointermove", trackHold, { passive: true });
+  window.addEventListener("pointerup", releaseHold, { passive: true });
+  window.addEventListener("pointercancel", cancelHold, { passive: true });
   window.addEventListener("touchend", unlockChirp, { passive: true });
   window.addEventListener("keydown", unlockChirp);
   window.addEventListener("scroll", onScroll, { passive: true });
