@@ -24,7 +24,9 @@
   let lookTimer = 0;
   let idleTimer = 0;
   let chirpTimer = 0;
-  let center = null;
+  let escape = null;
+  let escapeScroll = null;
+  let perchSide = 1;
   let audio = null;
   let idleDistance = 0;
   let target = null;
@@ -39,7 +41,7 @@
     schedule();
   }
 
-  function measure(element) {
+  function measure(element, side = element === target ? perchSide : direction) {
     if (!element?.getClientRects().length) return null;
     const plane = element.closest(".film-layer-motion");
     if (plane && Number(getComputedStyle(plane).opacity) < .55) return null;
@@ -49,7 +51,15 @@
     const topLimit = Math.max(91, innerHeight * .13, phoneFootClearance);
     if (rect.width < 35 || rect.height < 25 || right - left < 40 ||
         rect.top < topLimit || rect.top > innerHeight - 46) return null;
-    return { x: clamp((left + right) / 2, 48, innerWidth - 48), y: rect.top + 4 };
+    const camera = element.matches(".reel-camera-photo");
+    const inset = camera ? rect.width * .30 : Math.min(34, rect.width * .25);
+    const edge = side > 0 ? rect.right - inset : rect.left + inset;
+    const oppositeEdge = side > 0 ? rect.left + inset : rect.right - inset;
+    const margin = sprite.offsetWidth * .57;
+    const fits = (x) => x >= margin && x <= innerWidth - margin;
+    const x = fits(edge) ? edge : oppositeEdge;
+    if (!fits(x)) return null;
+    return { x, y: rect.top + (camera ? rect.height * .04 : 4) };
   }
 
   function selectPerch(current) {
@@ -90,17 +100,18 @@
 
   function beginHop(next, current, now) {
     clearTimeout(lookTimer);
-    sprite.classList.remove("is-resting");
+    sprite.classList.remove("is-resting", "is-perched-idle");
     const start = current || { x: next.point.x - 68, y: next.point.y + 16 };
     const dx = next.point.x - start.x;
     if (Math.abs(dx) > 10) facing = Math.sign(dx);
     const distance = Math.hypot(dx, next.point.y - start.y);
     flight = {
-      start, time: now, scroll: window.scrollY, previous: target,
+      start, time: now, scroll: window.scrollY, previous: target, previousSide: perchSide,
       duration: clamp(500 + distance * .26, 550, 790),
       lift: clamp(40 + distance * .085, 42, 106),
     };
     target = next.element;
+    perchSide = direction;
     scrollDistance = 0;
   }
 
@@ -112,19 +123,19 @@
     if (audio.state === "suspended") audio.resume().catch(() => {});
   }
 
-  function chirp() {
-    if (!center || audio?.state !== "running" || document.hidden || motion.matches) return;
+  function chirp(startled = false) {
+    if (audio?.state !== "running" || document.hidden || motion.matches) return;
     const start = audio.currentTime;
-    [0, .11].forEach((delay, index) => {
+    (startled ? [0, .085, .17] : [0, .11]).forEach((delay, index) => {
       const tone = audio.createOscillator();
       const level = audio.createGain();
       const time = start + delay;
-      tone.type = "sine";
+      tone.type = startled ? "triangle" : "sine";
       tone.frequency.setValueAtTime(710 + index * 130, time);
       tone.frequency.linearRampToValueAtTime(1180 + index * 92, time + .028);
       tone.frequency.exponentialRampToValueAtTime(490, time + .095);
       level.gain.setValueAtTime(.001, time);
-      level.gain.linearRampToValueAtTime(.037, time + .017);
+      level.gain.linearRampToValueAtTime(startled ? .15 : .037, time + .017);
       level.gain.exponentialRampToValueAtTime(.001, time + .11);
       tone.connect(level).connect(audio.destination);
       tone.start(time);
@@ -132,44 +143,65 @@
     });
   }
 
-  function centerOnPause() {
+  function settleOnPause() {
     idleTimer = 0;
-    if (motion.matches || !position || !sprite.classList.contains("is-visible")) return;
+    if (motion.matches || escapeScroll !== null || !measure(target)) return;
     if (flight) {
-      idleTimer = setTimeout(centerOnPause, 100);
+      idleTimer = setTimeout(settleOnPause, 100);
       return;
     }
     idleDistance = 0;
+    const perch = measure(target);
+    // Leave room for the somersault to travel along the frame's top edge.
+    facing = perch.x > target.getBoundingClientRect().left + target.offsetWidth / 2 ? -1 : 1;
+    landAt(perch);
+    sprite.classList.add("is-resting", "is-perched-idle");
+    chirpTimer = setTimeout(chirp, 820);
+  }
+
+  function startle(event) {
+    if (event.pointerType === "touch" || !position || escapeScroll !== null ||
+        motion.matches || !sprite.classList.contains("is-visible")) return;
+    clearTimeout(idleTimer);
     clearTimeout(lookTimer);
-    sprite.classList.remove("is-resting");
-    const x = innerWidth / 2;
-    const y = Math.max(innerHeight * .57, phoneFootClearance + 16);
-    if (Math.abs(x - position.x) > 10) facing = Math.sign(x - position.x);
-    center = { start: position, end: { x, y }, time: performance.now() };
+    clearTimeout(chirpTimer);
+    unlockChirp();
+    if (audio?.state === "running") chirp(true);
+    else if (audio) audio.resume().then(() => { if (escape) chirp(true); }).catch(() => {});
+    target = flight = null;
+    idleDistance = 0;
+    escapeScroll = window.scrollY;
+    facing = position.x < innerWidth / 2 ? -1 : 1;
+    const edge = facing < 0 ? -sprite.offsetWidth : innerWidth + sprite.offsetWidth;
+    escape = { from: position, edge, time: performance.now() };
+    sprite.classList.remove("is-perched-idle", "is-resting");
+    sprite.classList.add("is-fleeing");
     schedule();
   }
 
-  function paintCenter(now) {
-    const t = clamp((now - center.time) / 490, 0, 1);
-    const arc = 4 * t * (1 - t);
-    landAt({
-      x: center.start.x + (center.end.x - center.start.x) * t,
-      y: Math.max(phoneFootClearance, center.start.y + (center.end.y - center.start.y) * t - 54 * arc),
-    }, t < .12 || t > .94 ? "perch" : t < .32 ? "push" : t < .66 ? "leap" : "tuck");
-    if (t < 1) schedule();
-    else if (!sprite.classList.contains("is-center-idle")) {
-      sprite.classList.add("is-resting", "is-center-idle");
-      chirpTimer = setTimeout(chirp, 820);
+  function paintEscape(now) {
+    const t = clamp((now - escape.time) / 410, 0, 1);
+    if (t >= 1) {
+      escape = position = null;
+      sprite.classList.remove("is-visible", "is-fleeing");
+      return;
     }
+    const stride = (t * 3) % 1;
+    landAt({
+      x: escape.from.x + (escape.edge - escape.from.x) * t ** 1.28,
+      y: Math.max(phoneFootClearance, escape.from.y - 17 * Math.sin(stride * Math.PI)),
+    }, stride < .3 ? "push" : stride < .67 ? "leap" : "tuck");
+    schedule();
   }
 
   function paint(now) {
     request = 0;
     if (motion.matches || !engaged) return;
-    if (center) {
-      paintCenter(now);
+    if (escape) {
+      paintEscape(now);
       return;
     }
+    if (escapeScroll !== null) return;
     const perch = measure(target);
     if (flight && !perch) flight = null;
 
@@ -181,7 +213,7 @@
     if (flight) {
       const end = measure(target);
       if (!end) return;
-      const start = measure(flight.previous) || {
+      const start = measure(flight.previous, flight.previousSide) || {
         x: flight.start.x,
         y: clamp(flight.start.y - (window.scrollY - flight.scroll), 92, innerHeight - 45),
       };
@@ -223,14 +255,13 @@
     const delta = next - lastScroll;
     lastScroll = next;
     if (!delta || motion.matches) return;
-    if (center) {
-      center = target = null;
-      sprite.classList.remove("is-center-idle", "is-resting");
-      clearTimeout(chirpTimer);
-    }
+    if (!escape && escapeScroll !== null && Math.abs(next - escapeScroll) >= 100) escapeScroll = null;
+    if (escapeScroll !== null) return;
+    sprite.classList.remove("is-perched-idle");
+    clearTimeout(chirpTimer);
     idleDistance += Math.abs(delta);
     clearTimeout(idleTimer);
-    if (idleDistance > 45) idleTimer = setTimeout(centerOnPause, 650);
+    if (idleDistance > 45) idleTimer = setTimeout(settleOnPause, 650);
     direction = Math.sign(delta);
     scrollDistance += Math.abs(delta);
     engaged ||= scrollDistance > 24;
@@ -241,9 +272,9 @@
     clearTimeout(lookTimer);
     clearTimeout(idleTimer);
     clearTimeout(chirpTimer);
-    center = null;
+    escape = escapeScroll = null;
     idleDistance = 0;
-    sprite.classList.remove("is-center-idle");
+    sprite.classList.remove("is-perched-idle", "is-fleeing");
     observer.disconnect();
     nearby.clear();
     target = flight = position = null;
@@ -255,6 +286,7 @@
     document.querySelectorAll(perchSelector).forEach((element) => observer.observe(element));
   }
 
+  sprite.addEventListener("pointerenter", startle);
   window.addEventListener("pointerdown", unlockChirp, { passive: true });
   window.addEventListener("touchend", unlockChirp, { passive: true });
   window.addEventListener("keydown", unlockChirp);

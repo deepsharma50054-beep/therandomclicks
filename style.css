@@ -1975,13 +1975,13 @@ body:has(.is-scroll-collage) { overflow-x: clip; }
 }
 
 .gallery-squirrel .squirrel-tail { display: none; }
-.gallery-squirrel.is-center-idle .squirrel-tail {
+.gallery-squirrel.is-perched-idle .squirrel-tail {
   display: block;
   mask-image: linear-gradient(to right, #000 39%, transparent 51%);
   transform-origin: 48% 76%;
   animation: squirrel-tail-flick 2.8s ease-in-out .2s infinite;
 }
-.gallery-squirrel.is-center-idle .squirrel-face {
+.gallery-squirrel.is-perched-idle .squirrel-face {
   mask-image: linear-gradient(to right, transparent 39%, #000 51%);
 }
 
@@ -2022,20 +2022,20 @@ body:has(.is-scroll-collage) { overflow-x: clip; }
   opacity: 0;
 }
 
-.gallery-squirrel.is-center-idle .squirrel-roll-shadow { opacity: 1; }
-.gallery-squirrel.is-center-idle .squirrel-actor {
+.gallery-squirrel.is-perched-idle .squirrel-roll-shadow { opacity: 1; }
+.gallery-squirrel.is-perched-idle .squirrel-actor {
   animation: squirrel-roll-travel var(--roll-length) ease-in-out var(--roll-delay);
 }
-.gallery-squirrel.is-center-idle .squirrel-roll-bow {
+.gallery-squirrel.is-perched-idle .squirrel-roll-bow {
   animation: squirrel-roll-bow var(--roll-length) linear var(--roll-delay);
 }
-.gallery-squirrel.is-center-idle .squirrel-roll-tuck {
+.gallery-squirrel.is-perched-idle .squirrel-roll-tuck {
   animation: squirrel-roll-tuck var(--roll-length) linear var(--roll-delay);
 }
-.gallery-squirrel.is-center-idle .squirrel-roll-recover {
+.gallery-squirrel.is-perched-idle .squirrel-roll-recover {
   animation: squirrel-roll-recover var(--roll-length) linear var(--roll-delay);
 }
-.gallery-squirrel.is-center-idle .squirrel-portrait {
+.gallery-squirrel.is-perched-idle .squirrel-portrait {
   animation: squirrel-look 255ms ease-out both,
              squirrel-breathe 3.4s ease-in-out 255ms infinite,
              squirrel-roll-look var(--roll-length) linear var(--roll-delay);
@@ -2065,11 +2065,15 @@ body:has(.is-scroll-collage) { overflow-x: clip; }
   85% { transform: translate(calc(10px * var(--squirrel-facing, 1)), 1px) scale(1.03, .96); }
 }
 
-.gallery-squirrel.is-center-idle .squirrel-roll-rock {
+.gallery-squirrel.is-perched-idle .squirrel-roll-rock {
   animation: squirrel-roll-rock var(--roll-length) linear var(--roll-delay);
 }
 
 @keyframes squirrel-roll-rock {
   0%, 72%, 100% { opacity: 0; }
   80%, 91% { opacity: 1; }
+}
+
+@media (any-hover: hover) {
+  .gallery-squirrel.is-visible:not(.is-fleeing) { pointer-events: auto; }
 }
