@@ -111,12 +111,13 @@
     const viewerFrame = Math.min(photos.length - 1, Math.floor(advance));
     if (displayedFrame !== viewerFrame) {
       const current = photos[viewerFrame];
-      const next = photos[Math.min(viewerFrame + 1, photos.length - 1)];
       viewerFlap.src = current.thumbnail || current.url;
-      viewerPrint.src = next.thumbnail || next.url;
       displayedFrame = viewerFrame;
     }
     const flip = viewerFrame === photos.length - 1 ? 0 : clamp(((advance % 1) - .3) / .65);
+    const print = photos[Math.min(viewerFrame + (flip >= .5 ? 1 : 0), photos.length - 1)];
+    const printUrl = print.thumbnail || print.url;
+    if (viewerPrint.getAttribute("src") !== printUrl) viewerPrint.src = printUrl;
     const crank = Math.min(advance, photos.length) * 112 - 12;
     viewer.style.setProperty("--viewer-flap", `${-180 * flip}deg`);
     viewer.style.setProperty("--viewer-crank", `${crank}deg`);
