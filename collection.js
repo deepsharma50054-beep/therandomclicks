@@ -394,6 +394,9 @@ if (collection.story && storySection && storyGrid) {
   `;
 }
 
+const requestedPhoto = params.get("photo");
+const requestedIndex = requestedPhoto && album ? album.photos.findIndex(({ id }) => id === requestedPhoto) : -1;
+
 collection.images.forEach(([title, description, src, thumbnail], index) => {
   const figure = document.createElement("figure");
   figure.className = "collection-tile";
@@ -462,4 +465,5 @@ if (lightbox && lightboxClose && lightboxPrev && lightboxNext) {
 
   document.addEventListener("fullscreenchange", updateFullscreenButton);
   document.addEventListener("webkitfullscreenchange", updateFullscreenButton);
+  if (requestedIndex >= 0) openLightbox(requestedIndex);
 }

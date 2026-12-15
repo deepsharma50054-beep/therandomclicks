@@ -1,0 +1,163 @@
+.gallery-squirrel .squirrel-catch {
+  position: absolute;
+  z-index: 2;
+  right: 72%;
+  bottom: 86%;
+  min-height: 34px;
+  padding: 5px 12px;
+  border: 1px solid #53453466;
+  border-radius: 999px;
+  background: #fffaf1;
+  color: #332b24;
+  box-shadow: 0 3px 12px #241b1525;
+  font: 600 12px/1.2 system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  visibility: hidden;
+}
+
+.gallery-squirrel.is-resting.is-visible:not(.is-fleeing) .squirrel-catch:not([hidden]) {
+  visibility: visible;
+}
+
+.gallery-squirrel .squirrel-catch[data-side="right"] { right: auto; left: 72%; }
+
+.squirrel-catch::before {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  right: -12px;
+  width: 17px;
+  height: 13px;
+  background: radial-gradient(circle at 57% 50%, #354b50 0 21%, #171717 23% 37%, #999184 39% 44%, transparent 46%), linear-gradient(#a9a294 28%, #2a2825 29% 82%, #5c554e 83%);
+  border: 1px solid #1a1816;
+  border-radius: 3px;
+  transform: rotate(-17deg);
+  box-shadow: 0 2px 3px #0006;
+}
+
+.squirrel-print-dialog {
+  width: min(94vw, 620px);
+  max-height: 94dvh;
+  overflow: auto;
+  padding: 36px 22px 22px;
+  border: 0;
+  background: transparent;
+  color: #fff8ee;
+  text-align: center;
+}
+
+.squirrel-print-dialog::backdrop {
+  background: #1b1712d9;
+  backdrop-filter: blur(5px);
+}
+
+.squirrel-print-dialog .squirrel-print-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  font-size: 24px;
+  padding: 0;
+}
+
+.squirrel-polaroid {
+  position: relative;
+  margin: 14px auto 24px;
+  padding: clamp(12px, 3vw, 22px) clamp(12px, 3vw, 22px) 0;
+  background: linear-gradient(152deg, #fff9ec, #e8d8ba 92%);
+  color: #282019;
+  border-radius: 2px;
+  box-shadow: 7px 16px 55px #0008, inset 0 0 12px #ad93684d;
+  transform: rotate(-4deg);
+}
+
+.squirrel-print-dialog[open] .squirrel-polaroid {
+  animation: squirrel-print-drop .55s cubic-bezier(.2,.78,.25,1) both;
+}
+
+.squirrel-polaroid-image {
+  position: relative;
+  aspect-ratio: 5 / 4;
+  max-height: 49dvh;
+  overflow: hidden;
+  background: #342d24;
+  isolation: isolate;
+}
+
+.squirrel-polaroid-image > img:first-child {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.33) rotate(10deg) translateY(8%);
+  filter: saturate(.92) contrast(1.09) sepia(.10);
+}
+
+.squirrel-polaroid-tail {
+  position: absolute;
+  top: -41%;
+  left: -49%;
+  width: 110%;
+  height: auto;
+  transform: rotate(48deg);
+  transform-origin: 55% 20%;
+  filter: blur(2px) saturate(.85);
+  clip-path: inset(0 46% 14% 0);
+}
+
+.squirrel-polaroid-image::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 28%, #1e13086b), linear-gradient(142deg, #eab75b33, transparent 40%);
+  pointer-events: none;
+}
+
+.squirrel-polaroid figcaption {
+  padding: 15px 4px 20px;
+  font: italic 500 clamp(17px, 4.5vw, 26px)/1.25 Georgia, serif;
+}
+
+.squirrel-print-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px 17px;
+  font-size: 14px;
+}
+
+.squirrel-print-dialog button {
+  color: #fff8ee;
+  border: 1px solid #e6d3b580;
+  background: #28211b;
+  cursor: pointer;
+}
+
+.squirrel-print-actions button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 5px;
+  font: inherit;
+}
+
+.squirrel-print-actions a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
+.squirrel-print-status {
+  display: block;
+  min-height: 1.35em;
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+@keyframes squirrel-print-drop {
+  from { opacity: 0; transform: translateY(-55px) rotate(8deg) scale(.78); }
+  to { opacity: 1; transform: translateY(0) rotate(-4deg) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .squirrel-print-dialog[open] .squirrel-polaroid { animation: none; }
+}

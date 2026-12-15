@@ -1,5 +1,6 @@
 (() => {
   const sprite = document.querySelector(".gallery-squirrel");
+  const catchButton = sprite.querySelector(".squirrel-catch");
   const images = [...sprite.querySelectorAll("img")];
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const phone = matchMedia("(max-width: 767px)");
@@ -84,6 +85,8 @@
 
   function landAt(point, pose = "perch", tilt = 0, stretch = 1, compression = 1) {
     position = point;
+    catchButton.dataset.side = point.x < innerWidth / 2 ? "right" : "left";
+    catchButton.hidden = !perchPhoto();
     sprite.style.transform = `translate3d(${point.x}px,${point.y}px,0) translate(-50%,-100%)`;
     sprite.style.setProperty("--squirrel-facing", facing);
     sprite.style.setProperty("--squirrel-tilt", `${tilt}deg`);
@@ -236,8 +239,15 @@
     chirpTimer = setTimeout(chirp, 820);
   }
 
+  function perchPhoto() {
+    const photo = target?.matches("[data-squirrel-photo]")
+      ? target : target?.querySelector("[data-squirrel-photo]");
+    return photo?.dataset.squirrelPhoto ? photo : null;
+  }
+
   function startle(event) {
-    if (event.pointerType === "touch") return;
+    if (event.pointerType === "touch" ||
+        document.elementFromPoint(event.clientX, event.clientY)?.closest(".squirrel-catch")) return;
     clearTimeout(hoverTimer);
     hoverTimer = setTimeout(() => {
       if (!hold) beginEscape();
@@ -246,7 +256,13 @@
 
   function dismissSquirrel() {
     clearTimeout(hoverTimer);
-    if (!heldInsteadOfClicked) beginEscape();
+    if (heldInsteadOfClicked || escape) return;
+    const photo = perchPhoto();
+    beginEscape();
+    if (escape && photo) {
+      const detail = { album: photo.dataset.squirrelAlbum, photo: photo.dataset.squirrelPhoto };
+      setTimeout(() => document.dispatchEvent(new CustomEvent("squirrel:catch", { detail })), 520);
+    }
   }
 
   function beginEscape() {
@@ -389,6 +405,7 @@
 
   sprite.addEventListener("pointerenter", startle);
   sprite.addEventListener("pointerleave", () => clearTimeout(hoverTimer));
+  catchButton.addEventListener("pointerenter", () => clearTimeout(hoverTimer));
   sprite.addEventListener("click", dismissSquirrel);
   window.addEventListener("pointerdown", startHold, { passive: true });
   window.addEventListener("pointermove", trackHold, { passive: true });

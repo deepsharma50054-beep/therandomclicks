@@ -13,6 +13,7 @@
   <script defer src="camera-feedback.js?v=holga-shutter"></script>
   <link rel="stylesheet" href="polaroid-intro.css?v=reference-camera">
   <script defer src="polaroid-intro.js?v=reference-camera"></script>
+  <link rel="stylesheet" href="squirrel-polaroid.css">
 </head>
 <body>
   <div class="polaroid-intro" id="polaroidIntro" role="dialog" aria-modal="true" aria-label="Polaroid entrance" hidden>
@@ -343,13 +344,14 @@
   </div>
 
   <script src="cloudinary-catalog.js"></script>
-  <script src="cloudinary-site.js?v=photo-return"></script>
+  <script src="cloudinary-site.js?v=squirrel-polaroid"></script>
   <script src="reel-ribbon.js"></script>
   <script src="script.js?v=mobile-camera-clearance"></script>
   <script defer src="phone-gallery.js?v=crank-flap"></script>
-  <div class="gallery-squirrel" aria-hidden="true">
-    <span class="squirrel-roll-shadow"></span>
-    <span class="squirrel-actor">
+  <div class="gallery-squirrel">
+    <button class="squirrel-catch" type="button" aria-label="Catch the squirrel" hidden>Catch it</button>
+    <span class="squirrel-roll-shadow" aria-hidden="true"></span>
+    <span class="squirrel-actor" aria-hidden="true">
       <span class="squirrel-roll-poses">
         <img class="squirrel-roll-bow" data-src="assets/gallery-squirrel-roll-bow.png" width="500" height="250" alt="" decoding="async">
         <img class="squirrel-roll-tuck" data-src="assets/gallery-squirrel-roll-flip.png" width="500" height="250" alt="" decoding="async">
@@ -367,6 +369,22 @@
       </span>
     </span>
   </div>
-  <script defer src="gallery-squirrel.js?v=squirrel-hover-exit"></script>
+  <dialog class="squirrel-print-dialog" aria-label="Polaroid taken by the squirrel">
+    <button class="squirrel-print-close" type="button" aria-label="Close the Polaroid">×</button>
+    <figure class="squirrel-polaroid">
+      <div class="squirrel-polaroid-image">
+        <img alt="" decoding="async">
+        <img class="squirrel-polaroid-tail" alt="" decoding="async">
+      </div>
+      <figcaption></figcaption>
+    </figure>
+    <div class="squirrel-print-actions">
+      <button class="squirrel-share-print" type="button">Share the Polaroid</button>
+      <a class="squirrel-see-original">See the original</a>
+    </div>
+    <output class="squirrel-print-status" aria-live="polite"></output>
+  </dialog>
+  <script defer src="squirrel-polaroid.js"></script>
+  <script defer src="gallery-squirrel.js?v=squirrel-polaroid"></script>
 </body>
 </html>

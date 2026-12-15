@@ -9,10 +9,14 @@
     return node;
   };
 
-  const photoImage = (photo) => {
+  const photoImage = (photo, album = photo.album) => {
     const image = element("img");
     image.src = photo.thumbnail;
     image.alt = "";
+    if (album) {
+      image.dataset.squirrelAlbum = album.id;
+      image.dataset.squirrelPhoto = photo.id;
+    }
     image.loading = "lazy";
     image.decoding = "async";
     return image;
@@ -63,7 +67,7 @@
       const card = element("a", "location-card");
       if (!album.photos.length) card.style.background = "#252525";
       card.href = albumUrl(album);
-      if (album.photos.length) card.append(photoImage(album.photos[0]));
+      if (album.photos.length) card.append(photoImage(album.photos[0], album));
       const overlay = element("div", "location-overlay");
       const label = element("div");
       const count = album.photos.length;
