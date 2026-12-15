@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=compact-phone-reel" />
-  <link rel="stylesheet" href="film-layers.css?v=white-stage">
+  <link rel="stylesheet" href="phone-gallery.css">
   <link rel="stylesheet" href="camera-feedback.css">
   <script defer src="camera-feedback.js?v=holga-shutter"></script>
 </head>
@@ -172,11 +172,54 @@
       </div>
     </section>
 
-    <section class="film-layers" id="photoTimeline" aria-labelledby="filmLayersTitle" hidden>
-      <div class="film-layers-stage">
-        <h2 class="section-title" id="filmLayersTitle">Through the lens.</h2>
-        <div class="film-layers-prints"></div>
+    <section class="profile-gallery" id="photoTimeline" aria-labelledby="profileGalleryTitle" hidden>
+      <div class="profile-studio">
+        <h2 id="profileGalleryTitle">Through the lens.</h2>
+        <div class="profile-floor" aria-hidden="true"></div>
+        <div class="profile-flight" aria-hidden="true"></div>
+        <div class="profile-device-position">
+          <div class="profile-device">
+            <div class="profile-display">
+              <span class="profile-island" aria-hidden="true"></span>
+              <div class="profile-display-scroll" role="region" aria-label="Photography profile" tabindex="0" inert>
+                <div class="profile-intro">
+                  <div class="profile-identity">
+                    <img class="profile-avatar" src="https://res.cloudinary.com/dfoirz0ps/image/upload/f_auto,q_auto/v1775965146/RC-Logo_cztwi6" alt="" width="43" height="43">
+                    <div><strong>The Random Clicks</strong><span>Photography portfolio</span></div>
+                  </div>
+                  <p class="profile-bio">Landscapes, travel, and the photographs that stay with us.</p>
+                  <div class="profile-counts">
+                    <span><strong class="profile-post-count"></strong> posts</span>
+                    <span><strong class="profile-album-count"></strong> albums</span>
+                    <span>— followers</span>
+                  </div>
+                  <div class="profile-actions">
+                    <button type="button" class="profile-follow" aria-pressed="false">Follow</button>
+                    <button type="button" class="profile-message-button">Message</button>
+                  </div>
+                  <div class="profile-highlights" aria-label="Collection highlights"></div>
+                </div>
+                <div class="profile-photo-grid" aria-label="Profile photos"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="profile-hint"></p>
       </div>
+      <dialog class="profile-lightbox" aria-label="Photography profile preview">
+        <form method="dialog"><button type="submit">Close</button></form>
+        <figure class="profile-detail" hidden>
+          <img alt="">
+          <figcaption></figcaption>
+          <a href="#locations">View collection</a>
+        </figure>
+        <div class="profile-message" hidden>
+          <label for="profileMessageDraft">Draft a message</label>
+          <textarea id="profileMessageDraft" rows="4"></textarea>
+          <button type="button">Copy draft</button>
+          <p role="status"></p>
+        </div>
+      </dialog>
     </section>
 
     <section class="section light-section" id="locations">
@@ -259,7 +302,7 @@
   <script src="cloudinary-site.js?v=all-collage-photos"></script>
   <script src="reel-ribbon.js"></script>
   <script src="script.js?v=mobile-camera-clearance"></script>
-  <script defer src="film-layers.js?v=reference-render"></script>
+  <script defer src="phone-gallery.js"></script>
   <div class="gallery-squirrel" aria-hidden="true">
     <img class="squirrel-perch" data-src="assets/gallery-squirrel-perch.png" width="420" height="210" alt="" decoding="async">
     <img class="squirrel-push" data-src="assets/gallery-squirrel-push.png" width="500" height="250" alt="" decoding="async">
