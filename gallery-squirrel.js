@@ -25,6 +25,9 @@
   let idleTimer = 0;
   let chirpTimer = 0;
   let escape = null;
+  let dismissed = false;
+  let hoverTimer = 0;
+  let heldInsteadOfClicked = false;
   let hoverRest = false;
   let perchSide = 1;
   let audio = null;
@@ -161,6 +164,7 @@
 
   function startHold(event) {
     unlockChirp();
+    heldInsteadOfClicked = false;
     if (!event.isPrimary || event.button !== 0 || motion.matches ||
         !sprite.classList.contains("is-visible") ||
         event.target.closest("input, textarea, select, [contenteditable]")) return;
@@ -189,6 +193,7 @@
     if (hold?.id !== event.pointerId) return;
     const attempt = hold;
     attempt.released = true;
+    heldInsteadOfClicked = attempt.fired;
     cancelHold();
     if (attempt.fired && attempt.retryVoice && !attempt.retried) {
       attempt.retried = true;
@@ -259,12 +264,31 @@
   }
 
   function startle(event) {
-    if (event.pointerType === "touch" || !position || escape ||
+    if (event.pointerType === "touch") return;
+    clearTimeout(hoverTimer);
+    hoverTimer = setTimeout(() => {
+      if (!hold) beginEscape(event);
+    }, 400);
+  }
+
+  function dismissSquirrel(event) {
+    clearTimeout(hoverTimer);
+    if (!heldInsteadOfClicked) beginEscape(event, true);
+  }
+
+  function beginEscape(event, leaveScreen = false) {
+    if (!position || escape || dismissed ||
         motion.matches || !sprite.classList.contains("is-visible")) return;
     clearTimeout(idleTimer);
     clearTimeout(lookTimer);
     clearTimeout(chirpTimer);
-    escape = { path: dodgePath({ x: event.clientX, y: event.clientY }), index: 0, from: position, time: performance.now() };
+    const edge = position.x < innerWidth / 2 ? 0 : innerWidth;
+    const margin = sprite.offsetWidth + 16;
+    const end = { x: edge === 0 ? -margin : innerWidth + margin, y: position.y };
+    const path = leaveScreen
+      ? [{ point: { x: (position.x + end.x) / 2, y: position.y } }, { point: end }]
+      : dodgePath({ x: event.clientX, y: event.clientY });
+    escape = { path, leaveScreen, index: 0, from: position, time: performance.now() };
     if (audio?.state === "running") chirp(true);
     else {
       pendingChirp = true;
@@ -294,6 +318,10 @@
       escape.from = end;
       escape.time = now;
       schedule();
+    } else if (escape.leaveScreen) {
+      escape = position = null;
+      dismissed = true;
+      sprite.classList.remove("is-visible", "is-fleeing");
     } else {
       escape = null;
       hoverRest = true;
@@ -357,14 +385,14 @@
   }
 
   function schedule() {
-    if (!request && engaged && !motion.matches) request = requestAnimationFrame(paint);
+    if (!request && engaged && !dismissed && !motion.matches) request = requestAnimationFrame(paint);
   }
 
   function onScroll() {
     const next = window.scrollY;
     const delta = next - lastScroll;
     lastScroll = next;
-    if (!delta || motion.matches) return;
+    if (!delta || dismissed || motion.matches) return;
     if (escape) return;
     hoverRest = false;
     sprite.classList.remove("is-perched-idle");
@@ -379,6 +407,7 @@
   }
 
   function configure() {
+    clearTimeout(hoverTimer);
     clearTimeout(lookTimer);
     clearTimeout(idleTimer);
     clearTimeout(chirpTimer);
@@ -400,6 +429,8 @@
   }
 
   sprite.addEventListener("pointerenter", startle);
+  sprite.addEventListener("pointerleave", () => clearTimeout(hoverTimer));
+  sprite.addEventListener("click", dismissSquirrel);
   window.addEventListener("pointerdown", startHold, { passive: true });
   window.addEventListener("pointermove", trackHold, { passive: true });
   window.addEventListener("pointerup", releaseHold, { passive: true });
