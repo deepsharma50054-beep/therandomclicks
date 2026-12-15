@@ -18,14 +18,14 @@ html.polaroid-locked body {
 .polaroid-studio {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 48% 35%, #44413d, #252422 48%, #121212 95%);
+  background: radial-gradient(ellipse at 48% 35%, #68635d, #302e2a 52%, #151413 100%);
 }
 
 .polaroid-camera {
   position: absolute;
   z-index: 2;
-  width: min(360px, 72vw, 49dvh);
-  aspect-ratio: 1.53;
+  width: min(375px, 66vw, 45dvh);
+  aspect-ratio: 886 / 1020;
   left: 50%;
   top: 35%;
   transform: translate(-50%, -50%);
@@ -46,25 +46,26 @@ html.polaroid-locked body {
 
 .polaroid-shutter {
   position: absolute;
-  top: 24%;
-  left: 17.2%;
-  width: 13.2%;
+  top: 52.45%;
+  left: 17%;
+  width: 11%;
   aspect-ratio: 1;
-  min-width: 36px;
-  min-height: 36px;
+  min-width: 37px;
+  min-height: 37px;
   transform: translate(-50%, -50%);
-  border: 2px solid #292521;
+  border: 0;
+  padding: 0;
   border-radius: 50%;
-  background: radial-gradient(circle at 34% 27%, #f56b55, #ba3028 53%, #641616 92%);
-  box-shadow: 0 3px 0 #120e0c, 0 0 0 2px #b9af9a, inset 0 1px 2px #ffd8a480;
+  background: transparent;
 }
 
-.polaroid-shutter:hover { filter: brightness(1.14); }
-.polaroid-shutter:active { transform: translate(-50%, -46%); }
+.polaroid-shutter:hover { box-shadow: inset 0 0 12px #ffefcb35; }
+.polaroid-shutter:active { background: #1f0d0930; }
+.polaroid-camera-flare { opacity: 0; }
 
 .polaroid-skip {
   position: absolute;
-  z-index: 4;
+  z-index: 5;
   right: max(18px, env(safe-area-inset-right));
   top: max(18px, env(safe-area-inset-top));
   border: 1px solid #ffffff45;
@@ -84,7 +85,7 @@ html.polaroid-locked body {
 .polaroid-prompt {
   position: absolute;
   z-index: 2;
-  top: calc(35% + min(128px, 26vw, 18dvh));
+  top: calc(35% + min(230px, 40vw, 29dvh));
   width: 100%;
   margin: 0;
   padding-inline: 20px;
@@ -95,9 +96,9 @@ html.polaroid-locked body {
 
 .polaroid-slot {
   position: absolute;
-  left: 49.5%;
-  top: 86%;
-  width: 72%;
+  left: 52.2%;
+  top: 91.2%;
+  width: 83%;
   height: 1px;
   transform: translateX(-50%);
 }
@@ -105,7 +106,7 @@ html.polaroid-locked body {
 .polaroid-print {
   display: none;
   position: absolute;
-  z-index: 1;
+  z-index: 3;
   top: 0;
   left: 0;
   transform-origin: top left;
@@ -132,7 +133,7 @@ html.polaroid-locked body {
 
 .polaroid-flash {
   position: absolute;
-  z-index: 3;
+  z-index: 4;
   inset: 0;
   background: #fff;
   opacity: 0;

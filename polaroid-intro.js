@@ -13,6 +13,7 @@
 
   const root = document.documentElement;
   const camera = intro.querySelector(".polaroid-camera");
+  const lamp = intro.querySelector(".polaroid-camera-flare");
   const slot = intro.querySelector(".polaroid-slot");
   const skip = intro.querySelector(".polaroid-skip");
   const shutter = intro.querySelector(".polaroid-shutter");
@@ -127,7 +128,13 @@
     intro.classList.add("is-shooting");
 
     try {
-      animate(flash, [{ opacity: 0 }, { opacity: .94, offset: .07 }, { opacity: 0 }], { duration: 265 });
+      animate(lamp, [{ opacity: 0 }, { opacity: 1, offset: .035 }, { opacity: 0 }], { duration: 265 });
+      animate(flash, [
+        { opacity: 0 },
+        { opacity: .96, offset: .08 },
+        { opacity: .30, offset: .36 },
+        { opacity: 0 }
+      ], { duration: 255, easing: "ease-out" });
       animate(preview, [
         { filter: "brightness(.16) contrast(.6) saturate(0)" },
         { filter: "brightness(1.25) contrast(.72) saturate(.35)", offset: .56 },
@@ -151,9 +158,6 @@
       if (closed) return;
       const from = position(left, end, scale);
       const to = position(-border, -border, 1);
-      print.style.zIndex = "3";
-      flash.style.zIndex = "4";
-      skip.style.zIndex = "5";
       animate(camera, [{ opacity: 1 }, { opacity: 0 }], { duration: 540 });
       if (window.gsap) {
         print.style.transform = from;
