@@ -1,0 +1,140 @@
+html.polaroid-locked,
+html.polaroid-locked body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.polaroid-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  isolation: isolate;
+  overflow: hidden;
+  touch-action: none;
+  color: #f3ede4;
+  font: 500 14px/1.5 Inter, system-ui, sans-serif;
+}
+
+.polaroid-studio {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 48% 35%, #44413d, #252422 48%, #121212 95%);
+}
+
+.polaroid-camera {
+  position: absolute;
+  z-index: 2;
+  width: min(360px, 72vw, 49dvh);
+  aspect-ratio: 1.53;
+  left: 50%;
+  top: 35%;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(14px 21px 17px #0008);
+}
+
+.polaroid-camera-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.polaroid-shutter,
+.polaroid-skip {
+  cursor: pointer;
+}
+
+.polaroid-shutter {
+  position: absolute;
+  top: 24%;
+  left: 17.2%;
+  width: 13.2%;
+  aspect-ratio: 1;
+  min-width: 36px;
+  min-height: 36px;
+  transform: translate(-50%, -50%);
+  border: 2px solid #292521;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 27%, #f56b55, #ba3028 53%, #641616 92%);
+  box-shadow: 0 3px 0 #120e0c, 0 0 0 2px #b9af9a, inset 0 1px 2px #ffd8a480;
+}
+
+.polaroid-shutter:hover { filter: brightness(1.14); }
+.polaroid-shutter:active { transform: translate(-50%, -46%); }
+
+.polaroid-skip {
+  position: absolute;
+  z-index: 4;
+  right: max(18px, env(safe-area-inset-right));
+  top: max(18px, env(safe-area-inset-top));
+  border: 1px solid #ffffff45;
+  background: #171615e8;
+  color: #fff;
+  min-height: 44px;
+  padding: 0 17px;
+  border-radius: 999px;
+  font: inherit;
+}
+
+.polaroid-intro button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 5px;
+}
+
+.polaroid-prompt {
+  position: absolute;
+  z-index: 2;
+  top: calc(35% + min(128px, 26vw, 18dvh));
+  width: 100%;
+  margin: 0;
+  padding-inline: 20px;
+  text-align: center;
+  color: #eee6d6;
+  letter-spacing: .025em;
+}
+
+.polaroid-slot {
+  position: absolute;
+  left: 49.5%;
+  top: 86%;
+  width: 72%;
+  height: 1px;
+  transform: translateX(-50%);
+}
+
+.polaroid-print {
+  display: none;
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+  background: #fffaf0;
+  box-shadow: 12px 22px 35px #0009;
+  pointer-events: none;
+}
+
+.polaroid-intro.is-shooting .polaroid-print { display: block; }
+.polaroid-intro.is-shooting .polaroid-prompt { visibility: hidden; }
+
+.polaroid-preview {
+  position: absolute;
+  overflow: hidden;
+  background: #fff;
+  isolation: isolate;
+}
+
+.polaroid-preview > .polaroid-site {
+  width: 100%;
+  min-height: 100%;
+  transform: translateZ(0);
+}
+
+.polaroid-flash {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
