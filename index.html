@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=squirrel-corners" />
-  <link rel="stylesheet" href="phone-gallery.css?v=photo-box">
+  <link rel="stylesheet" href="phone-gallery.css?v=crank-viewer">
   <link rel="stylesheet" href="camera-feedback.css">
   <script defer src="camera-feedback.js?v=holga-shutter"></script>
 </head>
@@ -187,9 +187,14 @@
           </a>
         </div>
         <div class="profile-floor" aria-hidden="true"></div>
-        <div class="profile-photo-box" aria-hidden="true">
-          <span class="profile-box-lid"></span>
-          <span class="profile-box-front"></span>
+        <div class="profile-photo-viewer" aria-hidden="true">
+          <img class="profile-viewer-cabinet" src="assets/profile-photo-viewer.png" width="640" height="640" alt="" decoding="async">
+          <div class="profile-viewer-window">
+            <img class="profile-viewer-print" alt="" decoding="async">
+            <img class="profile-viewer-flap" alt="" decoding="async">
+          </div>
+          <span class="profile-viewer-axle"></span>
+          <span class="profile-crank-plane"><span class="profile-viewer-crank"></span></span>
         </div>
         <div class="profile-flight" aria-hidden="true"></div>
         <div class="profile-device-position">
@@ -311,7 +316,7 @@
   <script src="cloudinary-site.js?v=smooth-collage"></script>
   <script src="reel-ribbon.js"></script>
   <script src="script.js?v=mobile-camera-clearance"></script>
-  <script defer src="phone-gallery.js?v=photo-box"></script>
+  <script defer src="phone-gallery.js?v=crank-viewer"></script>
   <div class="gallery-squirrel" aria-hidden="true">
     <span class="squirrel-roll-shadow"></span>
     <span class="squirrel-actor">

@@ -5,7 +5,11 @@
 
   const stage = section.querySelector(".profile-studio");
   const floor = section.querySelector(".profile-floor");
-  const photoBox = section.querySelector(".profile-photo-box");
+  const viewer = section.querySelector(".profile-photo-viewer");
+  const viewerWindow = viewer.querySelector(".profile-viewer-window");
+  const viewerPrint = viewer.querySelector(".profile-viewer-print");
+  const viewerFlap = viewer.querySelector(".profile-viewer-flap");
+  let displayedFrame = -1;
   const flight = section.querySelector(".profile-flight");
   const device = section.querySelector(".profile-device");
   const positioner = section.querySelector(".profile-device-position");
@@ -103,7 +107,21 @@
     device.style.opacity = phoneProgress;
     device.style.transform = `translateY(${(1 - phoneProgress) * 44}px) scale(${.77 + .23 * phoneProgress}) rotateY(${(1 - phoneProgress) * -16}deg)`;
     floor.style.opacity = String(1 - progress * .78);
-    photoBox.style.setProperty("--box-opacity", String(1 - clamp((progress - .51) / .35)));
+    const advance = Math.max(0, (progress - .055) / .028);
+    const viewerFrame = Math.min(photos.length - 1, Math.floor(advance));
+    if (displayedFrame !== viewerFrame) {
+      const current = photos[viewerFrame];
+      const next = photos[Math.min(viewerFrame + 1, photos.length - 1)];
+      viewerFlap.src = current.thumbnail || current.url;
+      viewerPrint.src = next.thumbnail || next.url;
+      displayedFrame = viewerFrame;
+    }
+    const flip = viewerFrame === photos.length - 1 ? 0 : clamp(((advance % 1) - .3) / .65);
+    const crank = Math.min(advance, photos.length) * 112 - 12;
+    viewer.style.setProperty("--viewer-flap", `${-180 * flip}deg`);
+    viewer.style.setProperty("--viewer-crank", `${crank}deg`);
+    viewer.style.setProperty("--viewer-grip", `${-crank}deg`);
+    viewer.style.opacity = String(1 - clamp((progress - .62) / .25));
     setDocked(progress >= .955);
     if (docked) return;
 
@@ -111,17 +129,19 @@
     items.forEach(({ tile }, i) => {
       const scatter = Math.sin(i * 4.73);
       const startX = tray.x + scatter * size * .075;
-      const startY = tray.y + i * size * .012;
-      const pose = clamp((progress - .075 - i * .012) / .64);
+      const startY = tray.y;
+      const pose = clamp((progress - .055 - i * .028) / .36);
       const ease = pose * pose * (3 - 2 * pose);
       const arc = Math.sin(Math.PI * pose);
       const target = targets[i];
       const sweep = Math.sin(pose * Math.PI * 2 + i * .34) * arc;
       const x = mix(startX, target.x, ease) + sweep * Math.min(75, width * .09);
       const y = mix(startY, target.y, ease) - arc * Math.min(height * .27, 190);
-      const scale = mix(.88, target.size / size, ease);
-      tile.style.transform = `translate3d(${x - size / 2}px,${y - size / 2}px,0) scale(${scale}) perspective(530px) rotateX(${mix(36, 0, ease)}deg) rotateZ(${scatter * 10 * (1 - ease) + arc * 22 * scatter}deg)`;
-      tile.style.opacity = String(1 - clamp((pose - (target.clipped ? .72 : .92)) / (target.clipped ? .22 : .08)) * (target.clipped ? 1 : clamp((progress - .88) / .075)));
+      const scale = mix(.96, target.size / size, ease);
+      tile.style.transform = `translate3d(${x - size / 2}px,${y - size / 2}px,0) scale(${scale}) perspective(530px) rotateX(${arc * 22}deg) rotateZ(${scatter * 10 * (1 - ease) + arc * 22 * scatter}deg)`;
+      const emergence = clamp(pose / .11);
+      const fade = clamp((pose - (target.clipped ? .72 : .92)) / (target.clipped ? .22 : .08));
+      tile.style.opacity = String(emergence * (1 - fade * (target.clipped ? 1 : clamp((progress - .88) / .075))));
       tile.style.zIndex = String(25 - i + Math.round(arc * 22));
     });
 
@@ -145,8 +165,8 @@
     const width = stage.clientWidth;
     const height = stage.clientHeight;
     if (!width || !height) return;
-    const trayBounds = photoBox.getBoundingClientRect();
-    const size = Math.round(Math.min(trayBounds.width * .71, 168));
+    const trayBounds = viewerWindow.getBoundingClientRect();
+    const size = Math.round(Math.min(trayBounds.width, 168));
     stage.style.setProperty("--tile-size", `${size}px`);
     const previousTransform = device.style.transform;
     const previousScroll = display.scrollTop;
@@ -156,7 +176,7 @@
     const boundary = display.getBoundingClientRect();
     const tray = {
       x: trayBounds.left + trayBounds.width * .50 - origin.left,
-      y: trayBounds.top + trayBounds.height * .33 - origin.top,
+      y: trayBounds.top + trayBounds.height * .50 - origin.top,
     };
     const targets = items.map(({ button }) => {
       const rect = button.getBoundingClientRect();
