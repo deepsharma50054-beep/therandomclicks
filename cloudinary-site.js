@@ -18,7 +18,11 @@
     return image;
   };
 
-  const albumUrl = (album) => "collection.html?" + new URLSearchParams({ collection: album.id });
+  const albumUrl = (album, from) => {
+    const query = new URLSearchParams({ collection: album.id });
+    if (from) query.set("from", from);
+    return "collection.html?" + query;
+  };
   const filterValue = (id) => "album:" + id;
   const photos = albums.flatMap((album) => album.photos.map((photo) => ({ ...photo, album })));
 
@@ -96,7 +100,7 @@
     function buildCards(selection) {
       return selection.map((photo, index) => {
         const card = element("a", "art-card shuffle-print");
-        card.href = albumUrl(photo.album);
+        card.href = albumUrl(photo.album, "photo-strip");
         // Five columns per group, with two differently sized frames per row.
         const group = Math.floor(index / 6);
         const slot = index % 6;
@@ -254,7 +258,7 @@
     const slides = document.createDocumentFragment();
     for (const photo of shuffledPhotos) {
       const card = element("a", "slide-card");
-      card.href = albumUrl(photo.album);
+      card.href = albumUrl(photo.album, "reel");
       card.setAttribute("aria-label", `Open ${photo.album.title} album`);
       card.append(photoImage(photo));
       slides.append(card);

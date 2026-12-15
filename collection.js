@@ -230,6 +230,15 @@ const collections = {
 };
 
 const params = new URLSearchParams(window.location.search);
+const backLink = document.querySelector(".back-link");
+const source = params.get("from");
+if (backLink && source === "reel") {
+  backLink.href = "index.html#featured-reel";
+  backLink.textContent = "← Back to the Reel";
+} else if (backLink && source === "photo-strip") {
+  backLink.href = "index.html#photo-strip";
+  backLink.textContent = "← Back to the Photo Strip";
+}
 const key = params.get("collection") || "mountains";
 const albums = window.cloudinaryAlbums;
 const album = Array.isArray(albums)
