@@ -144,11 +144,14 @@
 .profile-identity { display: flex; align-items: center; gap: 9px; }
 .profile-avatar { width: 43px; height: 43px; border-radius: 50%; object-fit: cover; border: 2px solid #b47b57; }
 .profile-identity strong { display: block; font-size: .81rem; }
-.profile-identity span, .profile-bio { font-size: .65rem; color: #5b504a; }
+.profile-handle, .profile-bio { font-size: .65rem; color: #5b504a; }
 .profile-bio { margin-top: 7px; }
 .profile-counts { display: flex; gap: 12px; margin-top: 8px; font-size: .62rem; }
 .profile-actions { display: flex; gap: 5px; margin-top: 8px; }
-.profile-actions button {
+.profile-handle { display: inline-block; text-decoration: underline; text-underline-offset: 2px; }
+.profile-actions a {
+  display: grid;
+  place-items: center;
   flex: 1;
   min-height: 31px;
   border: 1px solid #ac9483;
@@ -158,7 +161,7 @@
   font-size: .68rem;
   cursor: pointer;
 }
-.profile-actions button:first-child { background: #503324; color: #fff; }
+.profile-actions a:first-child { background: #503324; color: #fff; }
 
 .profile-highlights { display: flex; gap: 6px; margin-top: 8px; }
 .profile-highlights button {
@@ -204,7 +207,6 @@
 .profile-lightbox::backdrop { background: #0e0e12c9; }
 .profile-lightbox img { max-height: 68svh; width: auto; max-width: 100%; object-fit: contain; }
 .profile-lightbox button, .profile-lightbox a { display: inline-block; margin: 8px 10px 0 0; padding: 7px 12px; border: 1px solid #aa8c77; border-radius: 6px; color: #3c2b20; background: #f9f8f5; cursor: pointer; }
-.profile-lightbox textarea { width: min(72vw, 350px); display: block; padding: 8px; }
 .profile-lightbox [hidden] { display: none; }
 
 @media (max-height: 660px) {

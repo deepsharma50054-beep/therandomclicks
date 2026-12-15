@@ -13,7 +13,6 @@
   const hint = section.querySelector(".profile-hint");
   const dialog = section.querySelector(".profile-lightbox");
   const detail = dialog.querySelector(".profile-detail");
-  const message = dialog.querySelector(".profile-message");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const photos = [];
   const seen = new Set();
@@ -27,7 +26,6 @@
   }
 
   function showPhoto(photo) {
-    message.hidden = true;
     detail.hidden = false;
     const image = detail.querySelector("img");
     image.src = photo.url || photo.thumbnail;
@@ -74,29 +72,6 @@
     button.append(photoImage(album.photos[0]), album.title);
     button.addEventListener("click", () => showPhoto({ ...album.photos[0], album }));
     highlights.append(button);
-  });
-  section.querySelector(".profile-post-count").textContent = photos.length;
-  section.querySelector(".profile-album-count").textContent = albums.length;
-  const follow = section.querySelector(".profile-follow");
-  follow.addEventListener("click", () => {
-    const pressed = follow.getAttribute("aria-pressed") === "true";
-    follow.setAttribute("aria-pressed", String(!pressed));
-    follow.textContent = pressed ? "Follow" : "Following";
-  });
-  section.querySelector(".profile-message-button").addEventListener("click", () => {
-    detail.hidden = true;
-    message.hidden = false;
-    dialog.showModal();
-  });
-  message.querySelector("button").addEventListener("click", async () => {
-    const input = message.querySelector("textarea");
-    try {
-      await navigator.clipboard.writeText(input.value);
-      message.querySelector("[role=status]").textContent = "Draft copied.";
-    } catch {
-      input.select();
-      message.querySelector("[role=status]").textContent = "Draft selected for copying.";
-    }
   });
   dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
 
