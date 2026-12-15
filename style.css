@@ -1958,3 +1958,10 @@ body:has(.is-scroll-collage) { overflow-x: clip; }
 
   .gallery-squirrel { width: clamp(58px, 16vw, 72px); }
 }
+
+
+#gallery,
+#locations { background: #fff; }
+
+#gallery.light-section::before,
+#locations.light-section::before { content: none; }
