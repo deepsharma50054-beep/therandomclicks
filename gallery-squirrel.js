@@ -25,7 +25,7 @@
   let idleTimer = 0;
   let chirpTimer = 0;
   let escape = null;
-  let escapeScroll = null;
+  let hoverRest = false;
   let perchSide = 1;
   let audio = null;
   let idleDistance = 0;
@@ -145,7 +145,7 @@
 
   function settleOnPause() {
     idleTimer = 0;
-    if (motion.matches || escapeScroll !== null || !measure(target)) return;
+    if (motion.matches || escape || !measure(target)) return;
     if (flight) {
       idleTimer = setTimeout(settleOnPause, 100);
       return;
@@ -159,39 +159,74 @@
     chirpTimer = setTimeout(chirp, 820);
   }
 
+  function dodgePath(cursor) {
+    const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+    const perches = [];
+    for (const element of nearby) {
+      for (const side of [-1, 1]) {
+        const point = measure(element, side);
+        if (point && distance(point, cursor) > 100) perches.push({ point, element, side });
+      }
+    }
+    const margin = sprite.offsetWidth * .62;
+    const away = cursor.x < innerWidth / 2 ? innerWidth - margin : margin;
+    const path = [];
+    let from = position;
+    for (let hop = 0; hop < 2; hop++) {
+      const ideal = Math.min(innerWidth * .28, 370);
+      const choices = perches.filter(({ point }) => distance(point, from) > 68);
+      const score = ({ point }) => Math.abs(distance(point, from) - ideal)
+        + Math.max(0, distance(from, cursor) - distance(point, cursor)) * .8;
+      const next = choices.reduce((best, candidate) => !best || score(candidate) < score(best) ? candidate : best, null)
+        || { point: { x: hop ? away * .72 + innerWidth * .14 : away, y: from.y } };
+      path.push(next);
+      from = next.point;
+    }
+    return path;
+  }
+
   function startle(event) {
-    if (event.pointerType === "touch" || !position || escapeScroll !== null ||
+    if (event.pointerType === "touch" || !position || escape ||
         motion.matches || !sprite.classList.contains("is-visible")) return;
     clearTimeout(idleTimer);
     clearTimeout(lookTimer);
     clearTimeout(chirpTimer);
+    escape = { path: dodgePath({ x: event.clientX, y: event.clientY }), index: 0, from: position, time: performance.now() };
     unlockChirp();
     if (audio?.state === "running") chirp(true);
     else if (audio) audio.resume().then(() => { if (escape) chirp(true); }).catch(() => {});
     target = flight = null;
+    hoverRest = false;
     idleDistance = 0;
-    escapeScroll = window.scrollY;
-    facing = position.x < innerWidth / 2 ? -1 : 1;
-    const edge = facing < 0 ? -sprite.offsetWidth : innerWidth + sprite.offsetWidth;
-    escape = { from: position, edge, time: performance.now() };
     sprite.classList.remove("is-perched-idle", "is-resting");
     sprite.classList.add("is-fleeing");
     schedule();
   }
 
   function paintEscape(now) {
-    const t = clamp((now - escape.time) / 410, 0, 1);
-    if (t >= 1) {
-      escape = position = null;
-      sprite.classList.remove("is-visible", "is-fleeing");
-      return;
-    }
-    const stride = (t * 3) % 1;
+    const destination = escape.path[escape.index];
+    const end = measure(destination.element, destination.side) || destination.point;
+    const t = clamp((now - escape.time) / 330, 0, 1);
+    if (Math.abs(end.x - escape.from.x) > 8) facing = Math.sign(end.x - escape.from.x);
     landAt({
-      x: escape.from.x + (escape.edge - escape.from.x) * t ** 1.28,
-      y: Math.max(phoneFootClearance, escape.from.y - 17 * Math.sin(stride * Math.PI)),
-    }, stride < .3 ? "push" : stride < .67 ? "leap" : "tuck");
-    schedule();
+      x: escape.from.x + (end.x - escape.from.x) * t,
+      y: Math.max(phoneFootClearance, escape.from.y + (end.y - escape.from.y) * t - 144 * t * (1 - t)),
+    }, t < .21 ? "push" : t < .59 ? "leap" : t < .91 ? "tuck" : "perch");
+    if (t < 1) {
+      schedule();
+    } else if (escape.index + 1 < escape.path.length) {
+      escape.index++;
+      escape.from = end;
+      escape.time = now;
+      schedule();
+    } else {
+      escape = null;
+      hoverRest = true;
+      target = destination.element || null;
+      perchSide = destination.side || direction;
+      sprite.classList.remove("is-fleeing");
+      sprite.classList.add("is-resting");
+    }
   }
 
   function paint(now) {
@@ -201,7 +236,7 @@
       paintEscape(now);
       return;
     }
-    if (escapeScroll !== null) return;
+    if (hoverRest) return;
     const perch = measure(target);
     if (flight && !perch) flight = null;
 
@@ -255,8 +290,8 @@
     const delta = next - lastScroll;
     lastScroll = next;
     if (!delta || motion.matches) return;
-    if (!escape && escapeScroll !== null && Math.abs(next - escapeScroll) >= 100) escapeScroll = null;
-    if (escapeScroll !== null) return;
+    if (escape) return;
+    hoverRest = false;
     sprite.classList.remove("is-perched-idle");
     clearTimeout(chirpTimer);
     idleDistance += Math.abs(delta);
@@ -272,7 +307,8 @@
     clearTimeout(lookTimer);
     clearTimeout(idleTimer);
     clearTimeout(chirpTimer);
-    escape = escapeScroll = null;
+    escape = null;
+    hoverRest = false;
     idleDistance = 0;
     sprite.classList.remove("is-perched-idle", "is-fleeing");
     observer.disconnect();
