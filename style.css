@@ -1875,11 +1875,11 @@ body:has(.is-scroll-collage) { overflow-x: clip; }
   filter: drop-shadow(0 3px 2px #211a1744);
   transition: opacity .1s linear;
 }
-.gallery-squirrel > img { opacity: 0; transition: opacity 55ms linear; }
-.gallery-squirrel[data-pose="perch"] > .squirrel-perch,
-.gallery-squirrel[data-pose="push"] > .squirrel-push,
-.gallery-squirrel[data-pose="leap"] > .squirrel-leap,
-.gallery-squirrel[data-pose="tuck"] > .squirrel-tuck { opacity: 1; }
+.squirrel-actor > img { opacity: 0; transition: opacity 55ms linear; }
+.gallery-squirrel[data-pose="perch"] .squirrel-perch,
+.gallery-squirrel[data-pose="push"] .squirrel-push,
+.gallery-squirrel[data-pose="leap"] .squirrel-leap,
+.gallery-squirrel[data-pose="tuck"] .squirrel-tuck { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   .gallery-squirrel { display: none; }
 }
@@ -1899,7 +1899,7 @@ body:has(.is-scroll-collage) { overflow-x: clip; }
   filter: none;
 }
 
-.gallery-squirrel.is-resting[data-pose="perch"] > .squirrel-perch {
+.gallery-squirrel.is-resting[data-pose="perch"] .squirrel-perch {
   opacity: 0;
   transition: opacity 130ms ease;
 }
@@ -1965,3 +1965,40 @@ body:has(.is-scroll-collage) { overflow-x: clip; }
 
 #gallery.light-section::before,
 #locations.light-section::before { content: none; }
+
+
+.squirrel-actor {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform-origin: 57% 82%;
+}
+
+.gallery-squirrel .squirrel-tail { display: none; }
+.gallery-squirrel.is-center-idle .squirrel-tail {
+  display: block;
+  mask-image: linear-gradient(to right, #000 39%, transparent 51%);
+  transform-origin: 48% 76%;
+  animation: squirrel-tail-flick 2.8s ease-in-out .2s infinite;
+}
+.gallery-squirrel.is-center-idle .squirrel-face {
+  mask-image: linear-gradient(to right, transparent 39%, #000 51%);
+}
+.gallery-squirrel.is-center-idle .squirrel-actor {
+  animation: squirrel-tumble .82s cubic-bezier(.35,.04,.24,1) .48s both;
+}
+
+@keyframes squirrel-tail-flick {
+  0%, 28%, 100% { transform: rotate(0deg); }
+  7% { transform: rotate(-10deg); }
+  15% { transform: rotate(6deg); }
+  21% { transform: rotate(-4deg); }
+}
+
+@keyframes squirrel-tumble {
+  0% { transform: none; }
+  18% { transform: translateY(2px) rotate(-9deg) scale(1.04, .93); }
+  57% { transform: translate(12px, -18px) rotate(185deg) scale(.94); }
+  84% { transform: translateY(-1px) rotate(369deg) scale(1.04, .94); }
+  100% { transform: rotate(360deg); }
+}
