@@ -161,7 +161,12 @@
   font-size: .68rem;
   cursor: pointer;
 }
-.profile-actions a:first-child { background: #503324; color: #fff; }
+.profile-actions .profile-follow {
+  background: var(--accent, #0071e3);
+  border-color: var(--accent, #0071e3);
+  color: #fff;
+}
+.profile-actions .profile-follow:hover { background: #005fc0; }
 
 .profile-highlights { display: flex; gap: 6px; margin-top: 8px; }
 .profile-highlights button {
