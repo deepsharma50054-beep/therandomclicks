@@ -13,7 +13,7 @@
   <script defer src="camera-feedback.js?v=holga-shutter"></script>
   <link rel="stylesheet" href="polaroid-intro.css?v=reference-camera">
   <script defer src="polaroid-intro.js?v=reference-camera"></script>
-  <link rel="stylesheet" href="squirrel-polaroid.css?v=neck-camera">
+  <link rel="stylesheet" href="squirrel-polaroid.css?v=shoulder-strap">
 </head>
 <body>
   <div class="polaroid-intro" id="polaroidIntro" role="dialog" aria-modal="true" aria-label="Polaroid entrance" hidden>
@@ -382,9 +382,15 @@
               <stop offset="1" stop-color="#080909"/>
             </radialGradient>
           </defs>
-          <path d="M28 5q9-4 17 1l-5 41m-23 1L28 5" fill="none" stroke="#140e0d" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="m28 7-10 40M44 8l-5 38" fill="none" stroke="#b09376" stroke-opacity=".68" stroke-width="1"/>
-          <g transform="rotate(12 30 56)">
+          <g class="squirrel-strap-side">
+            <path d="M33 3Q40 0 47 5Q44 20 39 44M17 46Q21 24 33 3" fill="none" stroke="#150f0c" stroke-width="4.2" stroke-linecap="round"/>
+            <path d="M32 7Q22 27 18 42M46 8Q42 24 40 36" fill="none" stroke="#8f755e" stroke-width="1" stroke-linecap="round"/>
+          </g>
+          <g class="squirrel-strap-front">
+            <path d="M9 14Q7 23 12 33L17 48M51 14Q54 23 48 34L42 48" fill="none" stroke="#251b14" stroke-width="4.4" stroke-linecap="round"/>
+            <path d="M9.7 17Q8.7 23 13 34L16 43M51 17Q52 24 47 34L44 42" fill="none" stroke="#92755f" stroke-width="1.1" stroke-linecap="round"/>
+          </g>
+          <g class="squirrel-camera-body" transform="rotate(12 30 56)">
             <rect x="13" y="44" width="32" height="25" rx="3" fill="#201d19" stroke="#100e0c" stroke-width="1.3"/>
             <path d="M13 48q0-4 3-4h6l2-4h12l2 4h4q3 0 3 4v3H13z" fill="url(#squirrel-camera-metal)"/>
             <rect x="13.5" y="65" width="31" height="3.5" rx="1.4" fill="url(#squirrel-camera-metal)"/>

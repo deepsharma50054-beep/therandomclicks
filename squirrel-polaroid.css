@@ -46,11 +46,16 @@
 .gallery-squirrel[data-pose="push"] .squirrel-neck-camera { left: 63%; top: 25%; transform: rotate(14deg); }
 .gallery-squirrel[data-pose="leap"] .squirrel-neck-camera { left: 65%; top: 36%; transform: rotate(23deg); }
 .gallery-squirrel[data-pose="tuck"] .squirrel-neck-camera { left: 63%; top: 45%; transform: rotate(-9deg); }
+.squirrel-strap-front { display: none; }
+.gallery-squirrel.is-resting .squirrel-strap-front { display: inline; }
+.gallery-squirrel.is-resting .squirrel-strap-side { display: none; }
 .gallery-squirrel.is-resting .squirrel-camera-rig { transform: none; }
+.gallery-squirrel.is-resting .squirrel-camera-body { transform: rotate(-7deg); transform-origin: 30px 56px; }
 .gallery-squirrel.is-resting .squirrel-neck-camera {
-  left: 53%;
+  width: 28%;
+  left: 49%;
   top: 32%;
-  transform: rotate(-6deg);
+  transform: rotate(-5deg);
 }
 
 .squirrel-print-dialog {
