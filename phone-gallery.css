@@ -5,7 +5,7 @@
 }
 
 .profile-gallery[hidden] { display: none; }
-.profile-gallery.is-scrubbing { min-height: calc(315svh - var(--studio-header)); }
+.profile-gallery.is-scrubbing { min-height: calc(249svh - var(--studio-header)); }
 
 .profile-studio {
   position: relative;

@@ -95,7 +95,7 @@
     if (!shape || motion.matches) return;
     const box = section.getBoundingClientRect();
     const top = parseFloat(getComputedStyle(stage).top);
-    const runway = (section.offsetHeight - stage.offsetHeight) * .63;
+    const runway = (section.offsetHeight - stage.offsetHeight) * .91;
     const progress = clamp((top - box.top) / Math.max(1, runway));
     const arrival = clamp((progress - .24) / .65);
     const phoneProgress = 1 - (1 - arrival) ** 3;
