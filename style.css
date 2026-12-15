@@ -2074,6 +2074,4 @@ body:has(.is-scroll-collage) { overflow-x: clip; }
   80%, 91% { opacity: 1; }
 }
 
-@media (any-hover: hover) {
-  .gallery-squirrel.is-visible:not(.is-fleeing) { pointer-events: auto; }
-}
+.gallery-squirrel.is-visible:not(.is-fleeing) { pointer-events: auto; }
