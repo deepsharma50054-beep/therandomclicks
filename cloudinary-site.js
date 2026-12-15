@@ -89,6 +89,9 @@
     const viewport = section.querySelector(".shuffle-window");
     let frame = 0;
     let offset = 0;
+    let targetOffset = 0;
+    let lastFrame = 0;
+    let needsUpdate = false;
 
     function buildCards(selection) {
       return selection.map((photo, index) => {
@@ -119,16 +122,45 @@
       };
     }
 
-    function paint() {
-      frame = 0;
+    function updateTarget() {
       const { start, duration, travel } = metrics();
       const progress = Math.max(0, Math.min(1, (window.scrollY - start) / duration));
-      offset = -travel * (1 - progress);
-      grid.style.setProperty("--collage-offset", `${offset}px`);
+      targetOffset = -travel * (1 - progress);
       updateArrows(progress);
     }
 
+    function positionCollage() {
+      grid.style.setProperty("--collage-offset", `${offset}px`);
+    }
+
+    function drawImmediately() {
+      updateTarget();
+      offset = targetOffset;
+      lastFrame = 0;
+      positionCollage();
+    }
+
+    function paint(time) {
+      frame = 0;
+      if (!section.classList.contains("is-scroll-collage")) {
+        lastFrame = 0;
+        return;
+      }
+      if (needsUpdate) {
+        needsUpdate = false;
+        updateTarget();
+      }
+      const elapsed = lastFrame ? Math.min(time - lastFrame, 50) : 16;
+      lastFrame = time;
+      offset += (targetOffset - offset) * (1 - Math.exp(-elapsed / 88));
+      if (Math.abs(targetOffset - offset) < .65) offset = targetOffset;
+      positionCollage();
+      if (offset !== targetOffset) frame = requestAnimationFrame(paint);
+      else lastFrame = 0;
+    }
+
     function schedule() {
+      needsUpdate = true;
       if (!frame && section.classList.contains("is-scroll-collage")) frame = requestAnimationFrame(paint);
     }
 
@@ -155,7 +187,7 @@
         updateManualArrows();
       } else if (full) {
         viewport.scrollLeft = 0;
-        paint();
+        drawImmediately();
       }
     }
 
@@ -176,7 +208,7 @@
     configure();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", () => {
-      schedule();
+      if (section.classList.contains("is-scroll-collage")) drawImmediately();
       updateManualArrows();
     });
     viewport.addEventListener("scroll", updateManualArrows, { passive: true });
@@ -209,7 +241,7 @@
       const desired = windowBox.left + windowBox.width / 2 - center;
       const progress = Math.max(0, Math.min(1, 1 + desired / travel));
       window.scrollTo({ top: start + progress * duration, behavior: "instant" });
-      paint();
+      drawImmediately();
     });
 
   }
