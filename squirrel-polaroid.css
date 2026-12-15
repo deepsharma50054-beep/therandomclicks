@@ -23,18 +23,34 @@
 
 .gallery-squirrel .squirrel-catch[data-side="right"] { right: auto; left: 72%; }
 
-.squirrel-catch::before {
-  content: "";
+.squirrel-camera-rig {
   position: absolute;
-  bottom: -8px;
-  right: -12px;
-  width: 17px;
-  height: 13px;
-  background: radial-gradient(circle at 57% 50%, #354b50 0 21%, #171717 23% 37%, #999184 39% 44%, transparent 46%), linear-gradient(#a9a294 28%, #2a2825 29% 82%, #5c554e 83%);
-  border: 1px solid #1a1816;
-  border-radius: 3px;
-  transform: rotate(-17deg);
-  box-shadow: 0 2px 3px #0006;
+  inset: 0;
+  transform-origin: 50% 88%;
+  transform: rotate(var(--squirrel-tilt, 0deg))
+             scale(calc(var(--squirrel-facing, 1) * var(--squirrel-stretch, 1)),
+                   var(--squirrel-compression, 1));
+  pointer-events: none;
+}
+
+.squirrel-neck-camera {
+  position: absolute;
+  width: 24%;
+  left: 65%;
+  top: 39%;
+  overflow: visible;
+  filter: drop-shadow(0 1px 1px #201007aa);
+  transform-origin: 48% 6%;
+}
+
+.gallery-squirrel[data-pose="push"] .squirrel-neck-camera { left: 63%; top: 25%; transform: rotate(14deg); }
+.gallery-squirrel[data-pose="leap"] .squirrel-neck-camera { left: 65%; top: 36%; transform: rotate(23deg); }
+.gallery-squirrel[data-pose="tuck"] .squirrel-neck-camera { left: 63%; top: 45%; transform: rotate(-9deg); }
+.gallery-squirrel.is-resting .squirrel-camera-rig { transform: none; }
+.gallery-squirrel.is-resting .squirrel-neck-camera {
+  left: 53%;
+  top: 32%;
+  transform: rotate(-6deg);
 }
 
 .squirrel-print-dialog {
