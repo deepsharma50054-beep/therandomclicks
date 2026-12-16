@@ -293,6 +293,58 @@
     ctx.restore();
   }
 
+  const auroraCanvas = document.createElement('canvas');
+  auroraCanvas.width = 800;
+  auroraCanvas.height = 220;
+  const aurora = auroraCanvas.getContext('2d');
+
+  function drawAurora(time, intensity) {
+    if (intensity <= 0 || !aurora) return;
+    aurora.clearRect(0, 0, 800, 220);
+    aurora.globalCompositeOperation = 'lighter';
+
+    for (let ribbon = 0; ribbon < 3; ribbon++) {
+      for (let column = 0; column < 800; column += 2) {
+        const u = column / 800;
+        const fold = Math.sin(u * 13 + time * .19 + ribbon);
+        const shimmer = .65 + .35 * Math.sin(u * 59 - time * .64 + ribbon);
+        const edge = 113 + ribbon * 26 - u * 65 + fold * 28 + 8 * Math.sin(u * 29 - time * .34);
+        const height = 39 + 38 * (.5 + .5 * fold);
+        const fade = Math.sin(Math.PI * u) ** .7 * shimmer;
+        const gradient = aurora.createLinearGradient(0, edge - height, 0, edge + 5);
+        gradient.addColorStop(0, 'transparent');
+        gradient.addColorStop(.29, 'rgba(151,76,231,.22)');
+        gradient.addColorStop(.66, 'rgba(49,225,180,.43)');
+        gradient.addColorStop(.89, 'rgba(115,255,159,.8)');
+        gradient.addColorStop(1, 'transparent');
+        aurora.globalAlpha = fade * (1 - ribbon * .17);
+        aurora.fillStyle = gradient;
+        aurora.fillRect(column, edge - height, 2, height + 5);
+      }
+    }
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    ctx.globalAlpha = intensity;
+    ctx.drawImage(auroraCanvas, 0, 0, w, h * .48);
+    ctx.beginPath();
+    ctx.rect(0, water, w, h - water);
+    ctx.clip();
+
+    // Mirror the current sky texture. Surface slopes break it into shifting bands.
+    const reflectionDepth = h - water;
+    for (let row = 0; row < reflectionDepth; row += 2) {
+      const distance = row / reflectionDepth;
+      const y = water + row;
+      const slope = sample(w * .55, y + dy) - sample(w * .55, y - dy);
+      const offset = Math.sin(row * .39 - time * 2.1) * (2 + distance * 11) + 7 * Math.tanh(slope);
+      const sourceY = Math.max(0, 217 - distance * 220);
+      ctx.globalAlpha = intensity * (.46 - .27 * distance) * (.6 + .4 * Math.sin(row * .9 + time * 2) ** 2);
+      ctx.drawImage(auroraCanvas, 0, sourceY, 800, 2, offset, y, w, 2);
+    }
+    ctx.restore();
+  }
+
   function draw() {
     if (!w || !h || !pixels) return;
     const t = clock;
@@ -308,6 +360,8 @@
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     const warmth = 1-night;
+    const auroraStrength = Math.max(0, (night - .65) / .35) ** 1.4;
+    drawAurora(t, auroraStrength);
     glow(sunX,sunY,radius*5,'rgba(255,124,39,'+(.2*warmth)+')');
     glow(x*w,y*h,Math.min(w,h)*.32,'rgba(255,199,151,.14)');
     // A cool lunar disc replaces the warm glare at the same point on the ridge.
@@ -337,7 +391,7 @@
       ctx.stroke();
     }
     // Wind-driven ripples get wider toward the foreground.
-    ctx.fillStyle = `rgb(${255-81*night},${213-6*night},${138+117*night})`;
+    ctx.fillStyle = `rgb(${255-81*night-42*auroraStrength},${213-6*night+39*auroraStrength},${138+117*night-28*auroraStrength})`;
     for (const wave of waves) {
       const pulse = Math.sin(t*(1.4+wave.width)+wave.phase);
       const spread = .045 + wave.y*.13;
