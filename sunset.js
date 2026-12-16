@@ -65,6 +65,7 @@
     sunY = water - height*.325;
     radius = height * .046;
     swimY = water + Math.min(48, (clearEdge-water)*.54);
+    resetLake();
     const imageEnd = water + height*.267;
     sky.style.setProperty('--image-end', imageEnd+'px');
     const edge = Math.max(0,sunX-height*.777);
@@ -82,118 +83,159 @@
     ctx.fillRect(cx-r,cy-r,2*r,2*r);
   }
 
-  // Draw the mallard in local coordinates, with the waterline at y = 0.
-  const duck = document.createElement('canvas');
-  duck.width = 320;
-  duck.height = 144;
-  const pen = duck.getContext('2d');
-  const rings = [];
-  let lastRipple = -1, swimY;
-  function ripple(px, py) {
-    if (rings.length >= 10) rings.shift();
-    rings.push({px,py,start:clock});
+  // Use the photographer's mallard as a texture. Coordinates are in its 960 x 540 source.
+  const mallard = new Image();
+  const silhouette = new Path2D(`
+    M94 255 L131 261 Q131 240 140 236 L119 228
+    Q139 222 181 223 C304 219 423 141 526 223
+    Q511 187 532 143 Q555 100 600 113 Q631 119 653 158
+    Q668 181 698 193 Q728 203 727 215 Q703 218 643 202
+    L614 216 Q615 222 630 229 Q659 245 661 285
+    Q645 311 536 321 Q454 332 294 319 L162 312 L124 278 Z
+    M143 261 Q138 239 156 239 Q150 247 152 262 Z
+    M161 260 Q157 240 178 245 Z`);
+  const birdImage = document.createElement('canvas');
+  birdImage.width = 640;
+  birdImage.height = 222;
+  const brush = birdImage.getContext('2d');
+  let ready = false;
+  mallard.onload = () => {
+    brush.translate(-90,-107);
+    brush.clip(silhouette,'evenodd');
+    brush.drawImage(mallard,0,0,960,540);
+    ready = true;
+    draw();
+  };
+  mallard.src = 'assets/lake-mallard.jpg';
+
+  // Damped 2D wave equation in lake coordinates. One duck length spans 34 cells.
+  // The camera foreshortens distance across the surface, not the wave speed.
+  const projection = .23, step = 1/60, cells = 34;
+  const sheet = document.createElement('canvas');
+  const waveContext = sheet.getContext('2d');
+  let swimY, length, dx, dy, cols, rows, elevation, velocity, pixels, damping;
+  let position = .63, speed = .49, elapsed = 0, phase = 0, accumulator = 0;
+  let lastRipple = -1, depth = 0;
+
+  function resetLake() {
+    length = small ? Math.min(85,w*.195) : Math.min(133,Math.max(90,w*.082));
+    dx = length/cells;
+    dy = dx*projection;
+    cols = Math.ceil(w/dx)+2;
+    rows = Math.ceil(Math.min(h-water,swimY-water+length*.6)/dy)+2;
+    sheet.width=cols;
+    sheet.height=rows;
+    pixels=waveContext.createImageData(cols,rows);
+    elevation=new Float32Array(cols*rows);
+    velocity=new Float32Array(cols*rows);
+    damping=new Float32Array(cols*rows);
+    for (let i=0;i<damping.length;i++) {
+      const x=i%cols, y=Math.floor(i/cols);
+      const edge=Math.min(x,y,cols-x-1,rows-y-1);
+      damping[i]=.981-.24*Math.max(0,1-edge/10)**2;
+    }
+    depth = swimY;
+  }
+
+  // Localized displacement with a compensating outer ring to conserve volume.
+  function impulse(x,y,r,strength) {
+    const cx=x/dx, cy=(y-water)/dy;
+    for (let j=Math.max(1,Math.floor(cy-3*r)); j<=Math.min(rows-2,cy+3*r); j++) {
+      for (let i=Math.max(1,Math.floor(cx-3*r)); i<=Math.min(cols-2,cx+3*r); i++) {
+        const d=((i-cx)**2+(j-cy)**2)/(2*r*r);
+        velocity[j*cols+i]+=strength*(1-d)*Math.exp(-d);
+      }
+    }
   }
   function disturb(e) {
-    if (!playing || e.target.closest('input,select,button,a,.hero-topbar,.hero-content')) return;
-    const box = sky.getBoundingClientRect();
-    const py = e.clientY - box.top;
-    if (py < water || py > h || clock-lastRipple < .16) return;
-    lastRipple = clock;
-    ripple(e.clientX-box.left,py);
+    if (!playing || !velocity || e.target.closest('input,select,button,a,.hero-topbar,.hero-content')) return;
+    const rect=sky.getBoundingClientRect();
+    const py=e.clientY-rect.top;
+    if (py<water || py>h || clock-lastRipple<.13) return;
+    lastRipple=clock;
+    impulse(e.clientX-rect.left,py,2.6,2.2);
   }
   hero.addEventListener('pointerdown',disturb,{passive:true});
   hero.addEventListener('pointermove',disturb,{passive:true});
 
-  function mallard(t, facing, dip, rim) {
-    pen.setTransform(2,0,0,2,140,140);
-    pen.clearRect(-70,-70,160,72);
-    const side = Math.abs(facing);
-    const body = pen.createLinearGradient(0,-26,0,0);
-    body.addColorStop(0,'#786356');
-    body.addColorStop(.46,'#413938');
-    body.addColorStop(1,'#13151b');
-    function shape(path,color,edge) {
-      pen.fillStyle=color;
-      pen.fill(path);
-      if (edge) {
-        pen.strokeStyle=edge;
-        pen.lineWidth=1.25;
-        pen.stroke(path);
+  function simulate() {
+    elapsed+=step;
+    const pace=.82+.21*Math.sin(elapsed*1.18);
+    const previous=phase;
+    phase+=step*pace*tau;
+    // Alternating submerged kicks, with quadratic drag between strokes.
+    const kick=Math.floor(phase/Math.PI)!==Math.floor(previous/Math.PI);
+    if (kick) speed+=.17*pace;
+    speed-=step*1.18*speed*speed;
+    position+=step*speed*length/w;
+    if (position>1+length*.6/w) position=-length*.6/w;
+    depth=swimY+length*.047*Math.sin(elapsed*.71);
+    if (ready) {
+      const px=position*w;
+      const pressure=speed*speed;
+      impulse(px+.35*length,depth,3.1,.44*pressure);
+      impulse(px-.29*length,depth,3.6,-.29*pressure);
+      if (kick) impulse(px-.26*length,depth+Math.sign(Math.cos(phase))*length*.034,2.6,-1.18*speed);
+    }
+    // Semi-implicit Euler. Courant number is 0.38 * 34 / 60, below 1/sqrt(2).
+    const courant2=(.38*cells*step)**2;
+    for (let y=1;y<rows-1;y++) {
+      const end=(y+1)*cols-1;
+      for (let i=y*cols+1;i<end;i++) {
+        const lap=elevation[i-1]+elevation[i+1]+elevation[i-cols]+elevation[i+cols]-4*elevation[i];
+        velocity[i]=(velocity[i]+courant2*lap)*damping[i];
       }
     }
-    pen.save();
-    pen.scale(.56+.44*side,1);
-    shape(new Path2D('M-46 -18 Q-56 -19 -59 -26 L-40 -20 C-22 -30 4 -16 15 -24 Q37 -36 42 -12 Q43 -5 34 0 Q-9 6 -36 0 Z'),body,rim);
-    shape(new Path2D('M-46 -19 Q-28 -31 10 -17 Q-3 -6 -34 -12 Z'),'#222329');
-    shape(new Path2D('M-34 -15 L-16 -13 L-21 -11 L-36 -13Z'),'#6b7595');
-    shape(new Path2D('M-35 -12 L-16 -11 L-21 -10Z'),'#ddd0aa');
-    {
-      shape(new Path2D('M10 -17 Q17 -22 17 -30 L32 -30 Q51 -15 34 0 L18 0 Q25 -10 10 -17'),'#40231e');
-    }
-    pen.restore();
-    pen.save();
-    pen.translate(24*side,-22+Math.sin(t*3)*1.2);
-    pen.rotate(.06*Math.sin(t*2)+dip*1.36);
-    const green=pen.createLinearGradient(0,-34,0,-2);
-    green.addColorStop(0,'#28514a');
-    green.addColorStop(.4,'#112e2c');
-    green.addColorStop(1,'#081a1a');
-    shape(new Path2D('M-9 -3 Q-4 -10 -8 -16 C-17 -35 11 -41 16 -26 Q20 -18 11 -14 Q5 -11 9 -4 Z'),green,rim);
-    shape(new Path2D('M-8 -6 Q0 -3 9 -7 L10 -4 Q0 0 -9 -3Z'),'#e5d8b7');
-    pen.save();
-    pen.translate(13*side,-22);
-    pen.scale(.28+.72*side,1);
-    shape(new Path2D('M1 -2 Q8 3 18 4 Q21 9 0 6 Z'),'#dc993c');
-    pen.restore();
-    pen.fillStyle='#05090c';
-    pen.beginPath(); pen.arc(8*side,-24,2.1,0,tau); pen.fill();
-    pen.fillStyle='#fff4cf';
-    pen.fillRect(8*side,-25,1.25,1.25);
-    pen.restore();
+    for (let i=0;i<elevation.length;i++) elevation[i]+=velocity[i];
+  }
+  function sample(x,y) {
+    const col=Math.max(0,Math.min(cols-1,Math.round(x/dx)));
+    const row=Math.max(0,Math.min(rows-1,Math.round((y-water)/dy)));
+    return elevation[row*cols+col];
   }
 
   function lake(t) {
-    const angle = t*tau/35-.45;
-    const heading = Math.cos(angle);
-    const facing = Math.tanh(heading*4);
-    const size = (small ? .44 : Math.min(.8,w/1820)) * (1+.08*heading);
-    const px = w*((small ? .51 : .737) + (small ? .32 : .16)*Math.sin(angle));
-    const py = swimY + heading*7 + Math.sin(t*3.4)*1.1;
-    const dip = Math.max(0,Math.sin(t*.88-1.9))**16;
-    const rim = 'rgba('+ (night>.55?'179,210,255':'255,218,157') +',.85)';
-    ctx.save();
-    ctx.beginPath(); ctx.rect(0,water,w,h-water); ctx.clip();
-    ctx.strokeStyle=rim;
-    for (let i=rings.length-1;i>=0;i--) {
-      const ring=rings[i], age=t-ring.start;
-      if (age>2) {rings.splice(i,1);continue;}
-      for (let n=0;n<3;n++) {
-        const r=(age-n*.19)*56;
-        if (r<=0) continue;
-        ctx.globalAlpha=(1-age/2)*.65;
-        ctx.beginPath(); ctx.ellipse(ring.px,ring.py,r,r*.17,0,0,tau); ctx.stroke();
+    const px=position*w;
+    const data=pixels.data;
+    // The local normal determines whether a facet reflects sky or the dark bank.
+    for (let j=1;j<rows-1;j++) {
+      for (let i=j*cols+1;i<(j+1)*cols-1;i++) {
+        const slope=elevation[i+cols]-elevation[i-cols]+.3*(elevation[i+1]-elevation[i-1]);
+        const k=i*4;
+        const lit=slope>0;
+        data[k]=lit?255-84*night:10;
+        data[k+1]=lit?217:12;
+        data[k+2]=lit?159+96*night:21;
+        data[k+3]=Math.min(154,Math.abs(slope)*27);
       }
     }
-    ctx.translate(px,py);
-    ctx.scale(size*(heading<0?-1:1),size);
-    // Expanding wake crests trail the swimmer and shorten as it turns.
-    for (let i=0;i<13;i++) {
-      const age=((t*.72+i/13)%1);
-      ctx.globalAlpha=.5*(1-age);
-      ctx.lineWidth=1.6;
+    waveContext.putImageData(pixels,0,0);
+    ctx.drawImage(sheet,0,water,cols*dx,rows*dy);
+    if (ready) {
+      const front=sample(px+.32*length,depth), back=sample(px-.32*length,depth);
+      const py=depth-Math.tanh((front+back)*.17)*dy;
+      const pitch=.012*Math.tanh(back-front)-.009*Math.sin(2*phase);
+      const height=length*222/640;
+      ctx.save();
+      ctx.translate(px,py);
+      ctx.fillStyle='#080a11a6';
       ctx.beginPath();
-      ctx.ellipse(-age*142*Math.abs(heading),2,37+age*38,3+age*18,0,-1.8,1.8);
-      ctx.stroke();
+      ctx.ellipse(-length*.035,0,length*.41,length*.029,0,0,tau);
+      ctx.fill();
+      // Reflect the same plumage in strips displaced by the simulated wave slopes.
+      for(let j=0;j<height*.85;j++) {
+        const gradient=sample(px,py+j+dy)-sample(px,py+j-dy);
+        const offset=2.2*Math.tanh(gradient)+.06*j*Math.sin(2.8*t+j);
+        const sy=Math.max(0,Math.min(218,218-(j*1.13+offset)*640/length));
+        ctx.globalAlpha=.46*(1-j/(height*.85));
+        ctx.drawImage(birdImage,0,sy,640,4,-length/2+offset,j-2,length,1.2);
+      }
+      ctx.globalAlpha=1;
+      ctx.rotate(pitch);
+      ctx.filter='brightness('+( .83-.29*night)+') saturate(.79)';
+      ctx.drawImage(birdImage,-length/2,-height+1,length,height);
+      ctx.restore();
     }
-    ctx.globalAlpha=1;
-    mallard(t,facing,dip,rim);
-    ctx.drawImage(duck,-70,-70,160,72);
-    // Break the mirrored silhouette into thin moving bands on the surface.
-    for (let j=0;j<21;j++) {
-      ctx.globalAlpha=.58*(1-j/21);
-      ctx.drawImage(duck,0,134-j*6,320,6,-70+Math.sin(j*2+t*4)*(1+j*.23),2+j*1.7,160,1.55);
-    }
-    ctx.restore();
     if (night < .22) return;
     ctx.save();
     ctx.globalCompositeOperation='lighter';
@@ -209,7 +251,7 @@
   }
 
   function draw() {
-    if (!w || !h) return;
+    if (!w || !h || !pixels) return;
     const t = clock;
     if (!manual) night = .5 - .5*Math.cos(cycle*tau/44);
     if (!manual && Number(slider.value) !== Math.round(night*100)) slider.value = Math.round(night*100);
@@ -296,6 +338,11 @@
     const dt = Math.min((now-previous)/1000,.08);
     previous=now;
     clock+=dt;
+    accumulator+=dt;
+    while (accumulator>=step) {
+      simulate();
+      accumulator-=step;
+    }
     if (!manual) cycle+=dt;
     x+=(aimX-x)*dt*7;
     y+=(aimY-y)*dt*7;
