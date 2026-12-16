@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="glass-menu.css">
-  <script defer src="glass-menu.js"></script>
-  <link rel="stylesheet" href="style.css?v=home-anchor" />
+  <script defer src="glass-menu.js?v=home-start"></script>
+  <link rel="stylesheet" href="style.css?v=shared-menu" />
   <link rel="stylesheet" href="phone-gallery.css?v=crank-viewer">
   <link rel="stylesheet" href="camera-feedback.css?v=glass-lens">
   <script defer src="camera-feedback.js?v=glass-lens"></script>
@@ -44,7 +44,7 @@
     <button class="polaroid-skip" type="button">Skip Intro</button>
     <div class="polaroid-flash" aria-hidden="true"></div>
   </div>
-  <div class="polaroid-site">
+  <div class="polaroid-site" id="home">
   <div class="announcement-bar">
     <p>"Some places leave the map. Others stay in the heart."</p>
   </div>
@@ -79,7 +79,7 @@
   </header>
 
   <main>
-    <section class="hero" id="home">
+    <section class="hero">
       <div class="container">
         <div class="hero-card reveal">
           <div class="hero-content">

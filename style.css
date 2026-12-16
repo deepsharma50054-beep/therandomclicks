@@ -246,9 +246,6 @@ header {
   border-radius: 999px;
 }
 
-/* Keep the Home anchor below the sticky header on return visits. */
-#home { scroll-margin-top: 100px; }
-
 .hero {
   padding: 40px 0 42px;
 }

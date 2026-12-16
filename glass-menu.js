@@ -3,7 +3,7 @@
   if (!navLinks) return;
   const links = [...navLinks.querySelectorAll("a")];
   const sections = links.filter(link => link.hash && link.pathname === location.pathname && !link.matches('[aria-current="page"]')).map(link => ({
-    link, section: document.getElementById(link.hash.slice(1))
+    link, section: link.hash === "#home" ? document.querySelector(".hero") : document.getElementById(link.hash.slice(1))
   })).filter(item => item.section);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let gesture = null, pending = null, releaseTimer, suppressClick = false;
