@@ -64,7 +64,7 @@
     sunX = w * (small ? .54 : .735);
     sunY = water - height*.325;
     radius = height * .046;
-    swimY = water + Math.min(48, (clearEdge-water)*.54);
+    swimY = water + Math.min(27, (clearEdge-water)*.38);
     resetLake();
     const imageEnd = water + height*.267;
     sky.style.setProperty('--image-end', imageEnd+'px');
@@ -116,9 +116,25 @@
   let swimY, length, dx, dy, cols, rows, elevation, velocity, pixels, damping;
   let position = .63, speed = .49, elapsed = 0, phase = 0, accumulator = 0;
   let lastRipple = -1, depth = 0;
+  const flock = [
+    { trail: 0, lane: 0, size: 1, beat: 0 },
+    { trail: 1.17, lane: -.18, size: .85, beat: 1.2 },
+    { trail: 1.89, lane: .15, size: 1.05, beat: 2.5 },
+    { trail: 2.93, lane: -.06, size: .92, beat: 3.6 },
+    { trail: 3.83, lane: .23, size: .98, beat: 4.8 }
+  ];
+
+  function duckX(duck) {
+    const spacing = duck.trail + .11 * Math.sin(elapsed * .74 + duck.beat);
+    return position * w - spacing * length;
+  }
+
+  function duckY(duck) {
+    return depth + length * (duck.lane + .045 * Math.sin(elapsed + duck.beat));
+  }
 
   function resetLake() {
-    length = small ? Math.min(85,w*.195) : Math.min(133,Math.max(90,w*.082));
+    length = small ? Math.min(34,w*.085) : Math.min(57,Math.max(36,w*.039));
     dx = length/cells;
     dy = dx*projection;
     cols = Math.ceil(w/dx)+2;
@@ -168,14 +184,14 @@
     if (kick) speed+=.17*pace;
     speed-=step*1.18*speed*speed;
     position+=step*speed*length/w;
-    if (position>1+length*.6/w) position=-length*.6/w;
+    if (position>1+length*4.6/w) position=-length*.6/w;
     depth=swimY+length*.047*Math.sin(elapsed*.71);
-    if (ready) {
-      const px=position*w;
-      const pressure=speed*speed;
-      impulse(px+.35*length,depth,3.1,.44*pressure);
-      impulse(px-.29*length,depth,3.6,-.29*pressure);
-      if (kick) impulse(px-.26*length,depth+Math.sign(Math.cos(phase))*length*.034,2.1,-2*speed);
+    if (ready) for (const duck of flock) {
+      const px=duckX(duck), py=duckY(duck);
+      const pressure=.49*speed*speed;
+      impulse(px+.35*length,py,3.1,.44*pressure);
+      impulse(px-.29*length,py,3.6,-.29*pressure);
+      if (Math.floor((phase+duck.beat)/Math.PI)!==Math.floor((previous+duck.beat)/Math.PI)) impulse(px-.26*length,py+Math.sign(Math.cos(phase))*length*.034,2.1,-.95*speed);
     }
     // Semi-implicit Euler. Courant number is 0.28 * 34 / 60, below 1/sqrt(2).
     const courant2=(.28*cells*step)**2;
@@ -195,7 +211,6 @@
   }
 
   function lake(t) {
-    const px=position*w;
     const data=pixels.data;
     // The local normal determines whether a facet reflects sky or the dark bank.
     for (let j=1;j<rows-1;j++) {
@@ -211,13 +226,15 @@
     }
     waveContext.putImageData(pixels,0,0);
     ctx.drawImage(sheet,0,water,cols*dx,rows*dy);
-    if (ready) {
-      const front=sample(px+.32*length,depth), back=sample(px-.32*length,depth);
-      const py=depth-Math.tanh((front+back)*.17)*dy;
-      const pitch=.012*Math.tanh(back-front)-.009*Math.sin(2*phase);
+    if (ready) for (const duck of flock) {
+      const px = duckX(duck), baseY = duckY(duck);
+      const front=sample(px+.32*length,baseY), back=sample(px-.32*length,baseY);
+      const py=baseY-Math.tanh((front+back)*.17)*dy;
+      const pitch=.012*Math.tanh(back-front)-.009*Math.sin(2*phase+duck.beat);
       const height=length*222/640;
       ctx.save();
       ctx.translate(px,py);
+      ctx.scale(duck.size,duck.size);
       ctx.fillStyle='#080a11a6';
       ctx.beginPath();
       ctx.ellipse(-length*.035,0,length*.41,length*.029,0,0,tau);
@@ -227,12 +244,12 @@
         const gradient=sample(px,py+j+dy)-sample(px,py+j-dy);
         const offset=2.2*Math.tanh(gradient)+.06*j*Math.sin(2.8*t+j);
         const sy=Math.max(0,Math.min(218,218-(j*1.13+offset)*640/length));
-        ctx.globalAlpha=.46*(1-j/(height*.85));
+        ctx.globalAlpha=.27*(1-j/(height*.85));
         ctx.drawImage(birdImage,0,sy,640,4,-length/2+offset,j-2,length,1.2);
       }
-      ctx.globalAlpha=1;
+      ctx.globalAlpha=.84;
       ctx.rotate(pitch);
-      ctx.filter='brightness('+( .83-.29*night)+') saturate(.79)';
+      ctx.filter='brightness('+( .55-.20*night)+') saturate(.61)';
       ctx.drawImage(birdImage,-length/2,-height+1,length,height);
       ctx.restore();
     }
