@@ -2071,3 +2071,30 @@ body:has(.is-scroll-collage) { overflow-x: clip; }
   .collage-dial { transition: none; }
   .collage-dial-wheel { transform: none; }
 }
+.collage-dial-slot {
+  --dial-size: clamp(180px, 23vw, 322px);
+  position: relative;
+  height: calc(var(--dial-size) * .24 + 12px);
+  overflow: hidden;
+  margin-block: 12px 8px;
+  perspective: 580px;
+}
+.collage-dial {
+  position: absolute;
+  top: calc(var(--dial-size) * -.25 + 12px);
+  left: 50%;
+  width: var(--dial-size);
+  padding: 9px;
+  transform: translateX(-50%) rotateX(60deg);
+  box-shadow: 0 13px 0 #25262a, 0 29px 23px #191c2644, inset 0 2px 2px #fff9;
+}
+.collage-dial:focus-visible { outline-offset: -5px; }
+.collage-dial:active { box-shadow: 0 8px 0 #25262a, 0 17px 17px #191c2644; }
+.collage-dial-slot::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 9px;
+  background: linear-gradient(transparent, #fcfcfc);
+  pointer-events: none;
+}
