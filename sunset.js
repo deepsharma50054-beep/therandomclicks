@@ -103,6 +103,12 @@
     brush.translate(-90,-107);
     brush.clip(silhouette,'evenodd');
     brush.drawImage(mallard,0,0,960,540);
+    brush.globalCompositeOperation = 'source-in';
+    const shade = brush.createLinearGradient(0,107,0,329);
+    shade.addColorStop(0,'#231b1e');
+    shade.addColorStop(1,'#392923');
+    brush.fillStyle = shade;
+    brush.fillRect(90,107,640,222);
     ready = true;
     draw();
   };
@@ -268,7 +274,7 @@
       const facing = .5 + .5 * Math.tanh(heading * 9);
       const opacity = .76 + .09 * Math.cos(duck.angle);
       ctx.rotate(pitch);
-      ctx.filter='brightness('+(.49 + .06*duck.size - .21*night)+') saturate(.55) blur(.25px)';
+      ctx.filter='brightness('+(1-.35*night)+') blur(.42px)';
       ctx.globalAlpha = opacity * facing;
       ctx.drawImage(birdImage,-length/2,-height+1,length,height);
       ctx.scale(-1,1);
