@@ -198,6 +198,11 @@ header {
 }
 
 .nav-links {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
   position: relative;
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -209,6 +214,12 @@ header {
   -webkit-backdrop-filter: blur(23px) saturate(155%);
   backdrop-filter: blur(23px) saturate(155%);
   box-shadow: inset 0 1px 1px #ffffff55, inset 0 -1px 1px #ffffff29, 0 6px 16px #14141c26;
+}
+
+@property --lift {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
 }
 
 .nav-links::before {
@@ -225,7 +236,13 @@ header {
     linear-gradient(135deg, #ffffff25, #ffffff0a 55%, #ffffff20);
   box-shadow: inset 1px 1px 1px #ffffff80, inset -1px -1px 1px #e2f7ff80,
               inset 0 -5px 9px #ffffff13, 0 2px 6px #0003;
-  transform: translateX(var(--tab-offset, 0%));
+  transform: translate3d(var(--glide, var(--tab-offset, 0%)),0,0) scaleX(var(--stretch, 1)) scale(var(--lift, 1));
+  will-change: transform;
+}
+
+.nav-links.pressed::before {
+  box-shadow: inset 1px 2px 2px #ffffffa6, inset -1px -2px 2px #e2f7ffab,
+              inset 0 -6px 12px #ffffff22, 0 6px 14px #0004;
 }
 
 .nav-links:has(li:nth-child(2) .active) { --tab-offset: 100%; }
@@ -262,13 +279,14 @@ header {
 
 .nav-links a.active { color: white; font-weight: 700; }
 .nav-links a.active svg { fill: #ffffff38; stroke-width: 2; }
-.nav-links a:hover { background: #ffffff14; }
+@media (hover:hover) { .nav-links:not(.pressed) a:hover svg { transform: translateY(-1px) scale(1.06); } }
 .nav-links a:focus-visible { outline: 2px solid white; outline-offset: -3px; }
-.nav-links a:active svg { transform: scale(.9); }
+
 
 @media (prefers-reduced-motion: no-preference) {
-  .nav-links::before { transition: transform .38s cubic-bezier(.2,.85,.22,1.08); }
-  .nav-links svg { transition: transform .16s; }
+  .nav-links::before { transition: box-shadow .22s, --lift .26s cubic-bezier(.2,.9,.3,1.25); }
+  .nav-links.pressed::before { --lift: 1.1; }
+  .nav-links svg { transition: transform .18s, fill .18s, stroke-width .18s; }
 }
 
 @media (min-width: 861px) and (max-width: 1130px) {
