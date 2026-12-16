@@ -114,8 +114,8 @@
   const sheet = document.createElement('canvas');
   const waveContext = sheet.getContext('2d');
   let swimY, length, dx, dy, cols, rows, elevation, velocity, pixels, damping;
-  let position = .63, speed = .49, elapsed = 0, phase = 0, accumulator = 0;
-  let lastRipple = -1, depth = 0;
+  let elapsed = 0, accumulator = 0;
+  let lastRipple = -1;
   const flock = [
     { trail: 0, lane: 0, size: 1, beat: 0 },
     { trail: 1.17, lane: -.18, size: .85, beat: 1.2 },
@@ -124,13 +124,18 @@
     { trail: 3.83, lane: .23, size: .98, beat: 4.8 }
   ];
 
+  for (const duck of flock) {
+    duck.angle = 0.48 - duck.trail * .115;
+    duck.phase = duck.beat;
+    duck.speed = 0;
+  }
+
   function duckX(duck) {
-    const spacing = duck.trail + .11 * Math.sin(elapsed * .74 + duck.beat);
-    return position * w - spacing * length;
+    return w * (.5 + .35 * Math.sin(duck.angle));
   }
 
   function duckY(duck) {
-    return depth + length * (duck.lane + .045 * Math.sin(elapsed + duck.beat));
+    return swimY + length * (.33 * Math.cos(duck.angle) + duck.lane);
   }
 
   function resetLake() {
@@ -150,7 +155,6 @@
       const edge=Math.min(x,y,cols-x-1,rows-y-1);
       damping[i]=.990-.24*Math.max(0,1-edge/10)**2;
     }
-    depth = swimY;
   }
 
   // Localized displacement with a compensating outer ring to conserve volume.
@@ -176,22 +180,26 @@
 
   function simulate() {
     elapsed+=step;
-    const pace=.82+.21*Math.sin(elapsed*1.18);
-    const previous=phase;
-    phase+=step*pace*tau;
-    // Alternating submerged kicks, with quadratic drag between strokes.
-    const kick=Math.floor(phase/Math.PI)!==Math.floor(previous/Math.PI);
-    if (kick) speed+=.17*pace;
-    speed-=step*1.18*speed*speed;
-    position+=step*speed*length/w;
-    if (position>1+length*4.6/w) position=-length*.6/w;
-    depth=swimY+length*.047*Math.sin(elapsed*.71);
-    if (ready) for (const duck of flock) {
-      const px=duckX(duck), py=duckY(duck);
-      const pressure=.49*speed*speed;
-      impulse(px+.35*length,py,3.1,.44*pressure);
-      impulse(px-.29*length,py,3.6,-.29*pressure);
-      if (Math.floor((phase+duck.beat)/Math.PI)!==Math.floor((previous+duck.beat)/Math.PI)) impulse(px-.26*length,py+Math.sign(Math.cos(phase))*length*.034,2.1,-.95*speed);
+    for (const duck of flock) {
+      const pace = .72 + duck.beat * .05 + .09 * Math.sin(elapsed * .8 + duck.beat);
+      const previousPhase = duck.phase;
+      duck.phase += pace * tau * step;
+      const kick = Math.floor(duck.phase / Math.PI) !== Math.floor(previousPhase / Math.PI);
+      duck.speed *= Math.exp(-2.2 * step);
+      if (kick) duck.speed += .017 + duck.size * .004;
+
+      const route = .072 + elapsed * .061 - duck.trail * .115;
+      duck.angle += step * Math.max(.026, .052 + duck.speed + .34 * (route - duck.angle));
+      if (!ready) continue;
+
+      const px = duckX(duck), py = duckY(duck);
+      const heading = Math.cos(duck.angle);
+      const projectedSpeed = Math.abs(heading) * (.6 + 7 * duck.speed);
+      impulse(px + .28 * length * heading, py, 3.1, .16 * projectedSpeed ** 2);
+      impulse(px - .29 * length * heading, py, 3.6, -.11 * projectedSpeed ** 2);
+      if (kick) {
+        impulse(px - .25 * length * heading, py + Math.cos(duck.phase) * length * .1, 2.1, -.36 - 4 * duck.speed);
+      }
     }
     // Semi-implicit Euler. Courant number is 0.28 * 34 / 60, below 1/sqrt(2).
     const courant2=(.28*cells*step)**2;
@@ -230,12 +238,15 @@
       const px = duckX(duck), baseY = duckY(duck);
       const front=sample(px+.32*length,baseY), back=sample(px-.32*length,baseY);
       const py=baseY-Math.tanh((front+back)*.17)*dy;
-      const pitch=.012*Math.tanh(back-front)-.009*Math.sin(2*phase+duck.beat);
+      const pitch=.009*Math.tanh(back-front)-.012*Math.sin(duck.phase);
       const height=length*222/640;
       ctx.save();
       ctx.translate(px,py);
-      ctx.scale(duck.size,duck.size);
-      ctx.fillStyle='#080a11a6';
+      const heading = Math.cos(duck.angle);
+      const profile = .57 + .43 * Math.abs(heading);
+      const nearScale = duck.size * (.92 + .08 * Math.cos(duck.angle));
+      ctx.scale(profile * nearScale, nearScale);
+      ctx.fillStyle='#16101655';
       ctx.beginPath();
       ctx.ellipse(-length*.035,0,length*.41,length*.029,0,0,tau);
       ctx.fill();
@@ -245,11 +256,23 @@
         const offset=2.2*Math.tanh(gradient)+.06*j*Math.sin(2.8*t+j);
         const sy=Math.max(0,Math.min(218,218-(j*1.13+offset)*640/length));
         ctx.globalAlpha=.27*(1-j/(height*.85));
+        const facing = .5 + .5 * Math.tanh(heading * 9);
+        const opacity = ctx.globalAlpha;
+        ctx.globalAlpha = opacity * facing;
         ctx.drawImage(birdImage,0,sy,640,4,-length/2+offset,j-2,length,1.2);
+        ctx.scale(-1,1);
+        ctx.globalAlpha = opacity * (1-facing);
+        ctx.drawImage(birdImage,0,sy,640,4,-length/2-offset,j-2,length,1.2);
+        ctx.scale(-1,1);
       }
-      ctx.globalAlpha=.84;
+      const facing = .5 + .5 * Math.tanh(heading * 9);
+      const opacity = .76 + .09 * Math.cos(duck.angle);
       ctx.rotate(pitch);
-      ctx.filter='brightness('+( .55-.20*night)+') saturate(.61)';
+      ctx.filter='brightness('+(.49 + .06*duck.size - .21*night)+') saturate(.55) blur(.25px)';
+      ctx.globalAlpha = opacity * facing;
+      ctx.drawImage(birdImage,-length/2,-height+1,length,height);
+      ctx.scale(-1,1);
+      ctx.globalAlpha = opacity * (1-facing);
       ctx.drawImage(birdImage,-length/2,-height+1,length,height);
       ctx.restore();
     }
