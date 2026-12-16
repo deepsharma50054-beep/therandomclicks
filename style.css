@@ -149,22 +149,19 @@ header {
   position: sticky;
   top: 0;
   z-index: 1000;
-  padding: 10px clamp(10px, 2vw, 32px);
-  pointer-events: none;
+  background: rgba(245, 245, 247, 0.62);
+  border-bottom: 1px solid rgba(29, 29, 31, 0.06);
 }
 
 .navbar {
-  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  min-height: 68px;
-  padding: 8px 12px 8px 22px;
-  pointer-events: auto;
+  gap: clamp(10px, 1.4vw, 24px);
+  min-height: 82px;
+  padding: 14px 28px;
 }
 
-.navbar::before,
 .navbar .nav-links {
   border-radius: 999px;
   border: 1px solid #ffffffbf;
@@ -175,21 +172,8 @@ header {
               0 0 0 1px #2537520a, 0 8px 28px #19233816;
 }
 
-.navbar::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-
-.navbar .brand-mark-wrap {
-  width: clamp(155px, 17vw, 248px);
-  height: 48px;
-}
-
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .navbar::before, .navbar .nav-links { background-color: #f6f8fcf7; }
+  .navbar .nav-links { background-color: #f6f8fcf7; }
 }
 
 .brand {
@@ -240,14 +224,9 @@ header {
   .navbar .nav-links a { padding-inline: 6px; }
 }
 
-@media (min-width: 861px) {
-  .navbar .nav-links {
-    background: #61738b10;
-    box-shadow: inset 0 1px 4px #24375414, 0 1px 1px #fffe;
-    border-color: #40556c0a;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
+@media (min-width: 961px) and (max-width: 1130px) {
+  .navbar .brand-mark-wrap { width: min(21vw, 230px); }
+  .navbar .nav-links a { padding-inline: 9px; }
 }
 
 .nav-links a {
@@ -321,9 +300,7 @@ header {
 
 .nav-actions .pill-btn.primary {
   min-height: 46px;
-  padding-inline: clamp(14px, 1.4vw, 22px);
-  background: linear-gradient(#1686f7, #0061ce);
-  box-shadow: inset 0 1px 2px #ffffff96, 0 5px 15px #0061ce38;
+  padding-inline: 22px;
   border-radius: 999px;
 }
 
@@ -1282,8 +1259,8 @@ footer {
   .navbar .nav-links {
     position: absolute;
     top: calc(100% + 8px);
-    right: 0;
-    width: min(320px, 100%);
+    right: 12px;
+    width: min(320px, calc(100% - 24px));
     max-height: calc(100dvh - 106px);
     overflow: auto;
     border-radius: 28px;
@@ -1297,7 +1274,7 @@ footer {
 
   .navbar .nav-links.show { display: flex; }
   .nav-links a { justify-content: flex-start; padding-inline: 18px; font-size: 16px; }
-  .navbar .brand-mark-wrap { width: min(56vw, 225px); }
+  .navbar .brand-mark-wrap { width: min(280px, calc(100vw - 105px)); }
   .menu-toggle { display: grid; width: 46px; height: 46px; }
   .menu-toggle::before, .menu-toggle::after {
     content: "";
