@@ -71,16 +71,26 @@
 
 .shopping .toggle { bottom: max(16px, env(safe-area-inset-bottom)); }
 
-/* Keep the fixed mobile dock relative to the viewport, even while fading. */
+/* Keep navigation visible in both the exhibition and the index. */
 .nav {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   gap: 12px;
   padding-inline: clamp(12px, 2vw, 35px);
-  transition: opacity .24s ease;
 }
 .nav nav { display: block; font-family: var(--sans); }
-.nav.is-moving { opacity: 0; pointer-events: none; transition-duration: .14s; }
+.nav .nav-links {
+  position: fixed;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+}
+@media (min-width: 861px) {
+  #list { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 861px) and (max-width: 1000px) {
+  .shopping .toggle { bottom: calc(90px + env(safe-area-inset-bottom)); }
+}
 @media (max-width: 860px) {
   .nav { height: 70px; }
   .nav .brand { grid-column: 2; grid-row: 1; }
@@ -96,6 +106,4 @@
   .walk-progress { display: none; }
   #list { padding-bottom: calc(var(--dock-clearance) + 70px); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .nav, .nav.is-moving { transition: none; }
-}
+

@@ -2024,3 +2024,18 @@ body:has(.is-scroll-collage) { overflow-x: clip; }
 }
 
 .gallery-squirrel.is-visible:not(.is-fleeing) { pointer-events: auto; }
+
+/* Creative's White palette, scoped to the Home dock. */
+.navbar .nav-links {
+  --paper: #fffefa;
+  --ink: #191923;
+  color: var(--ink);
+  background: linear-gradient(120deg, #fff2, #ffffff06 50%, #fff1),
+    color-mix(in srgb, var(--paper) 60%, transparent);
+  box-shadow: inset 0 1px 1px #ffffff75, inset 0 -1px 1px #ffffff38,
+    0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent), 0 6px 18px #14141c18;
+  transition: color .35s, background-color .35s;
+}
+.navbar .nav-links a { color: inherit; text-shadow: none; }
+.navbar .nav-links a:focus-visible { outline-color: currentColor; }
+.navbar .nav-links a.active svg { fill: color-mix(in srgb, currentColor 22%, transparent); }
