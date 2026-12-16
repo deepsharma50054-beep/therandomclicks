@@ -104,10 +104,7 @@
     brush.clip(silhouette,'evenodd');
     brush.drawImage(mallard,0,0,960,540);
     brush.globalCompositeOperation = 'source-in';
-    const shade = brush.createLinearGradient(0,107,0,329);
-    shade.addColorStop(0,'#231b1e');
-    shade.addColorStop(1,'#392923');
-    brush.fillStyle = shade;
+    brush.fillStyle = '#101014';
     brush.fillRect(90,107,640,222);
     ready = true;
     draw();
@@ -272,7 +269,7 @@
         ctx.scale(-1,1);
       }
       const facing = .5 + .5 * Math.tanh(heading * 9);
-      const opacity = .76 + .09 * Math.cos(duck.angle);
+      const opacity = .92;
       ctx.rotate(pitch);
       ctx.filter='brightness('+(1-.35*night)+') blur(.42px)';
       ctx.globalAlpha = opacity * facing;
