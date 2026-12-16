@@ -64,7 +64,7 @@
     sunX = w * (small ? .54 : .735);
     sunY = water - height*.325;
     radius = height * .046;
-    swimY = water + Math.min(27, (clearEdge-water)*.38);
+    swimY = water + Math.min(16, (clearEdge-water)*.24);
     resetLake();
     const imageEnd = water + height*.267;
     sky.style.setProperty('--image-end', imageEnd+'px');
@@ -198,10 +198,10 @@
       const px = duckX(duck), py = duckY(duck);
       const heading = Math.cos(duck.angle);
       const projectedSpeed = Math.abs(heading) * (.6 + 7 * duck.speed);
-      impulse(px + .28 * length * heading, py, 3.1, .16 * projectedSpeed ** 2);
-      impulse(px - .29 * length * heading, py, 3.6, -.11 * projectedSpeed ** 2);
+      impulse(px + .17 * length * heading, py, 2.3, .085 * projectedSpeed ** 2);
+      impulse(px - .17 * length * heading, py, 2.6, -.057 * projectedSpeed ** 2);
       if (kick) {
-        impulse(px - .25 * length * heading, py + Math.cos(duck.phase) * length * .1, 2.1, -.36 - 4 * duck.speed);
+        impulse(px - .15 * length * heading, py + Math.cos(duck.phase) * length * .1, 1.6, -.19 - 2 * duck.speed);
       }
     }
     // Semi-implicit Euler. Courant number is 0.28 * 34 / 60, below 1/sqrt(2).
@@ -247,7 +247,7 @@
       ctx.translate(px,py);
       const heading = Math.cos(duck.angle);
       const profile = .57 + .43 * Math.abs(heading);
-      const nearScale = duck.size * (.92 + .08 * Math.cos(duck.angle));
+      const nearScale = .6 * duck.size * (.92 + .08 * Math.cos(duck.angle));
       ctx.scale(profile * nearScale, nearScale);
       ctx.fillStyle='#16101655';
       ctx.beginPath();
