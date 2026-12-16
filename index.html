@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="glass-menu.css?v=shared-white">
   <script defer src="glass-menu.js?v=home-start"></script>
-  <link rel="stylesheet" href="style.css?v=shared-white" />
+  <link rel="stylesheet" href="style.css?v=collage-dial" />
   <link rel="stylesheet" href="sunset.css?v=lake">
   <script defer src="sunset.js?v=far-flock"></script>
   <link rel="stylesheet" href="phone-gallery.css?v=crank-viewer">
@@ -206,6 +206,11 @@
             <div class="shuffle-window">
               <div class="shuffle-collage" id="galleryGrid" aria-label="Shuffled photos from all albums" role="region"></div>
             </div>
+            <div class="collage-dial-slot">
+              <button class="collage-dial" id="collageDial" type="button" aria-controls="galleryGrid" aria-label="Advance gallery photos" hidden>
+                <span class="collage-dial-wheel" aria-hidden="true"><span class="collage-dial-face"></span></span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -355,7 +360,7 @@
   </div>
 
   <script src="cloudinary-catalog.js"></script>
-  <script src="cloudinary-site.js?v=squirrel-polaroid"></script>
+  <script src="cloudinary-site.js?v=collage-dial"></script>
   <script src="reel-ribbon.js"></script>
   <script src="script.js?v=shared-menu"></script>
   <script defer src="phone-gallery.js?v=crank-flap"></script>

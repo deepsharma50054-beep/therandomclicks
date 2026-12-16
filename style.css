@@ -2024,3 +2024,50 @@ body:has(.is-scroll-collage) { overflow-x: clip; }
 }
 
 .gallery-squirrel.is-visible:not(.is-fleeing) { pointer-events: auto; }
+
+.collage-dial-slot {
+  display: grid;
+  place-items: center;
+  margin-block: clamp(14px, 2vw, 26px) 8px;
+}
+.collage-dial-slot:has([hidden]) { display: none; }
+.collage-dial {
+  width: clamp(64px, 6vw, 90px);
+  aspect-ratio: 1;
+  border: 1px solid #333740;
+  border-radius: 50%;
+  padding: 6px;
+  background: linear-gradient(155deg, #a3a7ad, #34373d 42%, #16171b 75%, #777e89);
+  box-shadow: 0 7px 0 #26282d, 0 13px 20px #191c2644, inset 0 1px 1px #fff9;
+  cursor: pointer;
+  transition: translate .16s, box-shadow .16s;
+}
+.collage-dial:focus-visible { outline: 2px solid #0071e3; outline-offset: 5px; }
+.collage-dial:active { translate: 0 4px; box-shadow: 0 3px 0 #26282d, 0 6px 10px #191c2644; }
+.collage-dial-wheel, .collage-dial-face { display: grid; place-items: center; border-radius: 50%; }
+.collage-dial-wheel {
+  height: 100%;
+  position: relative;
+  background: repeating-conic-gradient(#191a1d 0deg 3deg, #555961 4deg 6deg, #282a2f 7deg 10deg);
+  box-shadow: inset 0 0 0 1px #000, inset 0 0 10px 4px #0005;
+  transform: rotate(var(--wheel-angle, 0deg));
+}
+.collage-dial-wheel::after {
+  content: "";
+  position: absolute;
+  width: 4px; height: 10%;
+  top: 4%; left: calc(50% - 2px);
+  border-radius: 3px;
+  background: #f3ae64;
+  box-shadow: 0 0 5px #ffae5966;
+}
+.collage-dial-face {
+  width: 66%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 38% 28%, #4b5057, #24262b 62%, #101114);
+  box-shadow: 0 0 0 1px #000, inset 0 1px 2px #fff4, 0 3px 4px #0008;
+}
+@media (prefers-reduced-motion: reduce) {
+  .collage-dial { transition: none; }
+  .collage-dial-wheel { transform: none; }
+}

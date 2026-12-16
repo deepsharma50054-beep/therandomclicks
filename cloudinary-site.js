@@ -91,6 +91,7 @@
   if (grid) {
     const left = document.getElementById("collageLeft");
     const right = document.getElementById("collageRight");
+    const dial = document.getElementById("collageDial");
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const section = grid.closest(".shuffle-scroll");
     const sticky = section.querySelector(".shuffle-sticky");
@@ -139,6 +140,7 @@
 
     function positionCollage() {
       grid.style.setProperty("--collage-offset", `${offset}px`);
+      dial.style.setProperty("--wheel-angle", `${offset * .22}deg`);
     }
 
     function drawImmediately() {
@@ -175,6 +177,7 @@
     function updateArrows(progress) {
       left.setAttribute("aria-disabled", String(progress <= .001));
       right.setAttribute("aria-disabled", String(progress >= .999));
+      dial.setAttribute("aria-label", progress >= .999 ? "Move gallery photos back" : "Advance gallery photos");
     }
 
     function updateManualArrows() {
@@ -189,6 +192,7 @@
       section.classList.toggle("is-manual-collage", full && motion.matches);
       left.hidden = !full;
       right.hidden = !full;
+      dial.hidden = !full;
       if (full && motion.matches) {
         grid.style.removeProperty("--collage-offset");
         viewport.scrollLeft = grid.offsetWidth;
@@ -237,6 +241,7 @@
 
     left.addEventListener("click", () => move(-1));
     right.addEventListener("click", () => move(1));
+    dial.addEventListener("click", () => move(right.getAttribute("aria-disabled") === "true" ? -1 : 1));
 
     grid.addEventListener("focusin", (event) => {
       if (!section.classList.contains("is-scroll-collage") || !event.target.matches(":focus-visible")) return;
