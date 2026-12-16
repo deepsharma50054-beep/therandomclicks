@@ -45,7 +45,7 @@
   }));
   let w, h, sunX, sunY, water, radius, small;
   let visible = false, playing = !reduced.matches, manual = false;
-  let clock = 0, cycle = 0, night = 0, previous = 0, frame = 0;
+  let clock = 0, cycle = 0, skyLevel = 0, night = 0, previous = 0, frame = 0;
   let aimX = .72, aimY = .3, x = aimX, y = aimY;
 
   function resize() {
@@ -75,7 +75,9 @@
     photo.style.backgroundPosition = (sunX - height * 1.5 * .518) + 'px ' + (sunY - height * .408) + 'px';
     nightWater.style.backgroundSize = photo.style.backgroundSize;
     nightWater.style.backgroundPosition = photo.style.backgroundPosition;
-    nightWater.style.clipPath = 'inset(' + water + 'px 0 0)';
+    const horizonMask = 'linear-gradient(to bottom, transparent ' + Math.max(0,water-4) + 'px, black ' + (water+1) + 'px)';
+    nightWater.style.maskImage = small ? horizonMask : horizonMask + ', ' + photo.style.maskImage;
+    nightWater.style.maskComposite = 'intersect';
     draw();
   }
 
@@ -352,9 +354,14 @@
   function draw() {
     if (!w || !h || !pixels) return;
     const t = clock;
-    if (!manual) night = .5 - .5*Math.cos(cycle*tau/44);
-    if (!manual && Number(slider.value) !== Math.round(night*100)) slider.value = Math.round(night*100);
-    const name = night < .28 ? 'Golden hour' : night < .64 ? 'Twilight' : night < .9 ? 'Blue hour' : 'Starlight';
+    if (!manual) {
+      skyLevel = 62.5 - 62.5 * Math.cos(cycle*tau/52);
+      if (Number(slider.value) !== Math.round(skyLevel)) slider.value = Math.round(skyLevel);
+    }
+    night = Math.min(1, skyLevel / 100);
+    const northernLights = skyLevel >= 105;
+    const name = northernLights ? 'Northern lights' : night < .28 ? 'Golden hour' :
+      night < .64 ? 'Twilight' : night < .9 ? 'Blue hour' : 'Starlight';
     if (controls.firstElementChild.textContent !== name) {
       controls.firstElementChild.textContent = name;
       slider.setAttribute('aria-valuetext',name);
@@ -365,12 +372,12 @@
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     const warmth = 1-night;
-    const auroraStrength = Math.max(0, (night - .65) / .35) ** 1.4;
+    const auroraStrength = northernLights ? .62 + .38 * (skyLevel - 105) / 20 : 0;
     drawAurora(t, auroraStrength);
     glow(sunX,sunY,radius*5,'rgba(255,124,39,'+(.2*warmth)+')');
     glow(x*w,y*h,Math.min(w,h)*.32,'rgba(255,199,151,.14)');
     // A cool lunar disc replaces the warm glare at the same point on the ridge.
-    ctx.globalAlpha = night ** 2;
+    ctx.globalAlpha = northernLights ? 0 : night ** 2;
     glow(sunX,sunY,radius*3,'#a1cbff99');
     ctx.globalCompositeOperation = 'source-over';
     ctx.drawImage(moon,sunX-radius,sunY-radius,2*radius,2*radius);
@@ -378,7 +385,7 @@
 
     const poleX = w*(.73 + (x-.72)*.07), poleY = h*(.21 + (y-.3)*.07);
     const reach = Math.hypot(w*.75,h*.46);
-    for (const star of stars) {
+    if (!northernLights) for (const star of stars) {
       const a = star.angle + t*.012;
       const r = star.radius * reach;
       const sx = poleX + r*Math.cos(a), sy = poleY + r*Math.sin(a);
@@ -466,13 +473,13 @@
   hero.addEventListener('pointerleave',()=>{ aimX=.72; aimY=.3; });
   slider.addEventListener('input',()=>{
     manual=true;
-    night=Number(slider.value)/100;
+    skyLevel=Number(slider.value);
     draw();
   });
   button.addEventListener('click',()=>{
     playing=!playing;
     if (playing && manual) {
-      cycle=Math.acos(1-2*night)*44/tau;
+      cycle=Math.acos(1-2*skyLevel/125)*52/tau;
       manual=false;
     }
     sync();

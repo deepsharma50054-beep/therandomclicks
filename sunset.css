@@ -65,3 +65,5 @@
   opacity: 0;
   filter: grayscale(1) brightness(.34) contrast(.55) brightness(.57) sepia(.8) hue-rotate(167deg) saturate(1.7);
 }
+
+.sky-controls label { min-width: 7.2em; }
