@@ -1,27 +1,7 @@
-const menuToggle = document.getElementById("menuToggle");
 const navLinks = document.getElementById("navLinks");
 
-if (menuToggle && navLinks) {
+if (navLinks) {
   const links = [...navLinks.querySelectorAll("a")];
-  function setMenu(open) {
-    navLinks.classList.toggle("show", open);
-    menuToggle.setAttribute("aria-expanded", String(open));
-    if (open) links[0].focus({ preventScroll: true });
-  }
-
-  menuToggle.addEventListener("click", () => setMenu(!navLinks.classList.contains("show")));
-  navLinks.addEventListener("click", () => setMenu(false));
-  document.addEventListener("pointerdown", (event) => {
-    if (!event.target.closest(".navbar")) setMenu(false);
-  });
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && navLinks.classList.contains("show")) {
-      setMenu(false);
-      menuToggle.focus();
-    }
-  });
-  matchMedia("(max-width: 860px)").addEventListener("change", () => setMenu(false));
-
   const sections = links.filter(link => link.hash).map(link => ({
     link, section: document.getElementById(link.hash.slice(1))
   })).filter(item => item.section);
@@ -46,6 +26,7 @@ if (menuToggle && navLinks) {
       updateCurrentSection();
     });
   }, { passive: true });
+  window.addEventListener('resize', updateCurrentSection);
   updateCurrentSection();
 }
 
