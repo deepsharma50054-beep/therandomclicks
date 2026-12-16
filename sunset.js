@@ -9,6 +9,7 @@
   const button = controls.querySelector('button');
   const veil = sky.querySelector('.nightfall');
   const photo = sky.querySelector('.sunset-photo');
+  const nightWater = sky.querySelector('.night-water');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const tau = Math.PI * 2;
   const random = Math.random;
@@ -72,6 +73,9 @@
     photo.style.maskImage = small ? 'none' : 'linear-gradient(90deg, transparent '+edge+'px, black '+(edge+w*.28)+'px)';
     photo.style.backgroundSize = height * 1.5 + 'px ' + height + 'px';
     photo.style.backgroundPosition = (sunX - height * 1.5 * .518) + 'px ' + (sunY - height * .408) + 'px';
+    nightWater.style.backgroundSize = photo.style.backgroundSize;
+    nightWater.style.backgroundPosition = photo.style.backgroundPosition;
+    nightWater.style.clipPath = 'inset(' + water + 'px 0 0)';
     draw();
   }
 
@@ -356,6 +360,7 @@
       slider.setAttribute('aria-valuetext',name);
     }
     veil.style.opacity = night;
+    nightWater.style.opacity = Math.min(1, Math.max(0, (night - .35) / .58));
     ctx.clearRect(0,0,w,h);
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
@@ -393,11 +398,12 @@
     // Wind-driven ripples get wider toward the foreground.
     ctx.fillStyle = `rgb(${255-81*night-42*auroraStrength},${213-6*night+39*auroraStrength},${138+117*night-28*auroraStrength})`;
     for (const wave of waves) {
+      if (night > .98) break;
       const pulse = Math.sin(t*(1.4+wave.width)+wave.phase);
       const spread = .045 + wave.y*.13;
       const wx = sunX + (wave.x*spread + pulse*.006 + (x-.72)*wave.y*.035)*h;
       const wy = water + wave.y*(h-water) + pulse*1.6;
-      ctx.globalAlpha = (.5+.5*pulse)**3 * (1-Math.abs(wave.x)) * .8;
+      ctx.globalAlpha = (.5+.5*pulse)**3 * (1-Math.abs(wave.x)) * .8 * (1-night);
       ctx.fillRect(wx,wy,2+wave.width*wave.y*24,.6+wave.y*1.4);
     }
     ctx.restore();

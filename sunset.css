@@ -59,3 +59,9 @@
   .sunset::after { background: linear-gradient(transparent 82%, #100f16 96%); }
   .sky-controls:not([hidden]) { top:18px; right:50%; transform:translateX(50%); white-space:nowrap; gap:8px; }
 }
+
+/* Cool the photographed water and suppress the baked-in sun glint at night. */
+.night-water {
+  opacity: 0;
+  filter: grayscale(1) brightness(.34) contrast(.55) brightness(.57) sepia(.8) hue-rotate(167deg) saturate(1.7);
+}
