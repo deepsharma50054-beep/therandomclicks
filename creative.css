@@ -23,6 +23,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border-bottom: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
 }
 .creative-header a { font-weight: 650; text-decoration: none; }
+.creative-logo {
+  display: block;
+  width: clamp(150px, 44vw, 220px);
+  aspect-ratio: 280 / 60;
+  background-color: currentColor;
+  --mark: url("https://res.cloudinary.com/dfoirz0ps/image/upload/f_auto,q_auto/v1775965146/RC-Logo_cztwi6");
+  -webkit-mask: var(--mark) left center / contain no-repeat;
+  mask: var(--mark) left center / contain no-repeat;
+}
 .creative-header a:hover { text-decoration: underline; }
 main { width: min(1500px, 100%); margin-inline: auto; padding: clamp(42px, 7vw, 104px) clamp(16px, 5vw, 80px) 64px; }
 .creative-intro { text-align: center; }
