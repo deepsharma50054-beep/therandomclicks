@@ -16,13 +16,16 @@ a { color: inherit; }
 button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 5px; }
 .creative-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 18px clamp(20px, 6vw, 100px);
+  padding: 14px clamp(16px, 2vw, 36px);
   border-bottom: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
 }
-.creative-header a { font-weight: 650; text-decoration: none; }
+.creative-header > a { font-weight: 650; text-decoration: none; }
 .creative-logo {
   display: block;
   width: clamp(150px, 44vw, 220px);
@@ -32,7 +35,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   -webkit-mask: var(--mark) left center / contain no-repeat;
   mask: var(--mark) left center / contain no-repeat;
 }
-.creative-header a:hover { text-decoration: underline; }
+.creative-header > a:hover { text-decoration: underline; }
 main { width: min(1500px, 100%); margin-inline: auto; padding: clamp(42px, 7vw, 104px) clamp(16px, 5vw, 80px) 64px; }
 .creative-intro { text-align: center; }
 h1 { margin: 0; font-size: clamp(4.2rem, 13vw, 10rem); line-height: .9; letter-spacing: -.085em; }
@@ -127,4 +130,28 @@ h1 { font-size: clamp(4rem, 10vw, 8.5rem); }
 @media (prefers-reduced-motion: reduce) {
   .swatch { transition: none; }
   .swatch:hover { transform: none; }
+}
+
+.creative-header .nav-links {
+  color: var(--ink);
+  background: linear-gradient(120deg, #fff2, #ffffff06 50%, #fff1),
+    color-mix(in srgb, var(--paper) 60%, transparent);
+  box-shadow: inset 0 1px 1px #ffffff75, inset 0 -1px 1px #ffffff38,
+    0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent), 0 6px 18px #14141c18;
+  transition: color .35s, background-color .35s;
+}
+.creative-header .nav-links a { color: inherit; text-shadow: none; }
+.creative-header .nav-links a:focus-visible { outline-color: currentColor; }
+.creative-header .nav-links a.active svg { fill: color-mix(in srgb, currentColor 22%, transparent); }
+@media (min-width: 861px) {
+  .creative-header { display: grid; grid-template-columns: 1fr auto 1fr; }
+  .creative-header > a:last-child { justify-self: end; }
+  .creative-logo { width: min(20vw, 220px); }
+}
+@media (max-width: 860px) {
+  .creative-header { position: relative; }
+  main { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .creative-header .nav-links { transition: none; }
 }
