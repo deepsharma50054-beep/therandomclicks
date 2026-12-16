@@ -1,17 +1,53 @@
 const menuToggle = document.getElementById("menuToggle");
 const navLinks = document.getElementById("navLinks");
 
-if (menuToggle) {
-  menuToggle.addEventListener("click", () => {
-    navLinks.classList.toggle("show");
-  });
-}
+if (menuToggle && navLinks) {
+  const links = [...navLinks.querySelectorAll("a")];
+  function setMenu(open) {
+    navLinks.classList.toggle("show", open);
+    menuToggle.setAttribute("aria-expanded", String(open));
+    if (open) links[0].focus({ preventScroll: true });
+  }
 
-document.querySelectorAll(".nav-links a").forEach((link) => {
-  link.addEventListener("click", () => {
-    navLinks.classList.remove("show");
+  menuToggle.addEventListener("click", () => setMenu(!navLinks.classList.contains("show")));
+  navLinks.addEventListener("click", () => setMenu(false));
+  document.addEventListener("pointerdown", (event) => {
+    if (!event.target.closest(".navbar")) setMenu(false);
   });
-});
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && navLinks.classList.contains("show")) {
+      setMenu(false);
+      menuToggle.focus();
+    }
+  });
+  matchMedia("(max-width: 860px)").addEventListener("change", () => setMenu(false));
+
+  const sections = links.filter(link => link.hash).map(link => ({
+    link, section: document.getElementById(link.hash.slice(1))
+  })).filter(item => item.section);
+  function updateCurrentSection() {
+    const current = sections.find(({ section }) => {
+      const rect = section.getBoundingClientRect();
+      return rect.top <= innerHeight * .35 && rect.bottom > innerHeight * .35;
+    });
+    for (const { link } of sections) {
+      const selected = current ? current.link === link : link.hash === "#gallery";
+      if (link.classList.contains("active") === selected && link.hasAttribute("aria-current") === selected) continue;
+      link.classList.toggle("active", selected);
+      if (selected) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+  }
+  let menuFrame = 0;
+  window.addEventListener("scroll", () => {
+    if (menuFrame) return;
+    menuFrame = requestAnimationFrame(() => {
+      menuFrame = 0;
+      updateCurrentSection();
+    });
+  }, { passive: true });
+  updateCurrentSection();
+}
 
 const revealObserver = new IntersectionObserver((entries) => {
   entries.forEach((entry) => {
