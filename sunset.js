@@ -57,11 +57,16 @@
     canvas.height = Math.round(h * ratio);
     ctx.setTransform(ratio,0,0,ratio,0,0);
     // The sun and waterline are at 40.8% and 73.3% of this 3:2 photograph.
-    const height = Math.max(h * 1.15, w * .53);
+    const topbar = hero.querySelector('.hero-topbar');
+    const clearEdge = small ? h*.89 : topbar.getBoundingClientRect().top - sky.getBoundingClientRect().top;
+    water = Math.min(h*.704, clearEdge - Math.min(88,h*.13));
+    const height = Math.max(w*(small ? .68 : .42),Math.min(h*1.15,water/.733));
     sunX = w * (small ? .54 : .735);
-    sunY = h * (small ? .335 : .34);
+    sunY = water - height*.325;
     radius = height * .046;
-    water = sunY + height * .325;
+    swimY = water + Math.min(48, (clearEdge-water)*.54);
+    const imageEnd = water + height*.267;
+    sky.style.setProperty('--image-end', imageEnd+'px');
     const edge = Math.max(0,sunX-height*.777);
     photo.style.maskImage = small ? 'none' : 'linear-gradient(90deg, transparent '+edge+'px, black '+(edge+w*.28)+'px)';
     photo.style.backgroundSize = height * 1.5 + 'px ' + height + 'px';
@@ -75,6 +80,132 @@
     light.addColorStop(1,'transparent');
     ctx.fillStyle = light;
     ctx.fillRect(cx-r,cy-r,2*r,2*r);
+  }
+
+  // Draw the mallard in local coordinates, with the waterline at y = 0.
+  const duck = document.createElement('canvas');
+  duck.width = 320;
+  duck.height = 144;
+  const pen = duck.getContext('2d');
+  const rings = [];
+  let lastRipple = -1, swimY;
+  function ripple(px, py) {
+    if (rings.length >= 10) rings.shift();
+    rings.push({px,py,start:clock});
+  }
+  function disturb(e) {
+    if (!playing || e.target.closest('input,select,button,a,.hero-topbar,.hero-content')) return;
+    const box = sky.getBoundingClientRect();
+    const py = e.clientY - box.top;
+    if (py < water || py > h || clock-lastRipple < .16) return;
+    lastRipple = clock;
+    ripple(e.clientX-box.left,py);
+  }
+  hero.addEventListener('pointerdown',disturb,{passive:true});
+  hero.addEventListener('pointermove',disturb,{passive:true});
+
+  function mallard(t, facing, dip, rim) {
+    pen.setTransform(2,0,0,2,140,140);
+    pen.clearRect(-70,-70,160,72);
+    const side = Math.abs(facing);
+    const body = pen.createLinearGradient(0,-26,0,0);
+    body.addColorStop(0,'#786356');
+    body.addColorStop(.46,'#413938');
+    body.addColorStop(1,'#13151b');
+    function shape(path,color,edge) {
+      pen.fillStyle=color;
+      pen.fill(path);
+      if (edge) {
+        pen.strokeStyle=edge;
+        pen.lineWidth=1.25;
+        pen.stroke(path);
+      }
+    }
+    pen.save();
+    pen.scale(.56+.44*side,1);
+    shape(new Path2D('M-46 -18 Q-56 -19 -59 -26 L-40 -20 C-22 -30 4 -16 15 -24 Q37 -36 42 -12 Q43 -5 34 0 Q-9 6 -36 0 Z'),body,rim);
+    shape(new Path2D('M-46 -19 Q-28 -31 10 -17 Q-3 -6 -34 -12 Z'),'#222329');
+    shape(new Path2D('M-34 -15 L-16 -13 L-21 -11 L-36 -13Z'),'#6b7595');
+    shape(new Path2D('M-35 -12 L-16 -11 L-21 -10Z'),'#ddd0aa');
+    {
+      shape(new Path2D('M10 -17 Q17 -22 17 -30 L32 -30 Q51 -15 34 0 L18 0 Q25 -10 10 -17'),'#40231e');
+    }
+    pen.restore();
+    pen.save();
+    pen.translate(24*side,-22+Math.sin(t*3)*1.2);
+    pen.rotate(.06*Math.sin(t*2)+dip*1.36);
+    const green=pen.createLinearGradient(0,-34,0,-2);
+    green.addColorStop(0,'#28514a');
+    green.addColorStop(.4,'#112e2c');
+    green.addColorStop(1,'#081a1a');
+    shape(new Path2D('M-9 -3 Q-4 -10 -8 -16 C-17 -35 11 -41 16 -26 Q20 -18 11 -14 Q5 -11 9 -4 Z'),green,rim);
+    shape(new Path2D('M-8 -6 Q0 -3 9 -7 L10 -4 Q0 0 -9 -3Z'),'#e5d8b7');
+    pen.save();
+    pen.translate(13*side,-22);
+    pen.scale(.28+.72*side,1);
+    shape(new Path2D('M1 -2 Q8 3 18 4 Q21 9 0 6 Z'),'#dc993c');
+    pen.restore();
+    pen.fillStyle='#05090c';
+    pen.beginPath(); pen.arc(8*side,-24,2.1,0,tau); pen.fill();
+    pen.fillStyle='#fff4cf';
+    pen.fillRect(8*side,-25,1.25,1.25);
+    pen.restore();
+  }
+
+  function lake(t) {
+    const angle = t*tau/35-.45;
+    const heading = Math.cos(angle);
+    const facing = Math.tanh(heading*4);
+    const size = (small ? .44 : Math.min(.8,w/1820)) * (1+.08*heading);
+    const px = w*((small ? .51 : .737) + (small ? .32 : .16)*Math.sin(angle));
+    const py = swimY + heading*7 + Math.sin(t*3.4)*1.1;
+    const dip = Math.max(0,Math.sin(t*.88-1.9))**16;
+    const rim = 'rgba('+ (night>.55?'179,210,255':'255,218,157') +',.85)';
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0,water,w,h-water); ctx.clip();
+    ctx.strokeStyle=rim;
+    for (let i=rings.length-1;i>=0;i--) {
+      const ring=rings[i], age=t-ring.start;
+      if (age>2) {rings.splice(i,1);continue;}
+      for (let n=0;n<3;n++) {
+        const r=(age-n*.19)*56;
+        if (r<=0) continue;
+        ctx.globalAlpha=(1-age/2)*.65;
+        ctx.beginPath(); ctx.ellipse(ring.px,ring.py,r,r*.17,0,0,tau); ctx.stroke();
+      }
+    }
+    ctx.translate(px,py);
+    ctx.scale(size*(heading<0?-1:1),size);
+    // Expanding wake crests trail the swimmer and shorten as it turns.
+    for (let i=0;i<13;i++) {
+      const age=((t*.72+i/13)%1);
+      ctx.globalAlpha=.5*(1-age);
+      ctx.lineWidth=1.6;
+      ctx.beginPath();
+      ctx.ellipse(-age*142*Math.abs(heading),2,37+age*38,3+age*18,0,-1.8,1.8);
+      ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+    mallard(t,facing,dip,rim);
+    ctx.drawImage(duck,-70,-70,160,72);
+    // Break the mirrored silhouette into thin moving bands on the surface.
+    for (let j=0;j<21;j++) {
+      ctx.globalAlpha=.58*(1-j/21);
+      ctx.drawImage(duck,0,134-j*6,320,6,-70+Math.sin(j*2+t*4)*(1+j*.23),2+j*1.7,160,1.55);
+    }
+    ctx.restore();
+    if (night < .22) return;
+    ctx.save();
+    ctx.globalCompositeOperation='lighter';
+    for(let i=0;i<24;i++) {
+      const fx=w*(.5+.46*Math.sin(i*8.2)+.024*Math.cos(t*.52+i));
+      const fy=water-h*(.025+.12*(.5+.5*Math.sin(i*5.7+t*.37)));
+      ctx.globalAlpha=(night-.22)*Math.max(0,Math.cos(i*2.3+t*1.45))**4;
+      glow(fx,fy,8,'#ffc05199');
+      ctx.fillStyle='#fff6b9';
+      ctx.beginPath();ctx.arc(fx,fy,1.25,0,tau);ctx.fill();
+    }
+    ctx.restore();
   }
 
   function draw() {
@@ -156,6 +287,7 @@
       ctx.restore();
     }
     ctx.globalAlpha=1;
+    lake(t);
   }
 
   function tick(now) {
@@ -197,7 +329,9 @@
   });
   reduced.addEventListener('change',()=>{ playing=!reduced.matches; sync(); });
   document.addEventListener('visibilitychange',sync);
-  new ResizeObserver(resize).observe(sky);
+  const observer = new ResizeObserver(resize);
+  observer.observe(sky);
+  observer.observe(hero.querySelector('.hero-topbar'));
   new IntersectionObserver(([entry])=>{ visible=entry.isIntersecting; sync(); }).observe(hero);
   resize();
   sync();

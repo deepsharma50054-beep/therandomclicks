@@ -18,7 +18,7 @@
 .sunset::after {
   content: "";
   background: linear-gradient(90deg, #0b0c15a8, #0d0e1744 48%, transparent 70%),
-    linear-gradient(0deg,#080b15a1,transparent 37%);
+    linear-gradient(transparent calc(var(--image-end) - 95px), #100f16 var(--image-end));
 }
 .hero-card:has(.sunset.ready)::before { display:none; }
 .hero-card .hero-content { max-width: min(61vw, 960px); }
@@ -49,12 +49,13 @@
 .sky-controls button { width:42px; height:42px; border:0; color:inherit; background:transparent; display:grid; place-items:center; border-radius:50%; }
 .sky-controls button:hover { background:#fff2; }
 @media(max-width: 860px) {
-  .hero-card .hero-content { max-width:100%; padding-top: clamp(200px, 44vw, 276px); }
+  .hero-card { --lake-height: clamp(340px, 69vw, 540px); }
+  .hero-card .hero-content { max-width:100%; padding-top: calc(var(--lake-height) * .87); }
   .hero-card .hero-text { max-width:100%; font-size: 1rem; }
   .hero-card .hero-title { font-size:clamp(2.15rem, 9vw, 4.5rem); }
   .hero-card .eyebrow { display:none; }
-  .sunset { height: clamp(420px, 84vw, 580px); mask-image: linear-gradient(black 65%, transparent); }
+  .sunset { height: var(--lake-height); mask-image: linear-gradient(black 84%, transparent); }
 
-  .sunset::after { background: linear-gradient(transparent 35%, #100f1699 59%, #100f16); }
+  .sunset::after { background: linear-gradient(transparent 82%, #100f16 96%); }
   .sky-controls:not([hidden]) { top:18px; right:50%; transform:translateX(50%); white-space:nowrap; gap:8px; }
 }
