@@ -1,0 +1,60 @@
+.hero-card { background: #100f16; }
+.sunset, .sunset-photo, .sunset canvas, .nightfall, .sunset::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.sunset { z-index: -1; overflow: hidden; background: linear-gradient(#733e2c,#321e20 44%,#120e14 64%,#241818); }
+.sunset-photo {
+  background: url("https://res.cloudinary.com/dfoirz0ps/image/upload/v1775956754/DSC01402_sqrwmj.jpg") no-repeat;
+
+}
+.nightfall {
+  background: linear-gradient(#040b21 0%, #142956f5 26%, #58477fcc 40%, #0a12267a 54%, #060e2070 70%, #183152bb);
+  mix-blend-mode: normal;
+  opacity: 0;
+}
+.sunset canvas { width: 100%; height: 100%; }
+.sunset::after {
+  content: "";
+  background: linear-gradient(90deg, #0b0c15a8, #0d0e1744 48%, transparent 70%),
+    linear-gradient(0deg,#080b15a1,transparent 37%);
+}
+.hero-card:has(.sunset.ready)::before { display:none; }
+.hero-card .hero-content { max-width: min(61vw, 960px); }
+.hero-card .hero-title { font-size: clamp(3rem, 5.6vw, 5.9rem); line-height: 1.02; }
+.hero-card .hero-text { max-width: min(51vw, 660px); line-height: 1.58; }
+.sky-controls:not([hidden]) {
+  position: absolute;
+  z-index: 4;
+  top: clamp(22px, 4vw, 64px);
+  right: clamp(22px, 4vw, 64px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 2px 0 16px;
+  border-radius: 40px;
+  background: #13122255;
+  border: 1px solid #ffffff52;
+  color: white;
+  backdrop-filter: blur(18px);
+  font-size: 13px;
+  font-weight: 550;
+}
+.sky-controls label { min-width: 6em; }
+.sky-controls input { width: clamp(82px, 9vw, 156px); height: 42px; appearance: none; background: transparent; }
+.sky-controls input::-webkit-slider-runnable-track { height: 4px; border-radius: 5px; background: linear-gradient(90deg,#ffce83,#f29379,#aa98ff,#77b9ff); }
+.sky-controls input::-moz-range-track { height: 4px; border-radius: 5px; background: linear-gradient(90deg,#ffce83,#f29379,#aa98ff,#77b9ff); }
+.sky-controls input::-webkit-slider-thumb { appearance:none; width:15px; height:15px; margin-top:-5.5px; border-radius:50%; background:white; box-shadow:0 1px 6px #0006; }
+.sky-controls button { width:42px; height:42px; border:0; color:inherit; background:transparent; display:grid; place-items:center; border-radius:50%; }
+.sky-controls button:hover { background:#fff2; }
+@media(max-width: 860px) {
+  .hero-card .hero-content { max-width:100%; padding-top: clamp(200px, 44vw, 276px); }
+  .hero-card .hero-text { max-width:100%; font-size: 1rem; }
+  .hero-card .hero-title { font-size:clamp(2.15rem, 9vw, 4.5rem); }
+  .hero-card .eyebrow { display:none; }
+  .sunset { height: clamp(420px, 84vw, 580px); mask-image: linear-gradient(black 65%, transparent); }
+
+  .sunset::after { background: linear-gradient(transparent 35%, #100f1699 59%, #100f16); }
+  .sky-controls:not([hidden]) { top:18px; right:50%; transform:translateX(50%); white-space:nowrap; gap:8px; }
+}
