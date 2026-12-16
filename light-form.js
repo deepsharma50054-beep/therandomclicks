@@ -26,6 +26,7 @@ function walkPose(th){return{th,r:small.matches?15.4:15.6,yaw:small.matches?-.42
 function easePose(to, acrossWall=false){glide={from:{...pose},to,start:performance.now(),duration:reduced?0:acrossWall?760:950,acrossWall}}
 function stepBack(){if(!focus)return;clearTimeout(focusedWheelSettle);focusedWheelTarget=null;let th=pose.th+D();focus=null;target=th;easePose(walkPose(th));$('#focused-open').hidden=true;$('#hint').innerHTML='SCROLL OR DRAG TO WANDER<br>CLICK A PHOTO TO COME CLOSER'}
 function step(d) {
+  hideDuringWalk();
   if (!focus) {
     target = (Math.round((target - D()) / STEP) - d) * STEP + D();
     return;
@@ -272,6 +273,27 @@ $('#gallery').addEventListener('wheel', (event) => {
 }, { passive: false });
 
 const gallery = $('#gallery');
+const walkHeader = document.querySelector('header.nav');
+let headerTimer;
+function showWalkHeader() {
+  clearTimeout(headerTimer);
+  walkHeader.classList.remove('is-moving');
+}
+function hideDuringWalk() {
+  walkHeader.classList.add('is-moving');
+  clearTimeout(headerTimer);
+  headerTimer = setTimeout(showWalkHeader, 450);
+}
+walkHeader.addEventListener('focusin', showWalkHeader);
+gallery.addEventListener('wheel', hideDuringWalk, { passive: true });
+gallery.addEventListener('pointermove', event => {
+  if (drag && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) > 5) hideDuringWalk();
+});
+$('#list').addEventListener('scroll', hideDuringWalk, { passive: true });
+walkHeader.querySelector('[aria-current="page"]').addEventListener('click', event => {
+  event.preventDefault();
+  if (view !== 'gallery') setView('gallery');
+});
 gallery.addEventListener('pointerdown', (event) => {
   if (event.button !== 0 || !event.isPrimary) return;
   clearTimeout(focusedWheelSettle);

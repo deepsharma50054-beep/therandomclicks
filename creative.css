@@ -23,7 +23,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   justify-content: space-between;
   align-items: center;
   padding: 14px clamp(16px, 2vw, 36px);
-  border-bottom: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+
 }
 .creative-header > a { font-weight: 650; text-decoration: none; }
 .creative-logo {
@@ -99,7 +99,7 @@ body {
     radial-gradient(ellipse at 23% 8%, color-mix(in srgb, var(--glow) 36%, transparent), transparent 54%),
     radial-gradient(ellipse at 89% 44%, color-mix(in srgb, var(--glow) 23%, transparent), transparent 58%);
 }
-.creative-header { border-bottom-color: color-mix(in srgb, var(--ink) 14%, transparent); }
+
 main { padding-top: clamp(34px, 5vw, 78px); }
 h1 { font-size: clamp(4rem, 10vw, 8.5rem); }
 .creative-intro p { margin-bottom: 24px; }
@@ -149,7 +149,8 @@ h1 { font-size: clamp(4rem, 10vw, 8.5rem); }
   .creative-logo { width: min(20vw, 220px); }
 }
 @media (max-width: 860px) {
-  .creative-header { position: relative; }
+  .creative-header { position: relative; justify-content: center; }
+  .creative-header > a:last-child { position: absolute; right: 12px; font-size: 14px; }
   main { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) {
