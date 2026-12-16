@@ -2098,3 +2098,53 @@ body:has(.is-scroll-collage) { overflow-x: clip; }
   background: linear-gradient(transparent, #fcfcfc);
   pointer-events: none;
 }
+
+/* Stationary light across the rotating, knurled metal. */
+.collage-dial-slot {
+  height: calc(var(--dial-size) * .26 + 12px);
+}
+.collage-dial {
+  isolation: isolate;
+  border-color: #101115;
+  border-width: 2px;
+  padding: 12px;
+  background: linear-gradient(163deg,#d2d5d8 0%,#555a60 9%,#27292e 26%,#121317 62%,#51545a 93%);
+  box-shadow: 0 3px 0 #64686c, 0 8px 0 #303237, 0 14px 0 #17181c,
+    0 22px 0 #101114, 0 32px 28px #15192265, inset 0 2px 3px #fffc;
+}
+.collage-dial::before {
+  content:"";
+  position:absolute;
+  inset:8px;
+  border-radius:50%;
+  border:2px solid #0d0e11;
+  box-shadow: 0 1px 2px #fff5, inset 0 2px 5px #000b;
+  pointer-events:none;
+}
+.collage-dial::after {
+  content:"";
+  position:absolute;
+  inset:12px;
+  border-radius:50%;
+  background:linear-gradient(155deg,#eaf2ff52 0%,#eaf2ff0d 29%,transparent 44%,#0005 86%);
+  pointer-events:none;
+}
+.collage-dial-wheel {
+  background:
+    radial-gradient(circle,transparent 60%,#0005 74%),
+    repeating-conic-gradient(#121317 0deg 2deg,#666c74 3deg,#32363d 4deg 5deg,#141519 6deg);
+  box-shadow: inset 0 2px 3px #fff7,inset 0 -7px 9px #000b,0 0 0 1px #050506;
+}
+.collage-dial-face {
+  width:67%;
+  background:
+    repeating-radial-gradient(circle,#ffffff06 0 1px,transparent 1px 3px),
+    radial-gradient(circle at 41% 32%,#474b50,#25272c 69%,#131418);
+  border:3px solid #191b20;
+  box-shadow: 0 0 0 2px #08090a,0 2px 1px 3px #d7dbe347,
+    inset 0 7px 11px #08090abc,inset 0 -2px 3px #fff2;
+}
+.collage-dial:active {
+  translate:0 5px;
+  box-shadow:0 3px 0 #64686c,0 8px 0 #303237,0 13px 0 #16171a,0 22px 18px #15192255,inset 0 2px 3px #fff9;
+}
