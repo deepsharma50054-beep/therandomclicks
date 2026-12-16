@@ -12,9 +12,29 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const tau = Math.PI * 2;
   const random = Math.random;
-  const stars = Array.from({length:380}, () => ({
+  const stars = Array.from({length:850}, () => ({
     radius: Math.sqrt(random()), angle: random()*tau, size: .35 + random() ** 4 * 1.4, phase: random()*tau
   }));
+  // Build a stable, mottled lunar surface once, independent of frame rate.
+  const moon = document.createElement('canvas');
+  moon.width = moon.height = 192;
+  const surface = moon.getContext('2d');
+  surface.beginPath();
+  surface.arc(96,96,95,0,Math.PI*2);
+  surface.clip();
+  const light = surface.createRadialGradient(60,56,12,96,96,98);
+  light.addColorStop(0,'#fffff6');
+  light.addColorStop(.82,'#e0e7f2');
+  light.addColorStop(1,'#b8c6da');
+  surface.fillStyle = light;
+  surface.fillRect(0,0,192,192);
+  for (let i=0;i<1600;i++) {
+    const r = i<90 ? 3+random()*17 : random()*2.5;
+    surface.fillStyle = random()<.72 ? '#34416a0c' : '#ffffff45';
+    surface.beginPath();
+    surface.arc(random()*192, random()*192, r, 0, Math.PI*2);
+    surface.fill();
+  }
   const waves = Array.from({length:270}, () => ({
     x: (random() + random() - 1), y: random(), phase: random()*tau, width: random()
   }));
@@ -24,7 +44,7 @@
   }));
   let w, h, sunX, sunY, water, radius, small;
   let visible = false, playing = !reduced.matches, manual = false;
-  let clock = 0, night = 0, previous = 0, frame = 0;
+  let clock = 0, cycle = 0, night = 0, previous = 0, frame = 0;
   let aimX = .72, aimY = .3, x = aimX, y = aimY;
 
   function resize() {
@@ -60,7 +80,7 @@
   function draw() {
     if (!w || !h) return;
     const t = clock;
-    if (!manual) night = .5 - .5*Math.cos(t*tau/44);
+    if (!manual) night = .5 - .5*Math.cos(cycle*tau/44);
     if (!manual && Number(slider.value) !== Math.round(night*100)) slider.value = Math.round(night*100);
     const name = night < .28 ? 'Golden hour' : night < .64 ? 'Twilight' : night < .9 ? 'Blue hour' : 'Starlight';
     if (controls.firstElementChild.textContent !== name) {
@@ -77,10 +97,9 @@
     // A cool lunar disc replaces the warm glare at the same point on the ridge.
     ctx.globalAlpha = night ** 2;
     glow(sunX,sunY,radius*3,'#a1cbff99');
-    ctx.fillStyle = '#e7f4ff';
-    ctx.beginPath();
-    ctx.arc(sunX,sunY,radius*.94,0,tau);
-    ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(moon,sunX-radius,sunY-radius,2*radius,2*radius);
+    ctx.globalCompositeOperation = 'lighter';
 
     const poleX = w*(.73 + (x-.72)*.07), poleY = h*(.21 + (y-.3)*.07);
     const reach = Math.hypot(w*.75,h*.46);
@@ -88,7 +107,7 @@
       const a = star.angle + t*.012;
       const r = star.radius * reach;
       const sx = poleX + r*Math.cos(a), sy = poleY + r*Math.sin(a);
-      if (sx<0 || sx>w || sy<0 || sy>h*.44) continue;
+      if (sx<0 || sx>w || sy<0 || sy>h*.44 || Math.hypot(sx-sunX,sy-sunY)<radius*1.14) continue;
       ctx.globalAlpha = night * Math.min(1,(.44-sy/h)*9) * (.68+.28*Math.sin(t*1.7+star.phase));
       ctx.fillStyle='#e9f6ff';
       ctx.beginPath();
@@ -102,7 +121,7 @@
       ctx.stroke();
     }
     // Wind-driven ripples get wider toward the foreground.
-    ctx.fillStyle = night>.55 ? '#aecfff' : '#ffd58a';
+    ctx.fillStyle = `rgb(${255-81*night},${213-6*night},${138+117*night})`;
     for (const wave of waves) {
       const pulse = Math.sin(t*(1.4+wave.width)+wave.phase);
       const spread = .045 + wave.y*.13;
@@ -145,6 +164,7 @@
     const dt = Math.min((now-previous)/1000,.08);
     previous=now;
     clock+=dt;
+    if (!manual) cycle+=dt;
     x+=(aimX-x)*dt*7;
     y+=(aimY-y)*dt*7;
     draw();
@@ -170,7 +190,7 @@
   button.addEventListener('click',()=>{
     playing=!playing;
     if (playing && manual) {
-      clock=Math.acos(1-2*night)*44/tau;
+      cycle=Math.acos(1-2*night)*44/tau;
       manual=false;
     }
     sync();
