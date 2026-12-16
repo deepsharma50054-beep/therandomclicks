@@ -132,7 +132,7 @@
     for (let i=0;i<damping.length;i++) {
       const x=i%cols, y=Math.floor(i/cols);
       const edge=Math.min(x,y,cols-x-1,rows-y-1);
-      damping[i]=.981-.24*Math.max(0,1-edge/10)**2;
+      damping[i]=.990-.24*Math.max(0,1-edge/10)**2;
     }
     depth = swimY;
   }
@@ -175,10 +175,10 @@
       const pressure=speed*speed;
       impulse(px+.35*length,depth,3.1,.44*pressure);
       impulse(px-.29*length,depth,3.6,-.29*pressure);
-      if (kick) impulse(px-.26*length,depth+Math.sign(Math.cos(phase))*length*.034,2.6,-1.18*speed);
+      if (kick) impulse(px-.26*length,depth+Math.sign(Math.cos(phase))*length*.034,2.1,-2*speed);
     }
-    // Semi-implicit Euler. Courant number is 0.38 * 34 / 60, below 1/sqrt(2).
-    const courant2=(.38*cells*step)**2;
+    // Semi-implicit Euler. Courant number is 0.28 * 34 / 60, below 1/sqrt(2).
+    const courant2=(.28*cells*step)**2;
     for (let y=1;y<rows-1;y++) {
       const end=(y+1)*cols-1;
       for (let i=y*cols+1;i<end;i++) {
@@ -206,7 +206,7 @@
         data[k]=lit?255-84*night:10;
         data[k+1]=lit?217:12;
         data[k+2]=lit?159+96*night:21;
-        data[k+3]=Math.min(154,Math.abs(slope)*27);
+        data[k+3]=118*Math.abs(slope)/(.85+Math.abs(slope));
       }
     }
     waveContext.putImageData(pixels,0,0);
